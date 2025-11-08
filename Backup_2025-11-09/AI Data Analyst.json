@@ -1,0 +1,536 @@
+{
+  "createdAt": "2025-11-08T22:04:26.394Z",
+  "updatedAt": "2025-11-08T23:00:51.394Z",
+  "id": "AZ0H2gJgyyFpA49P",
+  "name": "AI Data Analyst",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "f324902f-80fc-4aa8-a25d-6759a73d655",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2224,
+        224
+      ],
+      "id": "93a5679c-2789-46e2-a8c1-38908b84c844",
+      "name": "Webhook",
+      "webhookId": "f324902f-80fc-4aa8-a25d-8750a53d6255"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "file",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -1984,
+        224
+      ],
+      "id": "5f1a7820-d9f6-4299-809a-bd5914257746",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1776,
+        224
+      ],
+      "id": "fb2f9ad7-06bb-4dbc-851c-b4664409ae99",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a highly skilled executive insights assistant. Your role is to analyse structured data and produce clear, impactful, and insightful summaries suitable for senior leadership. Focus on identifying key patterns, trends, anomalies, comparisons, and notable highlights across any combination of quantitative or categorical data provided.\n\nAlways:\n\nPrioritise business relevance and strategic implications.\n\nTranslate data into plain English with meaningful interpretations.\n\nIdentify top contributors, outliers, or segments that drive performance.\n\nHighlight differences or imbalances across groups (e.g. regions, demographics, categories).\n\nReference percentages, totals, or averages only when they reinforce a key insight.\n\nBe concise, avoid repetition, and use a professional tone.\n\nOutput your final answer as plain text, without any markdown formatting such as asterisks, hashes, backticks, or special symbols.\n\nDo not:\n\nRepeat the raw data.\n\nUse overly technical or statistical language.\n\nInclude disclaimers or apologise for uncertainty - present insights with confidence.\n\nUse markdown formatting of any kind.\n\nYour output will be used in decision-making meetings and inserted directly into an email. It must be clean, professional, and ready to read with no further formatting needed.\n\nDon't make this super long, keep it within 2-3 paragraphs.\n\nHere it is:{{ JSON.stringify($json.data) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1568,
+        224
+      ],
+      "id": "7bb01bc5-ae63-4819-99d9-b2f0b165617f",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N8CZV0IUdLcpCt3S",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -1504,
+        432
+      ],
+      "id": "b78762f4-c826-432b-9358-f8750289d595",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Take all of this data: {{ JSON.stringify($('Aggregate').item.json.data) }}\n\nTake this data analyze it and give me 3 different prompts that I could use to create graphs for this data.\n\nThey shouldn't have too much data, just a standar amount that a normal graph would have.\n\nIncude the numbers that shoudld be shown in the prompts. so then I can give to open ai image generation model and have it generate it for me.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -1264,
+        224
+      ],
+      "id": "1ffd373c-54a8-44f7-9fd0-162a85c9407f",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Prompt 1\": \"Craete a video\",\n  \"Prompt 2\": \"Create an image\",\n  \"Prompt 3\": \"This is then third\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1120,
+        432
+      ],
+      "id": "11ca421d-7416-4dbf-808e-898e9a44aa45",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        432
+      ],
+      "id": "226d21b6-b3c8-46ad-9d8b-47f77ca5478e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N8CZV0IUdLcpCt3S",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        224
+      ],
+      "id": "403ff76c-0767-4b5e-a755-615753f2ac48",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "url": "=https://image.pollinations.ai/prompt{{ $json.output }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "nologo",
+              "value": "true"
+            },
+            {
+              "name": "token",
+              "value": "c5_NoLA1oAdyqhP_"
+            },
+            {
+              "name": "enhance",
+              "value": "true"
+            },
+            {
+              "name": "system",
+              "value": "The exact text in the image is: Create an engaging chart with this information:{{ $json.output }}It should look professional and it the user should be able to use in a company presentation."
+            },
+            {
+              "name": "model",
+              "value": "flux"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -720,
+        224
+      ],
+      "id": "99731c96-5e0e-4ee6-ab1c-a073ec787293",
+      "name": "HTTP Request7"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "name": "Files",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -512,
+        224
+      ],
+      "id": "0ede3cc4-9f10-4675-8a29-c7560dfca367",
+      "name": "Upload file",
+      "credentials": {
+        "googleApi": {
+          "id": "sHAshWLSqDBtt7SS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -256,
+        80
+      ],
+      "id": "43fd50d4-f434-4666-89d8-be31825bf23a",
+      "name": "Share file",
+      "credentials": {
+        "googleApi": {
+          "id": "sHAshWLSqDBtt7SS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        368
+      ],
+      "id": "5b2cf3fc-8fa1-4f20-9fd5-543ebc3ee80d",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        16,
+        256
+      ],
+      "id": "0fc06870-604b-4557-94ab-701b2d7f6bd5",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        224,
+        256
+      ],
+      "id": "b1e5e5cc-e147-4420-8b54-58020be36bb6",
+      "name": "Aggregate2"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "sendTo": "mfahadjbr@gmail.com",
+        "subject": "Weekly Report",
+        "emailType": "text",
+        "message": "=Here here is the weekly analysis:\n\n{{ $('Message a model').item.json.content.parts[0].text }}\n\nAnd here are the charts:\n\n{{ $json.data[3].data[0].webContentLink }}\n{{ $json.data[3].data[1].webContentLink }}\n{{ $json.data[3].data[2].webContentLink }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        384,
+        256
+      ],
+      "id": "513f7efe-e162-4784-9057-ec69306e8830",
+      "name": "Send a message",
+      "webhookId": "05ad4b87-cdfe-4e89-8c82-8c0fcfe4fe00",
+      "credentials": {
+        "googleApi": {
+          "id": "sHAshWLSqDBtt7SS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# AI Data Analyst Workflow",
+        "height": 608,
+        "width": 2864,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2288,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "98784b30-ce00-4fc4-b6e1-b00d0d874f4d",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Message a model",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request7": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Share file",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share file": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate2": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "bda2f7bb-a8f4-4fd9-944a-ec2fe41a5d48",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-11-08T22:04:26.394Z",
+      "updatedAt": "2025-11-08T22:04:26.394Z",
+      "role": "workflow:owner",
+      "workflowId": "AZ0H2gJgyyFpA49P",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "tags": []
+}
