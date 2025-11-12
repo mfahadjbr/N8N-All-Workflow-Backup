@@ -1,0 +1,119 @@
+{
+  "createdAt": "2025-11-09T22:35:53.763Z",
+  "updatedAt": "2025-11-10T01:10:31.834Z",
+  "id": "29xKsIfiFSwc9Kkw",
+  "name": "short cut audio convert in mp3",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// Access the binary data from previous node\nconst binaryData = $input.first().binary;\nconst binaryPropertyName = Object.keys(binaryData)[0]; // Gets 'data' or whatever the property is called\n\n// Get the actual binary buffer\nconst binaryBuffer = await this.helpers.getBinaryDataBuffer(0, binaryPropertyName);\n\n// Convert to Base64 (so we can manipulate it)\nconst base64Data = binaryBuffer.toString('base64');\n\n// Return as JSON for next step\nreturn [{\n  json: {\n    base64String: base64Data,\n    originalPropertyName: binaryPropertyName,\n    originalFileName: binaryData[binaryPropertyName].fileName,\n    originalMimeType: binaryData[binaryPropertyName].mimeType\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        -64
+      ],
+      "id": "e0d39ebc-50fd-446c-8c51-6e6b5b707841",
+      "name": "convert to base64"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the Base64 string from previous node\nconst base64String = $input.first().json.base64String;\nconst originalPropertyName = $input.first().json.originalPropertyName;\n\n// Convert Base64 back to buffer\nconst binaryBuffer = Buffer.from(base64String, 'base64');\n\n// HERE’S THE MAGIC: Create new binary with DIFFERENT properties\n// Change the filename and MIME type\nconst newFileName = \"converted_audio.mp3\"; // New extension!\nconst newMimeType = \"audio/mpeg\"; // New MIME type!\n\n// Return the edited binary data\nreturn [\n  {\n    binary: {\n      [originalPropertyName]: await this.helpers.prepareBinaryData(\n        binaryBuffer,\n        newFileName,\n        newMimeType\n      )\n    },\n    json: {\n      success: true,\n      message: `File converted from ${$input.first().json.originalFileName} to ${newFileName}`\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -64
+      ],
+      "id": "8ecc4e4f-869a-4a4e-9874-353db6c89f7f",
+      "name": "Get file"
+    },
+    {
+      "parameters": {
+        "formTitle": "upload form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "upload file",
+              "fieldType": "file",
+              "multipleFiles": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -128,
+        -64
+      ],
+      "id": "ceb9e6f1-4d89-4e21-bbb2-d9b21b8c4baf",
+      "name": "On form submission",
+      "webhookId": "c5f5eadc-df16-47e6-a2c1-b57e61ae3bab"
+    },
+    {
+      "parameters": {
+        "content": "# File convert to mp3",
+        "height": 208,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -176,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "e7d7f4f8-db53-4408-817a-da6e5fc522bf",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "convert to base64": {
+      "main": [
+        [
+          {
+            "node": "Get file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "convert to base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "84d96133-a1e9-407d-889d-d3c6620c793d",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-11-09T22:35:53.763Z",
+      "updatedAt": "2025-11-09T22:35:53.763Z",
+      "role": "workflow:owner",
+      "workflowId": "29xKsIfiFSwc9Kkw",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "tags": []
+}
