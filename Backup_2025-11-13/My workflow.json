@@ -1,0 +1,44 @@
+{
+  "createdAt": "2025-11-10T14:04:49.087Z",
+  "updatedAt": "2025-11-10T14:04:49.087Z",
+  "id": "l0csZl8PACI9CZJp",
+  "name": "My workflow",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "9d22d135-e5a2-41ba-a18d-a366ff48cea8",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b4be306e-3f39-471b-be3a-2a50fc716a5e",
+      "name": "Webhook",
+      "webhookId": "9d22d135-e5a2-41ba-a18d-a366ff48cea8"
+    }
+  ],
+  "connections": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "a17af8b5-f166-4d88-a8fb-d69aa6e7ed1b",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-11-10T14:04:49.087Z",
+      "updatedAt": "2025-11-10T14:04:49.087Z",
+      "role": "workflow:owner",
+      "workflowId": "l0csZl8PACI9CZJp",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "tags": []
+}
