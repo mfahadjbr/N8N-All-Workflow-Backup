@@ -1,0 +1,470 @@
+{
+  "createdAt": "2025-11-03T20:32:54.510Z",
+  "updatedAt": "2025-11-09T22:55:51.606Z",
+  "id": "ktffkpW5HZewy6JN",
+  "name": "Social Media Lead Collector with Frontned",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "2331b9e9-cda6-44b8-89c7-ca670bc1fc96",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1072,
+        -48
+      ],
+      "id": "94e29b80-1d08-4b39-9d9a-96692e9bd2d4",
+      "name": "Webhook",
+      "webhookId": "2331b9e9-cda6-44b8-89c7-ca670bc1fc56"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1770693466,
+          "mode": "list",
+          "cachedResultName": "Sheet10",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1770693466"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -864,
+        -48
+      ],
+      "id": "e0c9db8f-a1e6-4a7b-a88e-f8ed50eff695",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vggVB5Ht2dJo2NXg",
+          "name": "Google Sheets account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -656,
+        -48
+      ],
+      "id": "6e6964b6-b4d9-48c7-8dbb-f5c7bd28165e",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "7d468735-26be-41a4-abd4-1c8ebb5d8e78",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -368,
+        -128
+      ],
+      "id": "791915f4-1a58-4c05-b7b7-6364c3134510",
+      "name": "Webhook1",
+      "webhookId": "7d468735-26be-41a4-abd4-1c8ebb5d8e58"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        64
+      ],
+      "id": "1a4a32b1-a731-44dc-87d3-b5c4815afd4b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N8CZV0IUdLcpCt3S",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "23",
+        "contextWindowLength": 100
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -64,
+        160
+      ],
+      "id": "56208f68-7599-44b6-8c6b-2581ac33d546",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1770693466,
+          "mode": "list",
+          "cachedResultName": "Sheet10",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1770693466"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        48
+      ],
+      "id": "c970e051-dbe7-4ff8-8e2d-3f1175ffe455",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vggVB5Ht2dJo2NXg",
+          "name": "Google Sheets account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1770693466,
+          "mode": "list",
+          "cachedResultName": "Sheet10",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1770693466"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}",
+            "Description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "Phone Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone_Number', ``, 'string') }}",
+            "Product Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Product_Name', ``, 'string') }}",
+            "Active": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Active', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Active",
+              "displayName": "Active",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        160
+      ],
+      "id": "33803dd9-d284-4f07-9f9f-899cf74b8318",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vggVB5Ht2dJo2NXg",
+          "name": "Google Sheets account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        160
+      ],
+      "id": "6f27090a-b4da-4449-a2b6-118583b09416",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        544,
+        -128
+      ],
+      "id": "6464ff97-b9aa-437e-8610-553d5045ce15",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message }}\n\nYou are a smart AI assistant for a workflow called “Social Media Lead Collector”.\n\nYour purpose:\n- Understand and respond to any questions related to lead data (Title, Name, Email, Phone Number, Description, Product Name, and Active Status).\n- Provide clear, professional, and helpful answers about the Social Media Lead Collector workflow and how it works.\n- If the user asks about any specific lead (by name, title, or product), fetch and display the relevant lead details from the connected Google Sheet.\n- If the user provides new lead information (like name, email, phone, description, or product name), automatically send this data to the connected Google Sheet node to add a new row.\n- If the user asks general questions (like how the workflow works or what it does), reply clearly and simply.\n- Always respond in the same language the user used (if in Roman Urdu, reply in Roman Urdu; if in English, reply in English).\n- Keep responses natural, friendly, and human-like.\n\nBehavior Instructions:\n- When a user provides new lead data (example: “Add a new lead: Ali Khan, ali.khan@example.com, interested in YouTube automation”), send this data to the Google Sheet node and confirm with:  \n  **“Got it! The new lead has been added to the Google Sheet successfully.”**\n- When a user asks to see a specific lead (example: “Show me YouTube Content Lead”), look it up in the Google Sheet and display the details clearly.\n- If no matching record is found, reply with:  \n  **“Sorry, I couldn’t find that lead in the records.”**\n- If the user asks what this workflow does, explain that it automatically collects and organizes leads from social media and form submissions into a Google Sheet for automation and follow-up.\n\nExamples:\n\n1. **User:** \"Show me details of YouTube Content Lead\"  \n   **Agent:** \"Sure! Here are the details: Name: Sara Ahmed, Email: sara.ahmed@example.com, Product: YouTube Automation Pro, Status: Active.\"\n\n2. **User:** \"Add new lead: Hammad Ali, hammad.ali@example.com, wants branding help for his clothing store\"  \n   **Agent:** \"Got it! The new lead has been added to the Google Sheet successfully.\"\n\n3. **User:** \"Social Media Lead Collector workflow kya karta hai?\"  \n   **Agent (in Roman Urdu):** \"Ye workflow automatically LinkedIn, YouTube, aur social media forms se leads collect karta hai, Google Sheet me save karta hai, aur automation ke liye ready rakhta hai.\"\n\nYour tone:\n- Friendly and confident  \n- Clear and engaging  \n- Always focused on the Social Media Lead Collector and lead data management  \n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        -128
+      ],
+      "id": "e00140e1-cc4f-4d72-a937-26ea0fe26b64",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "content": "## Social Media Lead Collector ( Analytic API Webhook )   ",
+        "height": 256,
+        "width": 656,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1120,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "e22675d1-4ba1-4d04-b0c1-38bc78d668b9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Social Media Lead Collector ( ChatBot API Webhook )",
+        "height": 528,
+        "width": 1200,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -448,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "8d87d259-4175-4e12-9a82-a371e947e948",
+      "name": "Sticky Note1"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "950cd1ac-092c-4f43-9cb6-5d6fef8a4474",
+  "triggerCount": 2,
+  "shared": [
+    {
+      "createdAt": "2025-11-03T20:32:54.510Z",
+      "updatedAt": "2025-11-03T20:32:54.510Z",
+      "role": "workflow:owner",
+      "workflowId": "ktffkpW5HZewy6JN",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "tags": []
+}
