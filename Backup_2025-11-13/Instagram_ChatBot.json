@@ -1,0 +1,1906 @@
+{
+  "createdAt": "2025-11-06T00:14:48.509Z",
+  "updatedAt": "2025-11-07T20:39:03.444Z",
+  "id": "teTMYtTeBNk20yYN",
+  "name": "Instagram_ChatBot",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "d29e33fc-4d6b-46ec-8ba6-1e651524083c",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1088,
+        768
+      ],
+      "id": "77e27f84-5e7a-4217-89e5-eddc583c0c33",
+      "name": "Webhook",
+      "webhookId": "d29e33fc-4d6b-46ec-8ba6-1e651524083c"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -816,
+        592
+      ],
+      "id": "58c93aba-2429-4fad-b54c-62947132f985",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.entry[0].messaging[0].message.attachments[0].payload.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        384
+      ],
+      "id": "c998ada1-9a3b-4ea9-9dde-ee207cdaf04d",
+      "name": "Download Audio"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.entry[0].messaging[0].message.attachments[0].payload.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -112,
+        912
+      ],
+      "id": "9f33e3ba-5c02-4a8a-9975-c86a23d5de13",
+      "name": "Download Image"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "array",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "9694efeb-5b46-40cd-8592-f6664de01e4b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Attachments"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b3aed596-6252-40d7-b41a-b937a0c6d75c",
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notExists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -832,
+        784
+      ],
+      "id": "2c900707-4c5e-43ae-a322-791392edf840",
+      "name": "Message Type Router"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "79859d98-9bdd-4e4e-accb-e6421467f86a",
+              "leftValue": "={{ $json.body.entry[0].messaging[0].message.is_echo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -624,
+        688
+      ],
+      "id": "6946333b-9d15-4655-b7b5-5f9f5de4fbc6",
+      "name": "Check Echo for Attachments"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "20ac67bc-c699-4abe-b9c4-9aaf54174d96",
+              "leftValue": "={{ $json.body.entry[0].messaging[0].message.is_echo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -624,
+        944
+      ],
+      "id": "9243ad1a-c589-44bf-8cf7-0afbfbc3e4d4",
+      "name": "Check Echo for Text"
+    },
+    {
+      "parameters": {
+        "content": "# Webhook & Initial Processing Section",
+        "height": 752,
+        "width": 720
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        368
+      ],
+      "id": "03b6b449-35c7-4861-b140-98f06d89d3e4",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments[0].type }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "9694efeb-5b46-40cd-8592-f6664de01e4b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b3aed596-6252-40d7-b41a-b937a0c6d75c",
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments[0].type }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -384,
+        784
+      ],
+      "id": "adb5abc2-b138-4770-a056-967c451dbd2c",
+      "name": "Attachment Type Router"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        128,
+        384
+      ],
+      "id": "75a69751-f5a0-41f0-9643-4108957a630b",
+      "name": "Transcribe Audio to Text"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "# Role \nYou are a helpful assistant named vision. Keep your answer short and to the point \n\n## Aditional Information\nTodays date is {{ $now.toLocal() }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        384
+      ],
+      "id": "d0cff774-bcec-4daa-a1b0-bd09db522160",
+      "name": "Process Audio with AI"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7dfbbb7e-cb8f-425a-b8d9-b385f2631f55",
+              "leftValue": "={{ $('Message Type Router').item.json.body.entry[0].messaging[0].message.attachments[0].type }}",
+              "rightValue": "audio",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        384
+      ],
+      "id": "a7632e4c-9692-4bb6-98db-aa7e152955c8",
+      "name": "Audio Response Type Check"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "input": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        896,
+        368
+      ],
+      "id": "46920277-8055-42f5-b07a-b1fa5d652b51",
+      "name": "Generate AI Voice Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItem = items[0];\ninputItem.binary.data.mimeType = `audio/wav`;\nreturn inputItem;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        368
+      ],
+      "id": "6ffe9ea2-fd40-4d53-9acb-82bd66e7cc37",
+      "name": "Convert Audio Format"
+    },
+    {
+      "parameters": {
+        "name": "audio_file.wav",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "root",
+          "mode": "list",
+          "cachedResultName": "/ (Root folder)",
+          "cachedResultUrl": "https://drive.google.com/drive"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1296,
+        368
+      ],
+      "id": "52f4c07d-7b94-49c7-a737-bf20ab6f1b10",
+      "name": "Upload Audio to Drive"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v23.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n   \"recipient\":{\n       \"id\": \"{{ $('Message Type Router').item.json.body.entry[0].messaging[0].sender.id }}\"\n   },\n   \"message\":{\n      \"attachment\": {\n         \"type\": \"audio\",\n         \"payload\" : {\n           \"url\": \"{{ $json.webContentLink }}\"\n         }\n      }\n   }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1536,
+        368
+      ],
+      "id": "bcc122b6-dd6f-4ce7-83d6-5c91023d8a09",
+      "name": "Send Voice Response"
+    },
+    {
+      "parameters": {
+        "content": "# Audio Processing Pipeline\n",
+        "height": 448,
+        "width": 2000,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        304
+      ],
+      "id": "7fc7fedf-e616-437f-a528-4f56d330d726",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "=Tell me what your see in the image?\n\nNote: \n1. Message length should be less than 800 character",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        128,
+        912
+      ],
+      "id": "43210aaf-f9f9-459b-a282-2595f930ccbf",
+      "name": "Analyze Image with GPT Vision"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4a4857af-5c36-4ae2-8331-47c831d38b4a",
+              "name": "text_message",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "00627d59-b6a0-43f3-a731-26b7a92cdde6",
+              "name": "reciptent_id",
+              "value": "={{ $('Message Type Router').item.json.body.entry[0].messaging[0].sender.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        912
+      ],
+      "id": "4d54defb-ee4d-4bae-bc31-722dcf606959",
+      "name": "Prepare Image Response Data"
+    },
+    {
+      "parameters": {
+        "content": "# Image Processing Pipeline:",
+        "height": 304,
+        "width": 816,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        816
+      ],
+      "id": "eca1ecde-a3b8-42a3-a248-f38c299a4f23",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.entry[0].messaging[0].message.text }}",
+        "options": {
+          "systemMessage": "# Role \nYou are a helpful assistant named vision. Keep your answer short and to the point \n\n## Aditional Information\nTodays date is {{ $now.toLocal() }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -128,
+        1264
+      ],
+      "id": "20c4797f-efba-42e2-8162-1277a1469877",
+      "name": "Process Text with AI"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c636e426-f0f6-45e9-9953-15de13a0291c",
+              "name": "text_message",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "0a0c7db8-d49a-4aea-9e0c-3c8267f5393a",
+              "name": "reciptent_id",
+              "value": "={{ $('Message Type Router').item.json.body.entry[0].messaging[0].sender.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        1264
+      ],
+      "id": "1f56a289-944b-47c9-823f-29d43ee3444f",
+      "name": "Prepare Text Response Data"
+    },
+    {
+      "parameters": {
+        "content": "# Text Processing Pipeline:",
+        "height": 400,
+        "width": 816,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        1168
+      ],
+      "id": "2b9474b1-7ce9-480a-bb41-64af42c1e23c",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v23.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n   \"recipient\":{\n       \"id\": \"{{ $json.reciptent_id }}\"\n   },\n   \"message\":{\n      \"text\": \"{{ $json.text_message.replace(/\\\"/g, '\\\\\\\"').replace(/\\n/g, '\\\\n') }}\"\n   }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        1072
+      ],
+      "id": "45de091c-5200-4793-95ae-70a67353ee52",
+      "name": "Send Text Response"
+    },
+    {
+      "parameters": {
+        "content": "# Response Handler:",
+        "height": 384,
+        "width": 496,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        752,
+        944
+      ],
+      "id": "97fe3df4-cf52-4261-bd3e-83b328aff006",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        1440
+      ],
+      "id": "4167f187-ac0e-4f85-b10c-8a121e75f954",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        304,
+        592
+      ],
+      "id": "4e19c5f8-26da-432b-a7e4-ef9323e441d7",
+      "name": "Google Gemini Chat Model1"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        272,
+        128
+      ],
+      "id": "10eb7ace-88c4-4442-97c9-e9c3b520f5b0",
+      "name": "Transcribe a recording"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "695d4a38-8c71-4eec-a5e1-56b630f3706b",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        560,
+        96
+      ],
+      "id": "b2d1881d-348a-495a-a875-284c66c4bf05",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        288,
+        2336
+      ],
+      "id": "aeea670b-ca9f-4ada-b2ab-a9db9ffa8177",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://abtnkhrobhtnzutrpmzg.supabase.co/storage/v1/object/n8n/{{ $now.format('yyyy-MM-dd_hhmmss')}}_17_3_lipsync_audio.{{ $binary.data.fileExtension }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2656,
+        -128
+      ],
+      "id": "51dc42ee-974f-450b-9db9-cd3917dc3ea4",
+      "name": "Upload Audio"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0b27532f-fa6d-4b34-a54d-b96f2d8f5119",
+              "name": "voice_url",
+              "value": "=https://abtnkhrobhtnzutrpmzg.supabase.co/storage/v1/object/public/{{ $json.Key }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2448,
+        -80
+      ],
+      "id": "3b97c748-44bc-4fad-9f20-0d877af8f287",
+      "name": "Data Mapping1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -2256,
+        -48
+      ],
+      "id": "c8d60b19-2f04-4e38-b082-2f06b3ba728a",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -3088,
+        -160
+      ],
+      "id": "7b9ea243-7eb0-4907-a6ba-fabbebfeb7c3",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.webViewLink }}",
+          "mode": "url"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1552,
+        2320
+      ],
+      "id": "7faa9376-362f-4db2-a45a-944fcd117188",
+      "name": "Share file"
+    },
+    {
+      "parameters": {
+        "content": "# Instagram Chatbot\n",
+        "height": 1392,
+        "width": 2944,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -992,
+        2160
+      ],
+      "typeVersion": 1,
+      "id": "14d6587e-7dfa-466c-b871-c25e7742935b",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "d29e33fc-4d6b-46ec-8ba6-1e651524083c",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -912,
+        2720
+      ],
+      "id": "303e5a8b-49cc-4522-96d0-5decd5887a76",
+      "name": "Webhook1",
+      "webhookId": "d29e33fc-4d6b-46ec-8ba6-1e651524083c"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -640,
+        2544
+      ],
+      "id": "7282492d-4c8d-45b0-8592-54a408794c49",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.entry[0].messaging[0].message.attachments[0].payload.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        96,
+        2336
+      ],
+      "id": "9e3e7f53-b9fc-4921-a8bd-593f912d6329",
+      "name": "Download Audio1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.entry[0].messaging[0].message.attachments[0].payload.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        64,
+        2864
+      ],
+      "id": "7cba93b2-4e4c-4b21-9766-c7ad43570c1f",
+      "name": "Download Image1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "array",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "9694efeb-5b46-40cd-8592-f6664de01e4b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Attachments"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b3aed596-6252-40d7-b41a-b937a0c6d75c",
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notExists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -656,
+        2736
+      ],
+      "id": "56f11a04-66b2-45a0-8a2d-3640d6785ddf",
+      "name": "Message Type Router1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "79859d98-9bdd-4e4e-accb-e6421467f86a",
+              "leftValue": "={{ $json.body.entry[0].messaging[0].message.is_echo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        2640
+      ],
+      "id": "337cd35d-d343-4595-91c0-6e363049c4b8",
+      "name": "Check Echo for Attachments1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "20ac67bc-c699-4abe-b9c4-9aaf54174d96",
+              "leftValue": "={{ $json.body.entry[0].messaging[0].message.is_echo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        2896
+      ],
+      "id": "485b35de-cb36-4b07-9753-a00db6ed5914",
+      "name": "Check Echo for Text1"
+    },
+    {
+      "parameters": {
+        "content": "# Webhook & Initial Processing Section",
+        "height": 752,
+        "width": 720
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        2320
+      ],
+      "id": "6a81a477-6393-4724-b7b5-8e4cef40a6c6",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments[0].type }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "9694efeb-5b46-40cd-8592-f6664de01e4b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b3aed596-6252-40d7-b41a-b937a0c6d75c",
+                    "leftValue": "={{ $json.body.entry[0].messaging[0].message.attachments[0].type }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -208,
+        2736
+      ],
+      "id": "5249d9fd-1f60-44c6-8f27-c7d30f8c4418",
+      "name": "Attachment Type Router1"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -3424,
+        64
+      ],
+      "id": "b7a052db-ec83-4339-999c-4f93e0a2060f",
+      "name": "Transcribe Audio to Text1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "# Role \nYou are a helpful assistant named vision. Keep your answer short and to the point \n\n## Aditional Information\nTodays date is {{ $now.toLocal() }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        2336
+      ],
+      "id": "0f3c8720-9092-423c-bc92-0d82db8ffba9",
+      "name": "Process Audio with AI1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7dfbbb7e-cb8f-425a-b8d9-b385f2631f55",
+              "leftValue": "={{ $('Message Type Router1').item.json.body.entry[0].messaging[0].message.attachments[0].type }}",
+              "rightValue": "audio",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        2336
+      ],
+      "id": "34a9f63d-f097-420b-84dc-d8dbe35b4b40",
+      "name": "Audio Response Type Check1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItem = items[0];\ninputItem.binary.data.mimeType = `audio/wav`;\nreturn inputItem;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        2320
+      ],
+      "id": "355a24cd-9b34-43be-a9a3-a9b6d3b3e9ad",
+      "name": "Convert Audio Format1"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "=data",
+        "name": "I'm%20doing%20well,%20thank%20you!_file.wav",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "root",
+          "mode": "list",
+          "cachedResultName": "/ (Root folder)",
+          "cachedResultUrl": "https://drive.google.com/drive"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1376,
+        2320
+      ],
+      "id": "ff404e5f-3d32-4fe4-9d61-5c731cae8867",
+      "name": "Upload Audio to Drive1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v23.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n   \"recipient\":{\n       \"id\": \"{{ $('Message Type Router1').item.json.body.entry[0].messaging[0].sender.id }}\"\n   },\n   \"message\":{\n      \"attachment\": {\n         \"type\": \"audio\",\n         \"payload\" : {\n           \"url\": \"{{ $('Upload Audio to Drive1').item.json.webContentLink }}\"\n         }\n      }\n   }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1712,
+        2320
+      ],
+      "id": "250eab5c-8fd7-4f06-9b62-0bbbeba1bfa1",
+      "name": "Send Voice Response1"
+    },
+    {
+      "parameters": {
+        "content": "# Audio Processing Pipeline\n",
+        "height": 400,
+        "width": 1936,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        2240
+      ],
+      "id": "a290ddc8-274f-4ad6-91e4-ac7f62c6a650",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "=Tell me what your see in the image?\n\nNote: \n1. Message length should be less than 800 character",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        304,
+        2864
+      ],
+      "id": "bff4ff38-894a-498f-9cfc-962a269f8107",
+      "name": "Analyze Image with GPT Vision1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4a4857af-5c36-4ae2-8331-47c831d38b4a",
+              "name": "text_message",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "00627d59-b6a0-43f3-a731-26b7a92cdde6",
+              "name": "reciptent_id",
+              "value": "={{ $('Message Type Router1').item.json.body.entry[0].messaging[0].sender.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        2864
+      ],
+      "id": "8faf5203-9d39-41ca-8fdd-33cdce00bbd6",
+      "name": "Prepare Image Response Data1"
+    },
+    {
+      "parameters": {
+        "content": "# Image Processing Pipeline:",
+        "height": 304,
+        "width": 816,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        2768
+      ],
+      "id": "8581f795-6a4a-4a73-88ed-4a5752a461b4",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.entry[0].messaging[0].message.text }}",
+        "options": {
+          "systemMessage": "# Role \nYou are a helpful assistant named vision. Keep your answer short and to the point \n\n## Aditional Information\nTodays date is {{ $now.toLocal() }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        3216
+      ],
+      "id": "aad3f051-8d21-4809-be2b-6d9801f9fc17",
+      "name": "Process Text with AI1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c636e426-f0f6-45e9-9953-15de13a0291c",
+              "name": "text_message",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "0a0c7db8-d49a-4aea-9e0c-3c8267f5393a",
+              "name": "reciptent_id",
+              "value": "={{ $('Message Type Router1').item.json.body.entry[0].messaging[0].sender.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        608,
+        3200
+      ],
+      "id": "2fe5d215-cbf8-459b-906e-6774569ae1a0",
+      "name": "Prepare Text Response Data1"
+    },
+    {
+      "parameters": {
+        "content": "# Text Processing Pipeline:",
+        "height": 400,
+        "width": 816,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        3120
+      ],
+      "id": "930f5e6c-268f-4a07-b6c6-2c12340123c2",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v23.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n   \"recipient\":{\n       \"id\": \"{{ $json.reciptent_id }}\"\n   },\n   \"message\":{\n      \"text\": \"{{ $json.text_message.replace(/\\\"/g, '\\\\\\\"').replace(/\\n/g, '\\\\n') }}\"\n   }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1136,
+        3024
+      ],
+      "id": "12ce9172-35df-47dd-9d15-62eb6d4c66c3",
+      "name": "Send Text Response1"
+    },
+    {
+      "parameters": {
+        "content": "# Response Handler:",
+        "height": 384,
+        "width": 496,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        928,
+        2896
+      ],
+      "id": "10ca86a0-e135-466f-9c1c-32215092a7b9",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        16,
+        3376
+      ],
+      "id": "c55a8a8c-6115-4c33-8c2b-c7fa1bb2bb8e",
+      "name": "Google Gemini Chat Model2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        432,
+        2560
+      ],
+      "id": "c9d74c88-b1dc-46f5-b405-b88b0648f409",
+      "name": "Google Gemini Chat Model3"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -3744,
+        -112
+      ],
+      "id": "426a0f8b-9792-4d76-a45c-a258043e8ed8",
+      "name": "Transcribe a recording1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1008,
+        2320
+      ],
+      "id": "99aa9af7-fcec-4ac3-90f0-8783788524b9",
+      "name": "HTTP Request5"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "input": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -3520,
+        -144
+      ],
+      "id": "fde155c9-e9f2-4c95-bac6-72ec29b1a404",
+      "name": "Generate AI Voice Response1"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message Type Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Audio": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Audio to Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Analyze Image with GPT Vision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message Type Router": {
+      "main": [
+        [
+          {
+            "node": "Check Echo for Attachments",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Echo for Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Echo for Attachments": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Attachment Type Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Echo for Text": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Process Text with AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attachment Type Router": {
+      "main": [
+        [
+          {
+            "node": "Download Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Audio to Text": {
+      "main": [
+        [
+          {
+            "node": "Process Audio with AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Audio with AI": {
+      "main": [
+        [
+          {
+            "node": "Audio Response Type Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio Response Type Check": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Voice Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Voice Response": {
+      "main": [
+        [
+          {
+            "node": "Convert Audio Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Audio Format": {
+      "main": [
+        [
+          {
+            "node": "Upload Audio to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Audio to Drive": {
+      "main": [
+        [
+          {
+            "node": "Send Voice Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Image with GPT Vision": {
+      "main": [
+        [
+          {
+            "node": "Prepare Image Response Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Image Response Data": {
+      "main": [
+        [
+          {
+            "node": "Send Text Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Text with AI": {
+      "main": [
+        [
+          {
+            "node": "Prepare Text Response Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Text Response Data": {
+      "main": [
+        [
+          {
+            "node": "Send Text Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Process Text with AI",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Process Audio with AI",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share file": {
+      "main": [
+        [
+          {
+            "node": "Send Voice Response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message Type Router1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image1": {
+      "main": [
+        [
+          {
+            "node": "Analyze Image with GPT Vision1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message Type Router1": {
+      "main": [
+        [
+          {
+            "node": "Check Echo for Attachments1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Echo for Text1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Echo for Attachments1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Attachment Type Router1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Echo for Text1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Process Text with AI1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attachment Type Router1": {
+      "main": [
+        [
+          {
+            "node": "Download Audio1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Audio with AI1": {
+      "main": [
+        [
+          {
+            "node": "Audio Response Type Check1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Audio Format1": {
+      "main": [
+        [
+          {
+            "node": "Upload Audio to Drive1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Audio to Drive1": {
+      "main": [
+        [
+          {
+            "node": "Share file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Image with GPT Vision1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Image Response Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Image Response Data1": {
+      "main": [
+        [
+          {
+            "node": "Send Text Response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Text with AI1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Text Response Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Text Response Data1": {
+      "main": [
+        [
+          {
+            "node": "Send Text Response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Process Text with AI1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Process Audio with AI1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "00d80e6c-256e-4ff5-b9ee-aae16db3ee96",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-11-06T00:14:48.509Z",
+      "updatedAt": "2025-11-06T00:14:48.509Z",
+      "role": "workflow:owner",
+      "workflowId": "teTMYtTeBNk20yYN",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "tags": []
+}
