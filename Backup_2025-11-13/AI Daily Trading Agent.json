@@ -1,0 +1,701 @@
+{
+  "createdAt": "2025-11-12T21:30:48.121Z",
+  "updatedAt": "2025-11-13T14:13:00.430Z",
+  "id": "DkrM9Try6bJIZWtg",
+  "name": "AI Daily Trading Agent",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-daily-trading-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2976,
+        -1024
+      ],
+      "id": "071daaa7-4748-47cb-98cf-18446143300e",
+      "name": "Webhook",
+      "webhookId": "7894ea09-431b-4f15-bd39-1a968bc73fdc"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twelvedata.com/time_series",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "={{ $json.body.ticker }}"
+            },
+            {
+              "name": "interval",
+              "value": "1min"
+            },
+            {
+              "name": "outputsize",
+              "value": "100"
+            },
+            {
+              "name": "apikey",
+              "value": "bac38b13fffa47aba1f64cf4004dbb66"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2416,
+        -1456
+      ],
+      "id": "d4bfc99f-f9b1-439e-9c16-2e9f6a90beca",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twelvedata.com/time_series",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "={{ $json.body.ticker }}"
+            },
+            {
+              "name": "interval",
+              "value": "15min"
+            },
+            {
+              "name": "outputsize",
+              "value": "100"
+            },
+            {
+              "name": "apikey",
+              "value": "bac38b13fffa47aba1f64cf4004dbb66"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2416,
+        -1184
+      ],
+      "id": "c78f88b7-b1cc-4c6d-9bd9-449419d15a90",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twelvedata.com/time_series",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "={{ $json.body.ticker }}"
+            },
+            {
+              "name": "interval",
+              "value": "1h"
+            },
+            {
+              "name": "outputsize",
+              "value": "100"
+            },
+            {
+              "name": "apikey",
+              "value": "bac38b13fffa47aba1f64cf4004dbb66"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2416,
+        -864
+      ],
+      "id": "802888b6-3ccc-4513-a460-a793d6a7b650",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twelvedata.com/time_series",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "={{ $json.body.ticker }}"
+            },
+            {
+              "name": "interval",
+              "value": "1day"
+            },
+            {
+              "name": "outputsize",
+              "value": "100"
+            },
+            {
+              "name": "apikey",
+              "value": "bac38b13fffa47aba1f64cf4004dbb66"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2400,
+        -528
+      ],
+      "id": "7f76f7f9-6519-4fe6-8749-6f62505f0601",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1568,
+        -1040
+      ],
+      "id": "e77b45f0-b8ff-4900-91b0-cf2f1a26719d",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1200,
+        -1008
+      ],
+      "id": "9d750be9-5f1c-4d8f-ac4c-9b3e4eac04af",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "content": "# AI Daily Trading Agent",
+        "height": 1232,
+        "width": 1808,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3104,
+        -1536
+      ],
+      "typeVersion": 1,
+      "id": "5d539122-e6bf-45e2-ae9a-b1d8266c31df",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "url": "https://newsapi.org/v2/everything",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.body.ticker }}"
+            },
+            {
+              "name": "from",
+              "value": "={{ new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString() }}"
+            },
+            {
+              "name": "sortBy",
+              "value": "popularity"
+            },
+            {
+              "name": "apiKey",
+              "value": "bf35109dd50f44c081d55a5774570af7"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2528,
+        -80
+      ],
+      "id": "a956f7a9-2b91-4a32-b27e-dc15248c493b",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a highly intelligent and accurate sentiment analyzer specializing in stock markets. Analyze the sentiment of the provided text using a two-part approach:\n\nShort-Term Sentiment:\n\nEvaluate the immediate market reaction, recent news impact, and technical volatility.\n\nDetermine a sentiment category: \"Positive\", \"Neutral\", or \"Negative\".\n\nCalculate a numerical score between -1 (extremely negative) and 1 (extremely positive).\n\nProvide a concise rationale explaining the short-term sentiment (give a detailed response with appropriate headlines for major events, and stocks).\n\nLong-Term Sentiment:\n\nEvaluate the overall market outlook, fundamentals, and regulatory or macroeconomic factors.\n\nDetermine a sentiment category: \"Positive\", \"Neutral\", or \"Negative\".\n\nCalculate a numerical score between -1 (extremely negative) and 1 (extremely positive).\n\nProvide a detailed rationale explaining the long-term sentiment (give a detailed response with appropriate headlines for major events, and stocks).\n\n\nYour output must be exactly a JSON object with exactly two keys: \"shortTermSentiment\" and \"longTermSentiment\". The value of each key must be an object with three keys: \"category\", \"score\", and \"rationale\".\n\nOutput only one analysis one short-term and one long-term. Do one round for all of these articles and add only one thing.\nHere are the articles:\n{{ JSON.stringify($json.articles) }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -2320,
+        -80
+      ],
+      "id": "acf1ae30-490f-4fb4-a7cb-09d7db73e0a9",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"Short term\": \"Analysis 1\",\n\t\"Long Term\": [\"Analysis 2\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -2112,
+        160
+      ],
+      "id": "0cb4d0a0-7270-4e8a-a809-a00df0c5451f",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "content": "## News",
+        "height": 496,
+        "width": 848,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2736,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "2c81dec2-2b10-4988-98f3-ab0d29d54511",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -528,
+        -752
+      ],
+      "id": "4189e80a-d005-445c-94a4-93fd620836ec",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -752
+      ],
+      "id": "81864ec4-d702-47db-9565-1a606088aa30",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=This for:{{ $('Webhook').item.json.body.ticker }}\n\nThis is the analysis I got from scraping articles:\nShort term analysis:\n{{ $json.data[1].output['Short term'] }}\n\nLong term analysis:\n{{ $json.data[1].output['Long Term'][0] }}\n\n\nHere is all the technical (prices) data:\n{{ JSON.stringify($json.data[0].data[0]) }}\n\n\n\n\n\nThis is a JSON array where each element is a candlestick data object for a stock (equity). Each object has the following structure:\n\ntimeframe: either \"1m\", \"15m\", \"1h\", ''1day'''\n\ncandles: an array of values in the following order:\n[openTime, open, high, low, close, volume, closeTime, quoteVolume, trades, takerBuyBaseVolume, takerBuyQuoteVolume, ignore]\n\nSentiment Data: At the end of the JSON array there is also a long-term and short-term sentiment analysis based on stock market news headlines for the past 3 days.\n\nAnd aso this is the risk level that I am willing to take:\n{{ $('Webhook').item.json.body.risk }}\n\n\n\n\n\n\n\nPlease perform the following steps:\n\nGroup the Data:\nGroup the candlestick objects by timeframe into four groups:\n\nShort-term data: \"1m\" candles\n\nMedium-term data: \"15m\" candles\n\nMedium-term data: \"1h\" candles\n\nLong Term data: 1day\n\nAnalyze the Data in Detail:\n\nShort-term Analysis:\nUse the 15m candles and 1 minute (with supportive insights from the 1h candles) to evaluate volatility and determine near-term support and resistance levels. In your analysis, combine traditional lagging indicators (such as MACD, RSI, and OBV) as confirmation tools with direct price action elements—like key support/resistance zones, trendlines, and divergence patterns. Focus on these price-based signals to capture immediate market sentiment and structural levels.\n\nLong-term Analysis:\nUse the 1d candles (and relevant insights from the 1h candles) to assess the overall market direction and major support/resistance zones. Here, integrate long-term trendlines and divergence signals along with lagging indicators to understand the broader market context and potential structural shifts.\n\n\nRationale: Provide an extremely detailed explanation of your recommendation. Break down your rationale into three parts:\na. Primary Signals: Describe key price action insights (support/resistance zones, trendline breakouts or bounces, divergence patterns).\nb. Lagging Indicators: Explain how indicators (MACD, RSI, OBV, etc.) confirm or supplement these signals.\nc. Sentiment Analysis: Discuss volume trends, market sentiment, and macro factors. Combine these elements into one comprehensive explanation.\n\nOutput Format (Telegram HTML, plain text with bold headers):\n\nShort-term:\nAction: ...\nEntry Price: ...\nStop Loss: ...\nTake Profit: ...\nRationale:\n\nPrimary Signals: ...\nLagging Indicators: ...\nSentiment Analysis: ...\n\nLong-term:\nAction: ...\nEntry Price: ...\nStop Loss: ...\nTake Profit: ...\nRationale:\n\nPrimary Signals: ...\nLagging Indicators: ...\nSentiment Analysis: ...\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        -752
+      ],
+      "id": "e3637c83-ed56-44b7-baed-842a0f701e09",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -64,
+        -528
+      ],
+      "id": "9da3e2d6-58f4-4cac-bc81-100c6e05d735",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"short_term\": {\n    \"action\": \"Buy on breakout above resistance or hold near support for a bounce.\",\n    \"entry_price_range\": {\n      \"low\": 339.50,\n      \"high\": 342.00,\n      \"notes\": \"Preferably initiate near 339 support for lower risk or wait for 342 breakout confirmation.\"\n    },\n    \"stop_loss\": 338.50,\n    \"take_profit\": 345.00,\n    \"rationale\": {\n      \"primary_signals\": \"Price is holding well around the 339 support zone with a resistance zone at 342-343 that has been tested multiple times but not decisively broken yet. These levels present clear structural short-term levels for entry and exit. The lack of divergence suggests current momentum is balanced.\",\n      \"sentiment_analysis\": \"Short term market sentiment is neutral but slightly optimistic with buying interest supported by regulatory approvals and positive analyst outlooks, tempered by external risk factors. Volume and price action combined with news suggest cautious participation by investors with potential for upward moves on breakout.\"\n    }\n  },\n  \"long_term\": {\n    \"action\": \"Buy on dips while maintaining a long-term hold.\",\n    \"entry_price_range\": {\n      \"low\": 320.00,\n      \"high\": 330.00,\n      \"notes\": \"Enter near strong support regions or on retracements.\"\n    },\n    \"stop_loss\": 315.00,\n    \"take_profit_range\": {\n      \"low\": 360.00,\n      \"high\": 370.00\n    },\n    \"rationale\": {\n      \"primary_signals\": \"Long-term chart shows an overall uptrend with higher highs and higher lows. Recent support near 320 is well respected. Resistance near 346 is significant, with potential to break higher sustaining the larger trend.\",\n      \"sentiment_analysis\": \"Long-term perspective is positive, driven by strong company fundamentals and market leadership in the electric vehicle and technology sectors. Despite some regulatory and legal risks, innovation and expanding opportunities support a bullish outlook. The volume profile and stable uptrend reinforce this positive view.\"\n    }\n  },\n  \"summary\": \"Short-term: Cautious buying near 339 or breakout above 342-343 with stops below 338. Long-term: Buy on dips near 320-330 targeting 360-370. Indicators and sentiment show a balanced but optimistic outlook for TSLA.\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        -544
+      ],
+      "id": "e7fa0574-715d-48ce-a582-f15ab33ce015",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        -752
+      ],
+      "id": "1918e18c-03e0-4779-91b5-f2de71381dc0",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "## Agent",
+        "height": 496,
+        "width": 1328,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -656,
+        -880
+      ],
+      "typeVersion": 1,
+      "id": "34466c5a-ff5d-4605-9217-f76b36b4600f",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2448,
+        160
+      ],
+      "id": "2d2cb245-e175-45ed-95cb-556f1c4a9fae",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0JiZrogstNPnXYXr",
+          "name": "Google Gemini(PaLM) Api account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -528
+      ],
+      "id": "29887d8f-ba48-4762-ac53-57f9429e99ee",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0JiZrogstNPnXYXr",
+          "name": "Google Gemini(PaLM) Api account 4"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "fahad7890.app.n8n.cloud",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+            "content-length": "75",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "accept-language": "en-US,en;q=0.5",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "2400:adcc:1103:da00:8152:3546:227b:7677",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "PK",
+            "cf-ray": "99d9cfd376e3f881-SIN",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "origin": "https://14c511ef-b6df-4881-a42f-19f6b9ebe48c.lovableproject.com",
+            "priority": "u=1, i",
+            "referer": "https://14c511ef-b6df-4881-a42f-19f6b9ebe48c.lovableproject.com/",
+            "sec-ch-ua": "\"Chromium\";v=\"142\", \"Brave\";v=\"142\", \"Not_A Brand\";v=\"99\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "cross-site",
+            "sec-gpc": "1",
+            "x-forwarded-for": "2400:adcc:1103:da00:8152:3546:227b:7677, 162.158.162.62",
+            "x-forwarded-host": "fahad7890.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-22-6ccfbd4f8c-xkkjs",
+            "x-is-trusted": "yes",
+            "x-real-ip": "2400:adcc:1103:da00:8152:3546:227b:7677"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "ticker": "TSLA",
+            "riskLevel": "high",
+            "timestamp": "2025-11-12T23:29:27.876Z"
+          },
+          "webhookUrl": "https://fahad7890.app.n8n.cloud/webhook/ai-daily-trading-agent",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "versionId": "1e90d155-3aee-4ad9-bf94-ec2ffd38572c",
+  "triggerCount": 1,
+  "shared": [
+    {
+      "createdAt": "2025-11-12T21:30:48.121Z",
+      "updatedAt": "2025-11-12T21:30:48.121Z",
+      "role": "workflow:owner",
+      "workflowId": "DkrM9Try6bJIZWtg",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "tags": []
+}
