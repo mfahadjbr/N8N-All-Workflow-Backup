@@ -1,0 +1,1284 @@
+{
+  "updatedAt": "2025-12-13T17:31:43.997Z",
+  "createdAt": "2025-12-13T16:39:53.980Z",
+  "id": "DTchXuw5TrsKuxMJ",
+  "name": "AI Profitable Dashboard",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bbf3fcfc-abe8-4ca6-a373-19767fd9ca49",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        64,
+        48
+      ],
+      "id": "c6a683ec-27a5-4adb-a0b8-57eb60ee314a",
+      "name": "Webhook",
+      "webhookId": "bbf3fcfc-abe8-4ca6-a373-19767fd9ca49"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1771231214,
+          "mode": "list",
+          "cachedResultName": "Sheet14",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1771231214"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        48
+      ],
+      "id": "2adcf0f6-b215-4a33-b21c-dc1dd4ba60c6",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "sHAshWLSqDBtt7SS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1571094561,
+          "mode": "list",
+          "cachedResultName": "Sheet16",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1571094561"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        48
+      ],
+      "id": "2ae030af-9d74-4edd-9db3-6d9748c9c5c8",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1664,
+        48
+      ],
+      "id": "b06f31fe-b117-4886-98a1-6e06efcdcacc",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "06066886-c1b3-427a-953a-51b0ff6054f6",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        48,
+        480
+      ],
+      "id": "df9cd623-a167-4001-93ac-0f56eb6a926c",
+      "name": "Webhook1",
+      "webhookId": "06066886-c1b3-427a-953a-51b0ff6054f6"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI agent, and this is what the user wants you to do. \n{{ $json.body.message }}\n\nNow you have access to multiple different tools the google sheets one where you can retrieve information from multiple different google sheets because i have given you access to three different google sheets tool that are all include different google sheets \n\nAnd you should use that to retrieve relevant information about the business. So if the message of the user requires you to have information about that, then make sure you go and do that. \n\nThe three different Google Sheets have information about:\n1. The sales of the business\n2. The HR department of the business\n3. The customers of the business\nEach one has access to a different Google Sheet.\n\n\nThen you also have access to the Gmail tool which allows you to send emails. The user might actually tell you to email somebody or to email himself. What I want you to do is based on the message of the user, go and write up that email and send it over to the person that the user tells you to send it to. \n\n\n\nExample:\nAlso, the user might tell you to do an analysis. He might tell you, \"Hey, create an analysis and send over the results to the Gmail address.\"\n\nWhat you would need to do then is to go look inside the Google Sheets, retrieve all the relevant information you need, analyze this information, create the analysis that the user wants you to do, and then email it over using the Gmail tool to the email address that the user tells you to send it to. \n\n\n\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        480
+      ],
+      "id": "34b24665-9c6f-4754-8ed5-9c9e33421d88",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1571094561,
+          "mode": "list",
+          "cachedResultName": "Sheet16",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1571094561"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1312,
+        704
+      ],
+      "id": "fbd224d8-8903-4451-b915-e9df3bed121d",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 881907062,
+          "mode": "list",
+          "cachedResultName": "Sheet15",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=881907062"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1200,
+        800
+      ],
+      "id": "5049d018-ce15-4c89-be4c-2cac3337a28f",
+      "name": "Get row(s) in sheet in Google Sheets1",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1771231214,
+          "mode": "list",
+          "cachedResultName": "Sheet14",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1771231214"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        832
+      ],
+      "id": "ab241c1d-cff3-4ec8-94bf-7769fca4f94e",
+      "name": "Get row(s) in sheet in Google Sheets2",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "5",
+        "contextWindowLength": 1
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        848
+      ],
+      "id": "c1ef177b-9b6c-4382-8826-2dcc5ccf8f6d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        864
+      ],
+      "id": "a1a7803d-a3b4-40e9-8761-4e8692d50592",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        880
+      ],
+      "id": "0824ec3a-12fa-497e-94c9-4af7259f8b8e",
+      "name": "Send a message in Gmail",
+      "webhookId": "1cc8dfd1-566a-4114-b0cb-712fa065213c",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 881907062,
+          "mode": "list",
+          "cachedResultName": "Sheet15",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=881907062"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1424,
+        48
+      ],
+      "id": "57e6620c-1a0d-4d9b-af54-dc85ff07d7f3",
+      "name": "Get row(s) in sheet2",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1216,
+        480
+      ],
+      "id": "0411b45f-a3fa-4598-b107-a16ade620fc3",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "content": "## Get Data",
+        "height": 224,
+        "width": 1856
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -16,
+        -16
+      ],
+      "typeVersion": 1,
+      "id": "b9d1815b-d52b-443e-be2a-1476e977a820",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        624,
+        48
+      ],
+      "id": "427891ed-0ab1-4517-82fa-1eaf817a131d",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        48
+      ],
+      "id": "f834a1b6-a1e5-4cc7-a447-54b60b2efea6",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "content": "## AI Agent",
+        "height": 640,
+        "width": 1520,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        384
+      ],
+      "typeVersion": 1,
+      "id": "a5f0530e-12ec-4321-a675-9443cbb8676b",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        176,
+        736
+      ],
+      "id": "dd1db4b1-81e7-4e2c-ad29-e711afea237c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4qTTta5hfWgifIEt",
+          "name": "Google Gemini(PaLM) Api account 5"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "Webhook1": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.engrsquad.com",
+            "x-forwarded-scheme": "https",
+            "x-forwarded-proto": "https",
+            "x-forwarded-for": "2a09:bac5:503c:1eb::31:1b8, 162.158.23.183",
+            "x-real-ip": "162.158.23.183",
+            "content-length": "55",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "priority": "u=1, i",
+            "accept-encoding": "gzip, br",
+            "cf-ray": "9ad7154bddeb48ba-MRS",
+            "referer": "https://id-preview--843f17ed-981c-4fb6-8911-b30db1f1bf6e.lovable.app/",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+            "sec-ch-ua": "\"Brave\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
+            "content-type": "application/json",
+            "sec-ch-ua-mobile": "?0",
+            "accept": "*/*",
+            "sec-gpc": "1",
+            "accept-language": "en-US,en;q=0.5",
+            "origin": "https://id-preview--843f17ed-981c-4fb6-8911-b30db1f1bf6e.lovable.app",
+            "sec-fetch-site": "cross-site",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "2a09:bac5:503c:1eb::31:1b8",
+            "cf-ipcountry": "PK",
+            "cf-visitor": "{\"scheme\":\"https\"}"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "message": "hi",
+            "timestamp": "2025-12-13T17:11:50.866Z"
+          },
+          "webhookUrl": "https://n8n.engrsquad.com/webhook/06066886-c1b3-427a-953a-51b0ff6054f6",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.engrsquad.com",
+            "x-forwarded-scheme": "https",
+            "x-forwarded-proto": "https",
+            "x-forwarded-for": "2a09:bac5:503c:1eb::31:1b8, 162.158.23.184",
+            "x-real-ip": "162.158.23.184",
+            "content-length": "23",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "priority": "u=1, i",
+            "accept-encoding": "gzip, br",
+            "cf-ray": "9ad72cbe2aa048ba-MRS",
+            "referer": "https://843f17ed-981c-4fb6-8911-b30db1f1bf6e.lovableproject.com/",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+            "sec-ch-ua": "\"Brave\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
+            "content-type": "application/json",
+            "sec-ch-ua-mobile": "?0",
+            "accept": "*/*",
+            "sec-gpc": "1",
+            "accept-language": "en-US,en;q=0.5",
+            "origin": "https://843f17ed-981c-4fb6-8911-b30db1f1bf6e.lovableproject.com",
+            "sec-fetch-site": "cross-site",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "2a09:bac5:503c:1eb::31:1b8",
+            "cf-ipcountry": "PK",
+            "cf-visitor": "{\"scheme\":\"https\"}"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "action": "fetch_data"
+          },
+          "webhookUrl": "https://n8n.engrsquad.com/webhook/bbf3fcfc-abe8-4ca6-a373-19767fd9ca49",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "dbe5555d-e3aa-42c8-bb41-3c7967475480",
+  "activeVersionId": "dbe5555d-e3aa-42c8-bb41-3c7967475480",
+  "triggerCount": 2,
+  "shared": [
+    {
+      "updatedAt": "2025-12-13T16:39:53.980Z",
+      "createdAt": "2025-12-13T16:39:53.980Z",
+      "role": "workflow:owner",
+      "workflowId": "DTchXuw5TrsKuxMJ",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2025-12-13T17:31:44.004Z",
+    "createdAt": "2025-12-13T17:31:44.004Z",
+    "versionId": "dbe5555d-e3aa-42c8-bb41-3c7967475480",
+    "workflowId": "DTchXuw5TrsKuxMJ",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "bbf3fcfc-abe8-4ca6-a373-19767fd9ca49",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          64,
+          48
+        ],
+        "id": "c6a683ec-27a5-4adb-a0b8-57eb60ee314a",
+        "name": "Webhook",
+        "webhookId": "bbf3fcfc-abe8-4ca6-a373-19767fd9ca49"
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1771231214,
+            "mode": "list",
+            "cachedResultName": "Sheet14",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1771231214"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          336,
+          48
+        ],
+        "id": "2adcf0f6-b215-4a33-b21c-dc1dd4ba60c6",
+        "name": "Get row(s) in sheet",
+        "credentials": {
+          "googleApi": {
+            "id": "sHAshWLSqDBtt7SS",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1571094561,
+            "mode": "list",
+            "cachedResultName": "Sheet16",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1571094561"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          880,
+          48
+        ],
+        "id": "2ae030af-9d74-4edd-9db3-6d9748c9c5c8",
+        "name": "Get row(s) in sheet1",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1664,
+          48
+        ],
+        "id": "b06f31fe-b117-4886-98a1-6e06efcdcacc",
+        "name": "Respond to Webhook"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "06066886-c1b3-427a-953a-51b0ff6054f6",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          48,
+          480
+        ],
+        "id": "df9cd623-a167-4001-93ac-0f56eb6a926c",
+        "name": "Webhook1",
+        "webhookId": "06066886-c1b3-427a-953a-51b0ff6054f6"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=You are an AI agent, and this is what the user wants you to do. \n{{ $json.body.message }}\n\nNow you have access to multiple different tools the google sheets one where you can retrieve information from multiple different google sheets because i have given you access to three different google sheets tool that are all include different google sheets \n\nAnd you should use that to retrieve relevant information about the business. So if the message of the user requires you to have information about that, then make sure you go and do that. \n\nThe three different Google Sheets have information about:\n1. The sales of the business\n2. The HR department of the business\n3. The customers of the business\nEach one has access to a different Google Sheet.\n\n\nThen you also have access to the Gmail tool which allows you to send emails. The user might actually tell you to email somebody or to email himself. What I want you to do is based on the message of the user, go and write up that email and send it over to the person that the user tells you to send it to. \n\n\n\nExample:\nAlso, the user might tell you to do an analysis. He might tell you, \"Hey, create an analysis and send over the results to the Gmail address.\"\n\nWhat you would need to do then is to go look inside the Google Sheets, retrieve all the relevant information you need, analyze this information, create the analysis that the user wants you to do, and then email it over using the Gmail tool to the email address that the user tells you to send it to. \n\n\n\n",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 2.2,
+        "position": [
+          592,
+          480
+        ],
+        "id": "34b24665-9c6f-4754-8ed5-9c9e33421d88",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1571094561,
+            "mode": "list",
+            "cachedResultName": "Sheet16",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1571094561"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheetsTool",
+        "typeVersion": 4.7,
+        "position": [
+          1312,
+          704
+        ],
+        "id": "fbd224d8-8903-4451-b915-e9df3bed121d",
+        "name": "Get row(s) in sheet in Google Sheets",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 881907062,
+            "mode": "list",
+            "cachedResultName": "Sheet15",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=881907062"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheetsTool",
+        "typeVersion": 4.7,
+        "position": [
+          1200,
+          800
+        ],
+        "id": "5049d018-ce15-4c89-be4c-2cac3337a28f",
+        "name": "Get row(s) in sheet in Google Sheets1",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1771231214,
+            "mode": "list",
+            "cachedResultName": "Sheet14",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1771231214"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheetsTool",
+        "typeVersion": 4.7,
+        "position": [
+          960,
+          832
+        ],
+        "id": "ab241c1d-cff3-4ec8-94bf-7769fca4f94e",
+        "name": "Get row(s) in sheet in Google Sheets2",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "sessionIdType": "customKey",
+          "sessionKey": "5",
+          "contextWindowLength": 1
+        },
+        "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        "typeVersion": 1.3,
+        "position": [
+          352,
+          848
+        ],
+        "id": "c1ef177b-9b6c-4382-8826-2dcc5ccf8f6d",
+        "name": "Simple Memory"
+      },
+      {
+        "parameters": {},
+        "type": "@n8n/n8n-nodes-langchain.toolThink",
+        "typeVersion": 1.1,
+        "position": [
+          560,
+          864
+        ],
+        "id": "a1a7803d-a3b4-40e9-8761-4e8692d50592",
+        "name": "Think"
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+          "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+          "emailType": "text",
+          "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.gmailTool",
+        "typeVersion": 2.1,
+        "position": [
+          800,
+          880
+        ],
+        "id": "0824ec3a-12fa-497e-94c9-4af7259f8b8e",
+        "name": "Send a message in Gmail",
+        "webhookId": "1cc8dfd1-566a-4114-b0cb-712fa065213c",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 881907062,
+            "mode": "list",
+            "cachedResultName": "Sheet15",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=881907062"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1424,
+          48
+        ],
+        "id": "57e6620c-1a0d-4d9b-af54-dc85ff07d7f3",
+        "name": "Get row(s) in sheet2",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1216,
+          480
+        ],
+        "id": "0411b45f-a3fa-4598-b107-a16ade620fc3",
+        "name": "Respond to Webhook1"
+      },
+      {
+        "parameters": {
+          "content": "## Get Data",
+          "height": 224,
+          "width": 1856
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -16,
+          -16
+        ],
+        "typeVersion": 1,
+        "id": "b9d1815b-d52b-443e-be2a-1476e977a820",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {
+          "aggregate": "aggregateAllItemData",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.aggregate",
+        "typeVersion": 1,
+        "position": [
+          624,
+          48
+        ],
+        "id": "427891ed-0ab1-4517-82fa-1eaf817a131d",
+        "name": "Aggregate"
+      },
+      {
+        "parameters": {
+          "aggregate": "aggregateAllItemData",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.aggregate",
+        "typeVersion": 1,
+        "position": [
+          1168,
+          48
+        ],
+        "id": "f834a1b6-a1e5-4cc7-a447-54b60b2efea6",
+        "name": "Aggregate1"
+      },
+      {
+        "parameters": {
+          "content": "## AI Agent",
+          "height": 640,
+          "width": 1520,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          0,
+          384
+        ],
+        "typeVersion": 1,
+        "id": "a5f0530e-12ec-4321-a675-9443cbb8676b",
+        "name": "Sticky Note1"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          176,
+          736
+        ],
+        "id": "dd1db4b1-81e7-4e2c-ad29-e711afea237c",
+        "name": "Google Gemini Chat Model",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "4qTTta5hfWgifIEt",
+            "name": "Google Gemini(PaLM) Api account 5"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Get row(s) in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet": {
+        "main": [
+          [
+            {
+              "node": "Aggregate",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet1": {
+        "main": [
+          [
+            {
+              "node": "Aggregate1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook1": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet in Google Sheets": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet in Google Sheets1": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet in Google Sheets2": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Simple Memory": {
+        "ai_memory": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Think": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send a message in Gmail": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet2": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Aggregate": {
+        "main": [
+          [
+            {
+              "node": "Get row(s) in sheet1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Aggregate1": {
+        "main": [
+          [
+            {
+              "node": "Get row(s) in sheet2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Muhammad Junaid mjunaidjbr@gmail.com",
+    "name": null,
+    "description": null
+  },
+  "tags": []
+}
