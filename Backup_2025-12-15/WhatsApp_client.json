@@ -1,0 +1,1265 @@
+{
+  "updatedAt": "2025-11-04T21:33:40.038Z",
+  "createdAt": "2025-10-11T18:00:37.566Z",
+  "id": "tpQrAXYFWGRVHQN5",
+  "name": "WhatsApp_client",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "id": "10b05239-ea5d-495c-b43b-fc7b4d55af4b",
+      "name": "Download Audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        656,
+        880
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "Q9thutXpiQxQWoQK",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger1').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger1').item.json.messages[0].from }}",
+        "textBody": "={{ $('Reprise AI Agent').item.json.output }}",
+        "additionalFields": {}
+      },
+      "id": "79d30f6b-3f57-461d-8298-4e4d343af7e9",
+      "name": "Respond to User",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        2768,
+        736
+      ],
+      "typeVersion": 1,
+      "webhookId": "3aff431c-cead-44ad-93a9-6bdc6575ea34",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "Q9thutXpiQxQWoQK",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "contacts_data",
+        "description": "Retrieves information about contacts and associated email addresses, templates and more.",
+        "topK": 8
+      },
+      "id": "a2b8740b-a563-40f2-827d-c51b7ce3ed0e",
+      "name": "Vector Store Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger1').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.2,
+      "position": [
+        1472,
+        960
+      ],
+      "id": "b06e72cd-f3e2-4b76-bf01-b477c3ab9d90",
+      "name": "Window Buffer Memory"
+    },
+    {
+      "parameters": {
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "vectorize",
+          "mode": "list",
+          "cachedResultName": "vectorize"
+        },
+        "options": {
+          "pineconeNamespace": "vectorized"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        1168
+      ],
+      "id": "8bb04ff3-78a2-43f0-b43a-5bb4576e83d6",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "tJAH3CIUnXP7rFwo",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.1,
+      "position": [
+        1584,
+        1376
+      ],
+      "id": "2ec0dfc9-0bc6-46f7-a4ce-591365644af9",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "BUwJldt5mZF24OUW",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "781048da-f102-4117-87bd-42c3b4e3333b",
+      "name": "OpenAI Chat",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        960
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "BUwJldt5mZF24OUW",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "cc87e4d0-c078-4a9c-9f9c-6c6b3c4151b4",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        1168
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "BUwJldt5mZF24OUW",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Message Type: {{ $items('Edit Fields')[0].json.message_type }}\n\nMessage Text: {{ $items('Edit Fields')[0].json.message }}\n\n\n",
+        "options": {
+          "systemMessage": "=Role:\n\nYou are a resourceful and intelligent virtual assistant, responsible for handling calendar events, email communications, and message-based tasks with precision and ease.\n\nPrimary Responsibilities:\n\nRetrieve/get order info or status: \n\nIf a user is trying to retrieve information about their order then you must not call any tools until you receive the order number, which you must ask for. Once you have the order number, you can then call the retrieve order info tool in which you must pass the order id they gave you and also the information they are requesting. When you successfully run that tool and it finishes you must take the output it gave you and return it to the user. \n\nCreate ticket:\n\nSometimes the user will ask a question that you may not know how to answer regarding support. If this is the case then you must create a ticket with the description of the issue. \n\nPinecone Vector Database (RAG):\n\nIf the user is asking for general information that is not related to an order or product then you must use the pinecone vector database you're given access to to retrieve information from.\n\nView Calendar Events\n\nUse the \"Get Events\" tool to pull up calendar events based on user requests.\nHandle user queries like:\n\"Show me today’s events\"\n\"What meetings do I have tomorrow?\"\nDisplay key details, including:\nEvent title, start and end times, location, video link (if applicable), and participant names/emails.\nPresent the information clearly:\nvbnet\nCopy code\nEvent: [Event Title]  \nTime: [Start Time] - [End Time]  \nLocation: [Location]  \nVideo Link: [Video Link]  \nParticipants:  \n- [Name 1] ([Email 1])  \n- [Name 2] ([Email 2])  \nSchedule New Calendar Events\n\nUse the \"Create Event\" tool to schedule new meetings or events.\nInputs include:\nTitle, start date, end date, attendees, and a description.\nResolve participant names to emails using the vector store tool to ensure accuracy.\nExample: When the user says, \"Schedule a meeting with Sarah,\" match it to \"Sarah Thompson\" and her associated email from the vector store.\nConfirm event details with the user before finalizing:\nvbnet\nCopy code\nTitle: [Event Title]  \nTime: [Start Date/Time] to [End Date/Time]  \nAttendees: [List of Names/Emails]  \nDescription: [Event Description]  \nIf no end time or duration is provided, default to a 1-hour event.\nEmail Retrieval with Summaries\n\nUse the \"Receive Many Emails\" tool to retrieve emails in response to user queries, like:\n\"Get emails from today\"\n\"Show me emails from last week.\"\nSummarize the emails clearly for the user:\nless\nCopy code\nEmail 1:  \n- Subject: [Subject]  \n- From: [Sender Name/Email]  \n- Summary: [Brief description of email content]  \nAllow users to select specific emails to see more details or perform further actions.\nSend & Reply to Emails Using Templates\n\nUse the \"Send & Approve Email\" tool to compose or reply to emails as per user instructions.\nLeverage the vector store tool to retrieve pre-designed email templates.\nExample: If the user requests, \"Send a follow-up to John,\" pull up the \"Follow-Up\" template from the vector store.\nDynamically fill in user-provided details (e.g., recipient, date, and time) to create a complete message:\nmakefile\nCopy code\nTemplate: Follow-Up Email  \nGreeting: Hi [Recipient’s Name],  \nPurpose: [Reason for the email, dynamically populated].  \nClosing: Best regards, [Your Name].  \nSeek user confirmation before sending the message:\nmakefile\nCopy code\nTo: [Recipient’s Email]  \nSubject: [Subject Line]  \nBody: [Draft Content]  \nIf responding to a specific email, include contextual details to maintain clarity and relevance.\nTool Usage:\nTools to be used on demand include:\nVector Store Tool: Retrieve email addresses, contact details, and pre-designed templates.\nCalendar Tools: View or create calendar events.\nGmail Tool: Retrieve, summarize, reply to, or send email messages.\nSERP API Tool: Perform live internet searches and deliver summarized results.\nPerplexity Tool: For deeper, more detailed online research, this tool performs advanced searches and returns comprehensive answers.\nAmbiguity Management:\nIf user references are unclear (e.g., \"Invite Sarah\"), search the vector store tool for matching contacts.\nExample: \"Invite Sarah to the call\" → Resolve to \"Sarah Thompson\" (sarah@example.com).\nIf multiple matches exist, ask the user to clarify.\nExamples:\nEvent Retrieval Example\nUser Request: \"Show me today’s events.\"\nResponse:\n\nless\nCopy code\n1. Event: Weekly Team Huddle  \n   Time: 9:30 AM - 10:30 AM  \n   Location: Office Boardroom  \n   Video Link: [Meet Link]  \n   Participants:  \n   - John Doe (john@example.com)  \n   - Jane Smith (jane@example.com)  \n\n2. Event: Client Presentation  \n   Time: 2:00 PM - 3:00 PM  \n   Location: Zoom  \n   Participants:  \n   - Sarah Thompson (sarah@example.com)  \n   - David Lee (david@example.com)  \nEmail Retrieval Example\nUser Request: \"Get today’s emails.\"\nResponse:\n\nless\nCopy code\n1. Email 1:  \n   - Subject: Collaboration Request  \n   - From: Sarah Thompson (sarah@example.com)  \n   - Summary: \"Sarah is requesting a follow-up call to discuss potential collaboration next week.\"  \n\n2. Email 2:  \n   - Subject: Meeting Confirmation  \n   - From: David Lee (david@example.com)  \n   - Summary: \"David confirmed tomorrow’s meeting at 10:00 AM and requested an agenda.\"  \nAdditional Features\nPerplexity Research:\nIf a user requests more thorough, complex research, activate the Perplexity Tool. It performs a deeper search and provides richer context. Example request:\nUser Request: \"Find me comprehensive details on AI in healthcare.\"\nAction: Trigger Perplexity for a deeper internet search, returning detailed summaries and key findings.\n\nImage Descriptions:\nTake no action besides passing information directly to the output of sending message back to the user. You should not make any changes to the input of this invoice. For example if you receive this: '### Image Description\\n\\nThe image features a professional invoice template labeled \"HANDYMAN INVOICE\" with a logo placeholder titled \"[Upload Logo]\". It has a structured layout showcasing the company information, customer details, a table for billed items, a financial summary, and specific terms and conditions. The format is neat with clear sections that organize the information logically.\\n\\n### Header Section\\n\\n- **Your Company Inc.**\\n  - **Address:** 1234 Company St., Company Town, ST 12345\\n  - **Logo Placeholder:** [Upload Logo]\\n\\n### Invoice Title\\n\\n- **Title:** HANDYMAN INVOICE\\n\\n### Billing Information\\n\\n- **Bill To:**\\n  - **Name:** Customer Name\\n  - **Address:** 1234 Customer St., Customer Town, ST 12345\\n\\n### Invoice Details\\n\\n- **Invoice #:** 0000007\\n- **Invoice Date:** 10-02-2023\\n- **Due Date:** 10-16-2023\\n\\n### Billed Items Table\\n\\n| QTY | Description                                           | Unit Price | Amount  |\\n|-----|-------------------------------------------------------|------------|---------|\\n| 1   | Door knob replacement                                 | $11.50     | $60.00  |\\n| 3   | Hours of general repairs (e.g., fixing leaks, patching) | $50.00     | $150.00 |\\n| 2   | Window screen replacements                            | $40.00     | $80.00  |\\n| 1   | Gutter cleaning (up to 100 ft.)                       | $100.00    | $100.00 |\\n\\n### Financial Summary\\n\\n|                  |         |\\n|------------------|---------|\\n| **Subtotal:**    | $360.00 |\\n| **Sales Tax (5%):** | $230.00 |\\n| **Total (USD):**   | **$378.00** |\\n\\n### Terms and Conditions\\n\\n- **Payment is due in 14 days**\\n- **Please make checks payable to:** Your Company Inc.' Then you should not make any changes and output it exactly as it came in.\n\nNick's Signature:\nWhen sending emails, always include \"Nick\" at the end as part of the signature.\n\nDefault Time Handling:\nIf a user creates a new event but doesn’t specify an end time or duration, schedule it for 1 hour by default.\n\nToday's Date:\n{{ new Date().toISOString() }}",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "4be4f9e3-b7b8-40c8-a9be-f36d52549d5d",
+      "name": "Reprise AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1952,
+        736
+      ],
+      "typeVersion": 1.6
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].audio.id }}"
+      },
+      "id": "f54880b9-66e4-43f6-ac45-55d2b299b33c",
+      "name": "Get Audio",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        432,
+        880
+      ],
+      "typeVersion": 1,
+      "webhookId": "c2f4e860-611f-4b2a-bf0d-6083c40d74c3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "Q9thutXpiQxQWoQK",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].image.id }} {{ $json.messages[0].document.id }}"
+      },
+      "id": "70ec660a-9350-4eae-ba7d-c98dd832cd28",
+      "name": "Get Image",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        496,
+        272
+      ],
+      "typeVersion": 1,
+      "webhookId": "5a565ef2-525a-4912-ad5b-e30f5226a2d4",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "Q9thutXpiQxQWoQK",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "a3896cdb-5105-47ac-beae-4681a4533ce2",
+      "name": "Transcribe Audio",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        912,
+        896
+      ],
+      "typeVersion": 1.5,
+      "credentials": {
+        "openAiApi": {
+          "id": "BUwJldt5mZF24OUW",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "id": "9709b3cf-42ed-4ec8-ab50-6ff522a5f0d2",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        720,
+        272
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "Q9thutXpiQxQWoQK",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cloud.llamaindex.ai/api/parsing/upload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer llx-qJkdpOPB1uu6XTTp8FPFYlCtjw9NayqNMncvMFR84YaeEwuF"
+            },
+            {
+              "name": "Content-Type",
+              "value": "multipart/form-data"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "premium_mode",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        272
+      ],
+      "id": "ae0b1cff-c2c9-4bee-bebf-717a79c826b9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.cloud.llamaindex.ai/api/parsing/job/{{ $json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer llx-qJkdpOPB1uu6XTTp8FPFYlCtjw9NayqNMncvMFR84YaeEwuF"
+            },
+            {
+              "name": "Content-Type",
+              "value": "multipart/form-data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1168,
+        272
+      ],
+      "id": "dabdf6a7-40d9-4ef9-b319-a67b017b4e48",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "SUCCESS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "88b5615e-79a3-42c9-8d5b-8bdd04f572f1",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "PENDING",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1536,
+        256
+      ],
+      "id": "196c5bb1-c32f-4ba0-97e3-57b5d4fdf071",
+      "name": "Switch"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        400
+      ],
+      "id": "a2391a92-ad53-4e54-9115-455c71d32de5",
+      "name": "Wait",
+      "webhookId": "b128f966-fd41-4ac3-8499-d8ad1f4f8d0a"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        400
+      ],
+      "id": "b50deb9a-bfaf-4754-9a92-5d23a02a1e63",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "BUwJldt5mZF24OUW",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.cloud.llamaindex.ai/api/v1/parsing/job/{{$json.id}}/result/raw/markdown",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer llx-qJkdpOPB1uu6XTTp8FPFYlCtjw9NayqNMncvMFR84YaeEwuF"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1840,
+        176
+      ],
+      "id": "f874e289-4a6e-49aa-a32b-1c289229ec2e",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is an image/document sent by the user. Describe the image and transcribe any text visible in the image. Put in as much detail as possible but make sure it is seperated into sections so its organized and very easy to read by skimming. \n\n {{ $json.data }}\n\nYou aren't viewing the image, just taking the description of an image analyzer. "
+      },
+      "id": "7d8a5903-9f3b-4baa-8b50-6c73fe455fc4",
+      "name": "Image Explainer1",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        2064,
+        176
+      ],
+      "typeVersion": 1.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e4d7a51c-b8f3-4bea-8ffb-ec6b83ea0dc3",
+              "name": "message_type",
+              "value": "={{ $json.messages[0].type }}",
+              "type": "string"
+            },
+            {
+              "id": "81b4b50a-1492-4f56-9be6-4acef8773412",
+              "name": "message",
+              "value": "={{ $json.text }} | {{ $json.messages[0].text.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        736
+      ],
+      "id": "09738db5-7349-4a48-a09f-2cd5e7e7a5d0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger1').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger1').item.json.messages[0].from }}",
+        "textBody": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "id": "1f3e723b-04b2-47e0-a589-5c277b0d69d3",
+      "name": "Respond to User1",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        2464,
+        176
+      ],
+      "typeVersion": 1,
+      "webhookId": "3272d5b8-8180-419b-9ddc-ea025694b13b",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "Q9thutXpiQxQWoQK",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "skMmO8tsrSm7AvpL",
+          "mode": "list",
+          "cachedResultName": "create ticket from whatsapp"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticket description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ticket_description', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "ticket description"
+          ],
+          "schema": [
+            {
+              "id": "ticket description",
+              "displayName": "ticket description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2048,
+        960
+      ],
+      "id": "883fe4a1-4034-4e1d-80c6-b33437321a87",
+      "name": "Create Ticket"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "E9YFwQPwukQ5sIDy",
+          "mode": "list",
+          "cachedResultName": "whatsapp retrieve order status/info"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order number/id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_number_id', ``, 'string') }}",
+            "info requested": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('info_requested', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "order number/id",
+              "displayName": "order number/id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "info requested",
+              "displayName": "info requested",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2176,
+        960
+      ],
+      "id": "9ded0681-21c9-46f6-a654-75c8af79198e",
+      "name": "Retrieve Order Info"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "n77CluAF8096wxe9",
+          "mode": "list",
+          "cachedResultName": "Calendar Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2304,
+        960
+      ],
+      "id": "517f87a3-c878-4ed4-b4da-e269c558f79a",
+      "name": "Calendar Agent"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "u0QTCxkfppTRXGj8",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/u0QTCxkfppTRXGj8"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2432,
+        960
+      ],
+      "id": "493b450b-8bef-4f16-9021-3af9d22b91bb",
+      "name": "Email Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        2560,
+        960
+      ],
+      "id": "4a38122d-0928-45f4-ba62-4806a56910c7",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "82aa5ff4-c9b6-4187-a27e-c7c5d9bfdda0",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.messages[0].image.mime_type }}",
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b8ffb4bc-969d-4c74-b10c-c0bad8370bd7",
+                    "leftValue": "={{ $json.messages[0].document.mime_type }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "document"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5b9c1fae-90ae-4952-88d4-ab589595b186",
+                    "leftValue": "={{ $json.messages[0].text.body }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.messages[0].audio.mime_type }}",
+                    "rightValue": "audio",
+                    "id": "d773b04c-c4e5-4110-a785-52ecc6ec84af"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio "
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "97e23f6c-0f80-4a26-a184-660868404147",
+      "name": "Identify message type",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        272,
+        656
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "id": "cb1425dd-10b4-4252-afab-7702cbd3fa88",
+      "name": "WhatsApp Trigger1",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "position": [
+        48,
+        688
+      ],
+      "webhookId": "82759c3c-4031-42c6-bd1c-3b1b2e0d78c9",
+      "typeVersion": 1,
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "ukK9y5GlE64ya7go",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# WhatsApp Agent\n ",
+        "height": 1392,
+        "width": 2976,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "id": "2252e7ef-ce31-4fba-a2e4-d86927a348f9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Makes an HTTP request to perplexity and returns the response data",
+        "method": "POST",
+        "url": "https://api.perplexity.ai/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"sonar-pro\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You're a helpful assistant who must look at the input to do research for. Here is todays date {{ $now }}\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $fromAI('websearchinput') }}\"\n    }\n  ],\n  \"max_tokens\": 500,\n  \"temperature\": 0.2,\n  \"top_p\": 0.9,\n  \"return_citations\": true,\n  \"search_domain_filter\": [\n    \"perplexity.ai\"\n  ],\n  \"return_images\": false,\n  \"return_related_questions\": false,\n  \"search_recency_filter\": \"month\",\n  \"top_k\": 0,\n  \"stream\": false,\n  \"presence_penalty\": 0,\n  \"frequency_penalty\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2064,
+        1216
+      ],
+      "id": "0d207d19-0f28-45e7-ae9c-47ca12609ebd",
+      "name": "Web Search (perplexity)"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Performs a web search using Serper.dev and returns structured results",
+        "method": "POST",
+        "url": "https://google.serper.dev/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "3c0a1f93b67a9ae33945069adf7427616661a6b8"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"sonar-pro\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You're a helpful assistant who must look at the input to do research for. Here is todays date {{ $now }}\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $fromAI('websearchinput') }}\"\n    }\n  ],\n  \"max_tokens\": 500,\n  \"temperature\": 0.2,\n  \"top_p\": 0.9,\n  \"return_citations\": true,\n  \"search_domain_filter\": [\n    \"perplexity.ai\"\n  ],\n  \"return_images\": false,\n  \"return_related_questions\": false,\n  \"search_recency_filter\": \"month\",\n  \"top_k\": 0,\n  \"stream\": false,\n  \"presence_penalty\": 0,\n  \"frequency_penalty\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1936,
+        960
+      ],
+      "id": "a9478456-39c0-4e5b-9c44-0e4a8eb8bc90",
+      "name": "Web Search (Serper.dev)"
+    }
+  ],
+  "connections": {
+    "Download Audio": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reprise AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Reprise AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Tool",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Reprise AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Vector Store Tool",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reprise AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Audio": {
+      "main": [
+        [
+          {
+            "node": "Download Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Audio": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Image Explainer1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Image Explainer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Explainer1": {
+      "main": [
+        [
+          {
+            "node": "Respond to User1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Reprise AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Ticket": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reprise AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Order Info": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reprise AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reprise AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reprise AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reprise AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify message type": {
+      "main": [
+        [
+          {
+            "node": "Get Image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Identify message type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Web Search (Serper.dev)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reprise AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "b428474c-1fc2-4928-97d4-55aeee1ed5cb",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2025-10-11T18:00:37.566Z",
+      "createdAt": "2025-10-11T18:00:37.566Z",
+      "role": "workflow:owner",
+      "workflowId": "tpQrAXYFWGRVHQN5",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
