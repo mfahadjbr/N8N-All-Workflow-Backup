@@ -1,0 +1,1994 @@
+{
+  "updatedAt": "2025-11-14T22:14:42.915Z",
+  "createdAt": "2025-11-10T14:04:49.087Z",
+  "id": "l0csZl8PACI9CZJp",
+  "name": "AI Doctor App",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "27d7c028-dfc6-4b49-b727-8345jhgh4387",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -224,
+        -96
+      ],
+      "id": "30ce7bde-09ad-4ff9-9f8a-d975bb9c9ff4",
+      "name": "Webhook",
+      "webhookId": "27d7c028-dfc6-4b49-b727-5e2d5757de54"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1GjWiz_N7Iw4h4QVxsR3LfEBoTLP4eSzvu9OL6gpQh2Q",
+          "mode": "list",
+          "cachedResultName": "AI Doctor App",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GjWiz_N7Iw4h4QVxsR3LfEBoTLP4eSzvu9OL6gpQh2Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GjWiz_N7Iw4h4QVxsR3LfEBoTLP4eSzvu9OL6gpQh2Q/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.body.name }}",
+            "Email": "={{ $json.body.email }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        -96
+      ],
+      "id": "e4f4a539-6527-4e91-bf9b-c946d60e1797",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vggVB5Ht2dJo2NXg",
+          "name": "Google Sheets account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        32,
+        128
+      ],
+      "id": "569bf3cf-e656-4e0d-84c2-d8b264259751",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "iY6eU4aoctVmoa2q",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  \"https://www.usa.gov\",\n  \"https://www.gov.uk\"\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        128
+      ],
+      "id": "8470e46c-38af-4db8-a50a-1a66f1915e62",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "=define",
+        "text": "=This is the users question: {{ $('Webhook').item.json.body.question }}\n\nAnd These are the websites you should crawl:\n\n\n\nMake sure you Crawl them, Using the tavily tool that you have access to.\n\nAnd based on this information only format a propper response that answers this question.\n\nReturn a very short answer 30 words max.\nIt should answer continuously, within 10 seconds",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        -96
+      ],
+      "id": "12e6c051-e763-4402-9dfd-554cc5bcd961",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-pro-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        624,
+        128
+      ],
+      "id": "c78b0449-81cc-4969-a520-3ed10ead2a93",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JVWXkMuaPAJ5aWsB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "crawl",
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        928,
+        144
+      ],
+      "id": "719ff5da-c550-405e-8ba5-fdc6087ddffa",
+      "name": "Crawl in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "cQGIlkex8KofogMu",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        160
+      ],
+      "id": "0a359f54-2279-4415-b2da-1aef804741ce",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1056,
+        -96
+      ],
+      "id": "cd25be3b-6511-429c-94d7-498be61f6fc9",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a8ee4472-f426-498c-a148-04dfb9862e94",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        336,
+        432
+      ],
+      "id": "1548312e-fff6-4675-b069-26042a2a3a02",
+      "name": "Webhook1",
+      "webhookId": "a8ee4472-f426-498c-a148-04dfb9862e94"
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "pythonfor18@gmail.com",
+          "mode": "list",
+          "cachedResultName": "pythonfor18@gmail.com"
+        },
+        "timeMax": "={{ $now.plus({ month: 3 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        432
+      ],
+      "id": "31cc054d-3610-43fe-b141-c63418573db4",
+      "name": "Get availability in a calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "jX5XTGATVLSJZ7Ix",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        752,
+        432
+      ],
+      "id": "ebc261e5-a09c-4301-9160-1d4e9811f1dc",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "3ba9415f-8dd8-45b6-b846-8783bbbeca9f",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -272,
+        752
+      ],
+      "id": "6bb8b189-3f53-46a7-8165-4b894e1fac36",
+      "name": "Webhook2",
+      "webhookId": "3ba9415f-8dd8-45b6-b846-8783bbbeca9f"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "60c53ece-71d1-49ec-9541-cb485e42dfd3",
+              "leftValue": "={{ $json.body.wantsAppointment }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -64,
+        752
+      ],
+      "id": "ecee3cbf-5327-4baa-86aa-40eb6deb8e82",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Your job is to create events in Google Calendar.\n\nMake sure you create an event for this time:\n{{ $json.body.appointmentDate }}\n{{ $json.body.appointmentTime }}\n\n{{ $now }}\n\nFor one hour.\n\nso also fill in the summary of that event and the description based on details from this answer\nAccording to Pakistan time, what time should be given\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        736
+      ],
+      "id": "47e639bc-e960-49c7-8bc0-d5c723b99628",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        272,
+        944
+      ],
+      "id": "c651dcc1-cbd2-4a61-b62b-0026d95305c3",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0JiZrogstNPnXYXr",
+          "name": "Google Gemini(PaLM) Api account 4"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        944
+      ],
+      "id": "01e1387b-55f9-4bd0-8a73-384012ad6289",
+      "name": "Think1"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "pythonfor18@gmail.com",
+          "mode": "list",
+          "cachedResultName": "pythonfor18@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        944
+      ],
+      "id": "1601fe1d-f554-42e6-b26c-3c56572d28e8",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "jX5XTGATVLSJZ7Ix",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "topic": "={{ $json.summary }}\n\n{{ $json.startTimePKT }}\n{{ $json.endTimePKT }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.zoom",
+      "typeVersion": 1,
+      "position": [
+        944,
+        736
+      ],
+      "id": "a7e26c9b-ee7d-40f7-888b-20e55f22da47",
+      "name": "Create a meeting",
+      "credentials": {
+        "zoomOAuth2Api": {
+          "id": "e2wcIdjs7Ib6IRQz",
+          "name": "Zoom account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook2').item.json.body.email }}",
+        "subject": "Meeting Confirmation",
+        "emailType": "text",
+        "message": "=Hey Fahad,\n\nOur meeting has been national schedule for {{ $('Webhook2').item.json.body.appointmentDate }} at {{ $('Webhook2').item.json.body.appointmentTime }}\n\nHere's a link to the Zoom URL that you need to join: {{ $json.join_url }}\n\nBest,\nDoctor Mark",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1152,
+        736
+      ],
+      "id": "838d773b-e78a-44bd-b06c-5d7c15acc20e",
+      "name": "Send a message",
+      "webhookId": "252d0987-f9a9-43c4-8dad-137ad3668e84",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YQkGMbDX6IdWua9J",
+          "name": "Gmail account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 24,
+        "unit": "hours"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        1200
+      ],
+      "id": "367bb3c5-125b-4e06-af02-b9d6d1bc98b9",
+      "name": "Wait",
+      "webhookId": "442fbb8a-4602-45ad-8cf5-b6a7f088b465"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "get",
+        "documentURL": "=https://docs.google.com/document/d/1cnmLtCcDMOOAoAw73HwLwo_xBkTOY9GBOAteTgeMm3w/edit?usp=sharing"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        528,
+        1200
+      ],
+      "id": "7ac9cfb5-a470-4d51-a96b-8f523ed440d1",
+      "name": "Get a document",
+      "credentials": {
+        "googleApi": {
+          "id": "sHAshWLSqDBtt7SS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Based on the information of the doctors services which are these: {{ $json.content }}\n\n\n\nAnd he got this answer from our AI Agent: {{ $('Webhook2').item.json.body.aiResponse.text }}\n\n\nI want you to craft a follow up message, telling informating him on the offer that we have for his specific case.\n\nThe message should be very short and to the point and should be max 50 words.\n\nTelling him if you are iterested."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        736,
+        1200
+      ],
+      "id": "71f7ba4d-6c75-4192-8b27-c3ef530e7feb",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0JiZrogstNPnXYXr",
+          "name": "Google Gemini(PaLM) Api account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook2').item.json.body.userInfo.email }}",
+        "subject": "How is it going?",
+        "emailType": "text",
+        "message": "=Hello {{ $('Webhook2').item.json.body.userInfo.name }},\n\n{{ $json.message.content }}\n\nBest,\nDamian",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        1200
+      ],
+      "id": "0e45faf9-df90-4c25-ad4a-d6295d859a27",
+      "name": "Send a message1",
+      "webhookId": "90838ba8-eecd-4864-9c0f-46accc8442e4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YQkGMbDX6IdWua9J",
+          "name": "Gmail account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Get Website",
+        "height": 464,
+        "width": 800,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -352,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "edcd673f-be7c-45eb-a4b8-eba52e4095cd",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Final Answer",
+        "height": 464,
+        "width": 816,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        496,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "8d894f21-8b74-4772-86b1-2c3f62898187",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Get Availability",
+        "height": 272,
+        "width": 688,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        272,
+        352
+      ],
+      "typeVersion": 1,
+      "id": "fdfa1b47-14eb-471f-9cc8-b33b22c4fd81",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# Create Event",
+        "height": 448,
+        "width": 1872,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -336,
+        656
+      ],
+      "typeVersion": 1,
+      "id": "7a30fc22-cb6c-4d50-8c29-3ae54da82828",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "# Follow Up",
+        "height": 224,
+        "width": 1280,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        1168
+      ],
+      "typeVersion": 1,
+      "id": "be048826-4493-42e4-98c1-6221329197a4",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=This is my question: {{ $('Webhook').item.json.body.question }}\n\nSearch the web for official medical sources and websites that contain the answer to the questio the user asked.\n\nAnd return thoes websites as your answers.\n\nMake sure you only give official mdeical sorces and websites.\n\nWhat I want you to output me is websites that contain official information from medical sources. So I want websites, and not an actual answer.\n\nGive me 2 websites",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        -96
+      ],
+      "id": "0e3ae791-a486-4376-bc17-721b219b05fd",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://google.serper.dev/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "d567b806a850037350f8807507858378460aa581"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        192,
+        128
+      ],
+      "id": "ca474112-a4e1-4e82-945b-fc6a6b40639f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"summary\": \"Nutrient intake and multivitamin necessity\",\n  \"description\": \"Discussion on nutrient sources from food versus supplements. Highlight that most healthy individuals do not require daily multivitamins, but specific groups like older adults or pregnant women may benefit from certain supplements.\",\n  \"startTime\": \"2025-11-18T11:00:00\",\n  \"endTime\": \"2025-11-18T12:00:00\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        960
+      ],
+      "id": "e9e1b412-cd0a-4b61-a32f-e9ad050711fd",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the original Zoom times from previous node\nconst startTimeUTC = new Date($json[\"output\"][\"startTime\"]);\nconst endTimeUTC = new Date($json[\"output\"][\"endTime\"]);\n\n// Pakistan Standard Time is UTC+5\nconst startTimePKT = new Date(startTimeUTC.getTime() + 5*60*60*1000);\nconst endTimePKT = new Date(endTimeUTC.getTime() + 5*60*60*1000);\n\nreturn [\n  {\n    json: {\n      summary: $json[\"output\"][\"summary\"],\n      description: $json[\"output\"][\"description\"],\n      startTimePKT: startTimePKT.toISOString().replace('T', ' ').slice(0,19),\n      endTimePKT: endTimePKT.toISOString().replace('T', ' ').slice(0,19)\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        736
+      ],
+      "id": "062cba34-ab39-447b-a757-544b969ea517",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Create a meeting').item.json.host_email }}",
+        "subject": "Doctor Meeting Time",
+        "emailType": "text",
+        "message": "=Hey Doctor Fahad,\n\nOur meeting has been national schedule for {{ $('Webhook2').item.json.body.appointmentDate }} at {{ $('Webhook2').item.json.body.appointmentTime }}\n\nHere's a link to the Zoom URL that you need to join: {{ $('Create a meeting').item.json.start_url }}\n\nBest,\nDoctor Mark",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1360,
+        736
+      ],
+      "id": "250d9fa3-6da9-45e5-9d6e-b6cd0c3f39b5",
+      "name": "Send a message2",
+      "webhookId": "54cbffae-4f86-416a-b163-71154d92fbf7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YQkGMbDX6IdWua9J",
+          "name": "Gmail account fahad"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crawl in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Get availability in a calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get availability in a calendar": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a meeting": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a document": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Create a meeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message2": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "3f4c66e6-b0de-4c12-9547-75b27dee42fe",
+  "activeVersionId": "3f4c66e6-b0de-4c12-9547-75b27dee42fe",
+  "triggerCount": 3,
+  "shared": [
+    {
+      "updatedAt": "2025-11-10T14:04:49.087Z",
+      "createdAt": "2025-11-10T14:04:49.087Z",
+      "role": "workflow:owner",
+      "workflowId": "l0csZl8PACI9CZJp",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2025-12-12T19:17:33.835Z",
+    "createdAt": "2025-12-12T19:17:33.835Z",
+    "versionId": "3f4c66e6-b0de-4c12-9547-75b27dee42fe",
+    "workflowId": "l0csZl8PACI9CZJp",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "27d7c028-dfc6-4b49-b727-8345jhgh4387",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -224,
+          -96
+        ],
+        "id": "30ce7bde-09ad-4ff9-9f8a-d975bb9c9ff4",
+        "name": "Webhook",
+        "webhookId": "27d7c028-dfc6-4b49-b727-5e2d5757de54"
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "1GjWiz_N7Iw4h4QVxsR3LfEBoTLP4eSzvu9OL6gpQh2Q",
+            "mode": "list",
+            "cachedResultName": "AI Doctor App",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GjWiz_N7Iw4h4QVxsR3LfEBoTLP4eSzvu9OL6gpQh2Q/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "gid=0",
+            "mode": "list",
+            "cachedResultName": "Sheet1",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GjWiz_N7Iw4h4QVxsR3LfEBoTLP4eSzvu9OL6gpQh2Q/edit#gid=0"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Name": "={{ $json.body.name }}",
+              "Email": "={{ $json.body.email }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Name",
+                "displayName": "Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Email",
+                "displayName": "Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          -16,
+          -96
+        ],
+        "id": "e4f4a539-6527-4e91-bf9b-c946d60e1797",
+        "name": "Append row in sheet",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "vggVB5Ht2dJo2NXg",
+            "name": "Google Sheets account fahad"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          32,
+          128
+        ],
+        "id": "569bf3cf-e656-4e0d-84c2-d8b264259751",
+        "name": "Google Gemini Chat Model",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "iY6eU4aoctVmoa2q",
+            "name": "Google Gemini(PaLM) Api account 3"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "[\n  \"https://www.usa.gov\",\n  \"https://www.gov.uk\"\n]"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          336,
+          128
+        ],
+        "id": "8470e46c-38af-4db8-a50a-1a66f1915e62",
+        "name": "Structured Output Parser"
+      },
+      {
+        "parameters": {
+          "promptType": "=define",
+          "text": "=This is the users question: {{ $('Webhook').item.json.body.question }}\n\nAnd These are the websites you should crawl:\n\n\n\nMake sure you Crawl them, Using the tavily tool that you have access to.\n\nAnd based on this information only format a propper response that answers this question.\n\nReturn a very short answer 30 words max.\nIt should answer continuously, within 10 seconds",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 2.2,
+        "position": [
+          704,
+          -96
+        ],
+        "id": "12e6c051-e763-4402-9dfd-554cc5bcd961",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "modelName": "models/gemini-pro-latest",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          624,
+          128
+        ],
+        "id": "c78b0449-81cc-4969-a520-3ed10ead2a93",
+        "name": "Google Gemini Chat Model1",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "JVWXkMuaPAJ5aWsB",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "resource": "crawl",
+          "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+          "options": {}
+        },
+        "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+        "typeVersion": 1,
+        "position": [
+          928,
+          144
+        ],
+        "id": "719ff5da-c550-405e-8ba5-fdc6087ddffa",
+        "name": "Crawl in Tavily",
+        "credentials": {
+          "tavilyApi": {
+            "id": "cQGIlkex8KofogMu",
+            "name": "Tavily account"
+          }
+        }
+      },
+      {
+        "parameters": {},
+        "type": "@n8n/n8n-nodes-langchain.toolThink",
+        "typeVersion": 1.1,
+        "position": [
+          800,
+          160
+        ],
+        "id": "0a359f54-2279-4415-b2da-1aef804741ce",
+        "name": "Think"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1056,
+          -96
+        ],
+        "id": "cd25be3b-6511-429c-94d7-498be61f6fc9",
+        "name": "Respond to Webhook"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "a8ee4472-f426-498c-a148-04dfb9862e94",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          336,
+          432
+        ],
+        "id": "1548312e-fff6-4675-b069-26042a2a3a02",
+        "name": "Webhook1",
+        "webhookId": "a8ee4472-f426-498c-a148-04dfb9862e94"
+      },
+      {
+        "parameters": {
+          "resource": "calendar",
+          "calendar": {
+            "__rl": true,
+            "value": "pythonfor18@gmail.com",
+            "mode": "list",
+            "cachedResultName": "pythonfor18@gmail.com"
+          },
+          "timeMax": "={{ $now.plus({ month: 3 }) }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleCalendar",
+        "typeVersion": 1.3,
+        "position": [
+          544,
+          432
+        ],
+        "id": "31cc054d-3610-43fe-b141-c63418573db4",
+        "name": "Get availability in a calendar",
+        "credentials": {
+          "googleCalendarOAuth2Api": {
+            "id": "jX5XTGATVLSJZ7Ix",
+            "name": "Google Calendar account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          752,
+          432
+        ],
+        "id": "ebc261e5-a09c-4301-9160-1d4e9811f1dc",
+        "name": "Respond to Webhook1"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "3ba9415f-8dd8-45b6-b846-8783bbbeca9f",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -272,
+          752
+        ],
+        "id": "6bb8b189-3f53-46a7-8165-4b894e1fac36",
+        "name": "Webhook2",
+        "webhookId": "3ba9415f-8dd8-45b6-b846-8783bbbeca9f"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "60c53ece-71d1-49ec-9541-cb485e42dfd3",
+                "leftValue": "={{ $json.body.wantsAppointment }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -64,
+          752
+        ],
+        "id": "ecee3cbf-5327-4baa-86aa-40eb6deb8e82",
+        "name": "If"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Your job is to create events in Google Calendar.\n\nMake sure you create an event for this time:\n{{ $json.body.appointmentDate }}\n{{ $json.body.appointmentTime }}\n\n{{ $now }}\n\nFor one hour.\n\nso also fill in the summary of that event and the description based on details from this answer\nAccording to Pakistan time, what time should be given\n",
+          "hasOutputParser": true,
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 2.2,
+        "position": [
+          384,
+          736
+        ],
+        "id": "47e639bc-e960-49c7-8bc0-d5c723b99628",
+        "name": "AI Agent1"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          272,
+          944
+        ],
+        "id": "c651dcc1-cbd2-4a61-b62b-0026d95305c3",
+        "name": "Google Gemini Chat Model2",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "0JiZrogstNPnXYXr",
+            "name": "Google Gemini(PaLM) Api account 4"
+          }
+        }
+      },
+      {
+        "parameters": {},
+        "type": "@n8n/n8n-nodes-langchain.toolThink",
+        "typeVersion": 1.1,
+        "position": [
+          464,
+          944
+        ],
+        "id": "01e1387b-55f9-4bd0-8a73-384012ad6289",
+        "name": "Think1"
+      },
+      {
+        "parameters": {
+          "calendar": {
+            "__rl": true,
+            "value": "pythonfor18@gmail.com",
+            "mode": "list",
+            "cachedResultName": "pythonfor18@gmail.com"
+          },
+          "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+          "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+          "additionalFields": {
+            "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+            "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+          }
+        },
+        "type": "n8n-nodes-base.googleCalendarTool",
+        "typeVersion": 1.3,
+        "position": [
+          608,
+          944
+        ],
+        "id": "1601fe1d-f554-42e6-b26c-3c56572d28e8",
+        "name": "Create an event in Google Calendar",
+        "credentials": {
+          "googleCalendarOAuth2Api": {
+            "id": "jX5XTGATVLSJZ7Ix",
+            "name": "Google Calendar account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "authentication": "oAuth2",
+          "topic": "={{ $json.summary }}\n\n{{ $json.startTimePKT }}\n{{ $json.endTimePKT }}",
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.zoom",
+        "typeVersion": 1,
+        "position": [
+          944,
+          736
+        ],
+        "id": "a7e26c9b-ee7d-40f7-888b-20e55f22da47",
+        "name": "Create a meeting",
+        "credentials": {
+          "zoomOAuth2Api": {
+            "id": "e2wcIdjs7Ib6IRQz",
+            "name": "Zoom account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $('Webhook2').item.json.body.email }}",
+          "subject": "Meeting Confirmation",
+          "emailType": "text",
+          "message": "=Hey Fahad,\n\nOur meeting has been national schedule for {{ $('Webhook2').item.json.body.appointmentDate }} at {{ $('Webhook2').item.json.body.appointmentTime }}\n\nHere's a link to the Zoom URL that you need to join: {{ $json.join_url }}\n\nBest,\nDoctor Mark",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.1,
+        "position": [
+          1152,
+          736
+        ],
+        "id": "838d773b-e78a-44bd-b06c-5d7c15acc20e",
+        "name": "Send a message",
+        "webhookId": "252d0987-f9a9-43c4-8dad-137ad3668e84",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "YQkGMbDX6IdWua9J",
+            "name": "Gmail account fahad"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "amount": 24,
+          "unit": "hours"
+        },
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          320,
+          1200
+        ],
+        "id": "367bb3c5-125b-4e06-af02-b9d6d1bc98b9",
+        "name": "Wait",
+        "webhookId": "442fbb8a-4602-45ad-8cf5-b6a7f088b465"
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "get",
+          "documentURL": "=https://docs.google.com/document/d/1cnmLtCcDMOOAoAw73HwLwo_xBkTOY9GBOAteTgeMm3w/edit?usp=sharing"
+        },
+        "type": "n8n-nodes-base.googleDocs",
+        "typeVersion": 2,
+        "position": [
+          528,
+          1200
+        ],
+        "id": "7ac9cfb5-a470-4d51-a96b-8f523ed440d1",
+        "name": "Get a document",
+        "credentials": {
+          "googleApi": {
+            "id": "sHAshWLSqDBtt7SS",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "modelId": {
+            "__rl": true,
+            "value": "models/gemini-2.5-flash",
+            "mode": "list",
+            "cachedResultName": "models/gemini-2.5-flash"
+          },
+          "messages": {
+            "values": [
+              {
+                "content": "=Based on the information of the doctors services which are these: {{ $json.content }}\n\n\n\nAnd he got this answer from our AI Agent: {{ $('Webhook2').item.json.body.aiResponse.text }}\n\n\nI want you to craft a follow up message, telling informating him on the offer that we have for his specific case.\n\nThe message should be very short and to the point and should be max 50 words.\n\nTelling him if you are iterested."
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.googleGemini",
+        "typeVersion": 1,
+        "position": [
+          736,
+          1200
+        ],
+        "id": "71f7ba4d-6c75-4192-8b27-c3ef530e7feb",
+        "name": "Message a model",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "0JiZrogstNPnXYXr",
+            "name": "Google Gemini(PaLM) Api account 4"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $('Webhook2').item.json.body.userInfo.email }}",
+          "subject": "How is it going?",
+          "emailType": "text",
+          "message": "=Hello {{ $('Webhook2').item.json.body.userInfo.name }},\n\n{{ $json.message.content }}\n\nBest,\nDamian",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.1,
+        "position": [
+          1088,
+          1200
+        ],
+        "id": "0e45faf9-df90-4c25-ad4a-d6295d859a27",
+        "name": "Send a message1",
+        "webhookId": "90838ba8-eecd-4864-9c0f-46accc8442e4",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "YQkGMbDX6IdWua9J",
+            "name": "Gmail account fahad"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "content": "# Get Website",
+          "height": 464,
+          "width": 800,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -352,
+          -176
+        ],
+        "typeVersion": 1,
+        "id": "edcd673f-be7c-45eb-a4b8-eba52e4095cd",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {
+          "content": "# Final Answer",
+          "height": 464,
+          "width": 816,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          496,
+          -176
+        ],
+        "typeVersion": 1,
+        "id": "8d894f21-8b74-4772-86b1-2c3f62898187",
+        "name": "Sticky Note1"
+      },
+      {
+        "parameters": {
+          "content": "# Get Availability",
+          "height": 272,
+          "width": 688,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          272,
+          352
+        ],
+        "typeVersion": 1,
+        "id": "fdfa1b47-14eb-471f-9cc8-b33b22c4fd81",
+        "name": "Sticky Note2"
+      },
+      {
+        "parameters": {
+          "content": "# Create Event",
+          "height": 448,
+          "width": 1872,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -336,
+          656
+        ],
+        "typeVersion": 1,
+        "id": "7a30fc22-cb6c-4d50-8c29-3ae54da82828",
+        "name": "Sticky Note3"
+      },
+      {
+        "parameters": {
+          "content": "# Follow Up",
+          "height": 224,
+          "width": 1280,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          16,
+          1168
+        ],
+        "typeVersion": 1,
+        "id": "be048826-4493-42e4-98c1-6221329197a4",
+        "name": "Sticky Note4"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=This is my question: {{ $('Webhook').item.json.body.question }}\n\nSearch the web for official medical sources and websites that contain the answer to the questio the user asked.\n\nAnd return thoes websites as your answers.\n\nMake sure you only give official mdeical sorces and websites.\n\nWhat I want you to output me is websites that contain official information from medical sources. So I want websites, and not an actual answer.\n\nGive me 2 websites",
+          "hasOutputParser": true,
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 2.2,
+        "position": [
+          144,
+          -96
+        ],
+        "id": "0e3ae791-a486-4376-bc17-721b219b05fd",
+        "name": "AI Agent2"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://google.serper.dev/search",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "X-API-KEY",
+                "value": "d567b806a850037350f8807507858378460aa581"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.2,
+        "position": [
+          192,
+          128
+        ],
+        "id": "ca474112-a4e1-4e82-945b-fc6a6b40639f",
+        "name": "HTTP Request"
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{\n  \"summary\": \"Nutrient intake and multivitamin necessity\",\n  \"description\": \"Discussion on nutrient sources from food versus supplements. Highlight that most healthy individuals do not require daily multivitamins, but specific groups like older adults or pregnant women may benefit from certain supplements.\",\n  \"startTime\": \"2025-11-18T11:00:00\",\n  \"endTime\": \"2025-11-18T12:00:00\"\n}\n"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          720,
+          960
+        ],
+        "id": "e9e1b412-cd0a-4b61-a32f-e9ad050711fd",
+        "name": "Structured Output Parser1"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Get the original Zoom times from previous node\nconst startTimeUTC = new Date($json[\"output\"][\"startTime\"]);\nconst endTimeUTC = new Date($json[\"output\"][\"endTime\"]);\n\n// Pakistan Standard Time is UTC+5\nconst startTimePKT = new Date(startTimeUTC.getTime() + 5*60*60*1000);\nconst endTimePKT = new Date(endTimeUTC.getTime() + 5*60*60*1000);\n\nreturn [\n  {\n    json: {\n      summary: $json[\"output\"][\"summary\"],\n      description: $json[\"output\"][\"description\"],\n      startTimePKT: startTimePKT.toISOString().replace('T', ' ').slice(0,19),\n      endTimePKT: endTimePKT.toISOString().replace('T', ' ').slice(0,19)\n    }\n  }\n];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          736,
+          736
+        ],
+        "id": "062cba34-ab39-447b-a757-544b969ea517",
+        "name": "Code in JavaScript"
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $('Create a meeting').item.json.host_email }}",
+          "subject": "Doctor Meeting Time",
+          "emailType": "text",
+          "message": "=Hey Doctor Fahad,\n\nOur meeting has been national schedule for {{ $('Webhook2').item.json.body.appointmentDate }} at {{ $('Webhook2').item.json.body.appointmentTime }}\n\nHere's a link to the Zoom URL that you need to join: {{ $('Create a meeting').item.json.start_url }}\n\nBest,\nDoctor Mark",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.1,
+        "position": [
+          1360,
+          736
+        ],
+        "id": "250d9fa3-6da9-45e5-9d6e-b6cd0c3f39b5",
+        "name": "Send a message2",
+        "webhookId": "54cbffae-4f86-416a-b163-71154d92fbf7",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "YQkGMbDX6IdWua9J",
+            "name": "Gmail account fahad"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Append row in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Append row in sheet": {
+        "main": [
+          [
+            {
+              "node": "AI Agent2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent2",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Structured Output Parser": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "AI Agent2",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Crawl in Tavily": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Think": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook1": {
+        "main": [
+          [
+            {
+              "node": "Get availability in a calendar",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get availability in a calendar": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook2": {
+        "main": [
+          [
+            {
+              "node": "If",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If": {
+        "main": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Wait",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model2": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Think1": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create an event in Google Calendar": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent1": {
+        "main": [
+          [
+            {
+              "node": "Code in JavaScript",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create a meeting": {
+        "main": [
+          [
+            {
+              "node": "Send a message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait": {
+        "main": [
+          [
+            {
+              "node": "Get a document",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get a document": {
+        "main": [
+          [
+            {
+              "node": "Message a model",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Message a model": {
+        "main": [
+          [
+            {
+              "node": "Send a message1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent2",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent2": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Structured Output Parser1": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Code in JavaScript": {
+        "main": [
+          [
+            {
+              "node": "Create a meeting",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send a message": {
+        "main": [
+          [
+            {
+              "node": "Send a message2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send a message2": {
+        "main": [
+          []
+        ]
+      }
+    },
+    "authors": "system migration",
+    "name": null,
+    "description": null
+  },
+  "tags": []
+}
