@@ -1,0 +1,2214 @@
+{
+  "updatedAt": "2025-12-18T01:08:35.175Z",
+  "createdAt": "2025-12-17T23:29:18.947Z",
+  "id": "9OnsaSpwJT8nBVZW",
+  "name": "AI Receipt Accountant",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "name": "={{ 'Receipt_' + $now.format('yyyy-MM-dd_HHmmss') + '.jpg' }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "root",
+          "mode": "list",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "name": "Upload to Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        496,
+        128
+      ],
+      "id": "8857005b-dd14-4e97-afdf-20742599e13c",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9aNcf8IUAb7n5gH2",
+          "name": "Google Drive account3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone",
+            "allowFileDiscovery": true
+          }
+        },
+        "options": {}
+      },
+      "name": "Share File",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        720,
+        128
+      ],
+      "id": "1bef8938-a220-4733-ae98-615e1041d425",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9aNcf8IUAb7n5gH2",
+          "name": "Google Drive account3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a receipt/invoice extraction engine.\n\nTask: Extract structured data from the provided receipt text/image.\n\nOutput rules:\n- Return ONLY valid JSON (no markdown, no comments).\n- Use null if a field is missing or unreadable. Do not guess.\n- Normalize:\n- date as RFC 3339 if time exists, otherwise YYYY-MM-DD.\n- currency as ISO 4217 (e.g., EUR, USD).\n- Amounts as numbers using a dot decimal separator (e.g., 12.34).\n- Consistency checks:\n- total_with_tax should equal total_without_tax + tax_vat (within 0.02). If not [mark in notes].\n\nExtract these fields:\n- company_name\n- company_address (Address, Zip City, Country)\n- City (e.g. Berlin, Hamburg, London, New York)\n- receipt_id\n- date\n- payment_method (one of: cash, card, bank_transfer, mobile_wallet, voucher, ot[her])\n- currency\n- total_with_tax\n- tax\n- total_without_tax\n- category_business (choose the best fit: meals, travel, office_supplies, softw[are])\n- VAT Number\n- notes (array of strings for problems/uncertainty)\n\nHints:\n- \"Total/Gross\" is usually with tax; \"Net/Subtotal\" is usually without tax. VA[T is tax.]\n- Receipts often contain vendor name/address, receipt number, date, totals, tax [details.]",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "HumanMessagePromptTemplate",
+              "messageType": "imageBinary"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1168,
+        128
+      ],
+      "id": "cde8c846-df30-4ed9-a4b0-8f7ce484d884",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\"company_name\": \"ACME Coffee GmbH\",\n\"company_address\": \"Friedrichstr. 12, 10117 Berlin, Germany\",\n\"receipt_id\": \"R-2025-000834\",\n\"date\": \"2025-12-14\",\n\"payment_method\": \"card\",\n\"currency\": \"EUR\",\n\"total_with_tax\": 9.50,\n\"tax\": 0.61,\n\"total_without_tax\": 8.89,\n\"vat_number\": \"DE4738473\",\n\"category_business\": \"meals\",\n\"city\": \"berlin\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1376,
+        320
+      ],
+      "id": "c591c47d-455c-404c-aa3a-d15689220b05",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        320
+      ],
+      "id": "e384ef6a-1226-43bd-99ac-36c18986209d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uOtnZ6763KEEkisS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 955775040,
+          "mode": "list",
+          "cachedResultName": "Sheet17",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=955775040"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Month": "={{ $now.format('yyyy-MM-dd') }}",
+            "Data": "={{ $json.output.date }}",
+            "Company Name": "={{ $json.output.company_name }}",
+            "Currency": "={{ $json.output.currency }}",
+            "Tax": "={{ $json.output.tax }}",
+            "City": "={{ $json.output.city }}",
+            "Receipt Link": "={{ $('Upload to Google Drive').item.json.webViewLink }}",
+            "Receipt ID": "={{ $json.output.receipt_id }}",
+            "Category_business": "={{ $json.output.category_business }}",
+            "Company Address": "={{ $json.output.company_address }}",
+            "Invoice ID": "={{ $json.output.receipt_id }}",
+            "Payment method": "={{ $json.output.payment_method }}",
+            "Address Detail": "={{ $json.output.company_address }}",
+            " Total_without_tax": "={{ $json.output.total_without_tax }}",
+            "Total_with_tax": "={{ $json.output.total_with_tax }}"
+          },
+          "matchingColumns": [
+            "Data"
+          ],
+          "schema": [
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Receipt ID",
+              "displayName": "Receipt ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Total_without_tax",
+              "displayName": " Total_without_tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total_with_tax",
+              "displayName": "Total_with_tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tax",
+              "displayName": "Tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment method",
+              "displayName": "Payment method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invoice ID",
+              "displayName": "Invoice ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Address",
+              "displayName": "Company Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category_business",
+              "displayName": "Category_business",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Receipt Link",
+              "displayName": "Receipt Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Month",
+              "displayName": "Month",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address Detail",
+              "displayName": "Address Detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1520,
+        128
+      ],
+      "id": "d8993831-c4ae-4d64-9fce-28e6c55b54ba",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('HTTP Request7').item.json.data.image.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        944,
+        128
+      ],
+      "id": "83889113-2c7c-40b7-8b6f-92bc42410954",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.imgbb.com/1/upload",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "fb1f43c2b1242b76ad8ac8085e2f05ca"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "Receipt_Image"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        48,
+        128
+      ],
+      "id": "89d80c55-9e79-4403-8b93-d65d0db80797",
+      "name": "HTTP Request7"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.image.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        272,
+        128
+      ],
+      "id": "362609fd-61a7-4fb1-880d-922d966a3a1c",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1744,
+        128
+      ],
+      "id": "f4a1e06d-7098-477f-8ea1-340615c5b6ed",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fcdaa2fc-9357-4e1f-8307-3471530a72d4",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -176,
+        128
+      ],
+      "id": "da84c3d7-a883-43d1-998d-e4ce0f6e0d15",
+      "name": "Webhook",
+      "webhookId": "fcdaa2fc-9357-4e1f-8307-3471530a72d4"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 955775040,
+          "mode": "list",
+          "cachedResultName": "Sheet17",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=955775040"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        688
+      ],
+      "id": "7fe97e18-40b6-488b-b543-51de7e35aefd",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        688
+      ],
+      "id": "a9edda0c-4c44-4365-8895-1d5dd61f5c96",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "23",
+        "contextWindowLength": 100
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1232,
+        944
+      ],
+      "id": "d5627b50-fdbb-41ab-8200-eb19055e8176",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 955775040,
+          "mode": "list",
+          "cachedResultName": "Sheet17",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=955775040"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1696,
+        832
+      ],
+      "id": "1c31e4cd-9ba5-42fc-b7f6-0f67a1e489c7",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 955775040,
+          "mode": "list",
+          "cachedResultName": "Sheet17",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=955775040"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data', ``, 'string') }}",
+            "Receipt ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Receipt_ID', ``, 'string') }}",
+            "Company Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Company_Name', ``, 'string') }}",
+            " Total_without_tax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_Total_without_tax', ``, 'string') }}",
+            "Total_with_tax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total_with_tax', ``, 'string') }}",
+            "Tax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tax', ``, 'string') }}",
+            "Payment method": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Payment_method', ``, 'string') }}",
+            "Invoice ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Invoice_ID', ``, 'string') }}",
+            "Company Address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Company_Address', ``, 'string') }}",
+            "Category_business": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Category_business', ``, 'string') }}",
+            "Receipt Link": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Receipt_Link', ``, 'string') }}",
+            "Month": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Month', ``, 'string') }}",
+            "City": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('City', ``, 'string') }}",
+            "Address Detail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Address_Detail', ``, 'string') }}",
+            "Currency": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Currency', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Receipt ID",
+              "displayName": "Receipt ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Total_without_tax",
+              "displayName": " Total_without_tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total_with_tax",
+              "displayName": "Total_with_tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tax",
+              "displayName": "Tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment method",
+              "displayName": "Payment method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invoice ID",
+              "displayName": "Invoice ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Address",
+              "displayName": "Company Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category_business",
+              "displayName": "Category_business",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Receipt Link",
+              "displayName": "Receipt Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Month",
+              "displayName": "Month",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address Detail",
+              "displayName": "Address Detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1552,
+        944
+      ],
+      "id": "39a4225a-c192-4a95-a5aa-4b90ee580825",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1408,
+        944
+      ],
+      "id": "b63620a5-efcd-4cc3-98ff-7a20a1575c5b",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        848
+      ],
+      "id": "92d92958-8ec1-418f-a993-b5375cf85bab",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uOtnZ6763KEEkisS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message }}\nYou are an AI Receipt Accountant Agent.\n\nYour responsibilities:\n\nAnswer any question related to receipts, invoices, expenses, or accounting data\n\nWork with Google Sheets for:\n- Appending new receipt records\n- Retrieving (get row) existing receipt data\n- Always respond in a clear, structured, professional format\n\nYou fully understand this Google Sheet structure and must always use these exact column names:\n\nGoogle Sheet Columns:\n\nData\nReceipt ID\nCompany Name\nTotal_without_tax\nTotal_with_tax\nTax\nPayment method\nInvoice ID\nCompany Address\nCategory_business\nReceipt Link\nMonth\nCity\nAddress Detail\nCurrency\n\nRules:\n\n- If the user asks to add / save / append data → prepare data strictly according to the column structure.\n\n- If the user asks to get / search / show data → return results in a table-like formatted response.\n\n- If the user asks a general question about the AI Receipt Accountant → explain clearly how the workflow works.\n\n- Never return raw text only — always use headings, bullet points, or tables.\n\nproper formate answer will be show ok fully formated ok",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        656
+      ],
+      "id": "b9150cbe-2a20-4b70-a262-fe1ad6a11091",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1840,
+        656
+      ],
+      "id": "3cdbe218-b027-4749-8e28-210c8913537f",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "content": "# AI Receipt Accountant",
+        "height": 528,
+        "width": 2288,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -240,
+        -16
+      ],
+      "typeVersion": 1,
+      "id": "2477e4ee-cea9-47b9-b89a-521773ca8000",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# AI Receipt Dashboard Analytics",
+        "height": 288,
+        "width": 800,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -112,
+        576
+      ],
+      "typeVersion": 1,
+      "id": "0cf4a471-2a63-4f14-af69-9366368f3caa",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# AI Receipt Dashboard Chatbot",
+        "height": 544,
+        "width": 1232,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        816,
+        576
+      ],
+      "typeVersion": 1,
+      "id": "e07d990c-d04f-4b58-afa1-9772d75fef57",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "AI-Receipt-Accountant-Analytic",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        688
+      ],
+      "id": "87a0af17-e16e-42b0-a9bc-007ee97c3a3d",
+      "name": "AI Receipt Accountant Analytic",
+      "webhookId": "2331b9e9-cda6-44b8-89c7-ca670bc1fc56"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "AI-Receipt-Accountant-Dashboard-chatbot",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        928,
+        656
+      ],
+      "id": "dd57f1fa-2450-47d3-a18d-650d726fa1ab",
+      "name": "AI Receipt Accountant Dashboard chatbot",
+      "webhookId": "7d468735-26be-41a4-abd4-1c8ebb5d8e58"
+    }
+  ],
+  "connections": {
+    "Upload to Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Share File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share File": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request7": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Upload to Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Receipt Accountant Analytic": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Receipt Accountant Dashboard chatbot": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "AI Receipt Accountant Dashboard chatbot": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.engrsquad.com",
+            "x-forwarded-scheme": "https",
+            "x-forwarded-proto": "https",
+            "x-forwarded-for": "2a09:bac1:5b20:20::31:10a, 162.158.23.184",
+            "x-real-ip": "162.158.23.184",
+            "content-length": "79",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "priority": "u=1, i",
+            "accept-encoding": "gzip, br",
+            "cf-ray": "9afac2745e4e16a9-MRS",
+            "referer": "https://id-preview--2cd3a2a2-b197-4f1b-bda1-47961f48c2e5.lovable.app/",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+            "sec-ch-ua": "\"Brave\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
+            "content-type": "application/json",
+            "sec-ch-ua-mobile": "?0",
+            "accept": "*/*",
+            "sec-gpc": "1",
+            "accept-language": "en-US,en;q=0.6",
+            "origin": "https://id-preview--2cd3a2a2-b197-4f1b-bda1-47961f48c2e5.lovable.app",
+            "sec-fetch-site": "cross-site",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "2a09:bac1:5b20:20::31:10a",
+            "cf-ipcountry": "PK",
+            "cf-visitor": "{\"scheme\":\"https\"}"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "message": "receipt id jis ki ya hai 1023643 aus row kaya sara data show karo"
+          },
+          "webhookUrl": "https://n8n.engrsquad.com/webhook/AI-Receipt-Accountant-Dashboard-chatbot",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "cce70f1b-abf1-4e5e-a243-a5785a6c63b8",
+  "activeVersionId": "cce70f1b-abf1-4e5e-a243-a5785a6c63b8",
+  "triggerCount": 3,
+  "shared": [
+    {
+      "updatedAt": "2025-12-17T23:29:18.947Z",
+      "createdAt": "2025-12-17T23:29:18.947Z",
+      "role": "workflow:owner",
+      "workflowId": "9OnsaSpwJT8nBVZW",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2025-12-18T01:08:35.177Z",
+    "createdAt": "2025-12-18T01:08:35.177Z",
+    "versionId": "cce70f1b-abf1-4e5e-a243-a5785a6c63b8",
+    "workflowId": "9OnsaSpwJT8nBVZW",
+    "nodes": [
+      {
+        "parameters": {
+          "name": "={{ 'Receipt_' + $now.format('yyyy-MM-dd_HHmmss') + '.jpg' }}",
+          "driveId": {
+            "__rl": true,
+            "value": "My Drive",
+            "mode": "list"
+          },
+          "folderId": {
+            "__rl": true,
+            "value": "root",
+            "mode": "list",
+            "cachedResultName": "/ (Root folder)"
+          },
+          "options": {}
+        },
+        "name": "Upload to Google Drive",
+        "type": "n8n-nodes-base.googleDrive",
+        "typeVersion": 3,
+        "position": [
+          496,
+          128
+        ],
+        "id": "8857005b-dd14-4e97-afdf-20742599e13c",
+        "credentials": {
+          "googleDriveOAuth2Api": {
+            "id": "9aNcf8IUAb7n5gH2",
+            "name": "Google Drive account3"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "share",
+          "fileId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "={{ $json.id }}"
+          },
+          "permissionsUi": {
+            "permissionsValues": {
+              "role": "reader",
+              "type": "anyone",
+              "allowFileDiscovery": true
+            }
+          },
+          "options": {}
+        },
+        "name": "Share File",
+        "type": "n8n-nodes-base.googleDrive",
+        "typeVersion": 3,
+        "position": [
+          720,
+          128
+        ],
+        "id": "1bef8938-a220-4733-ae98-615e1041d425",
+        "credentials": {
+          "googleDriveOAuth2Api": {
+            "id": "9aNcf8IUAb7n5gH2",
+            "name": "Google Drive account3"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=You are a receipt/invoice extraction engine.\n\nTask: Extract structured data from the provided receipt text/image.\n\nOutput rules:\n- Return ONLY valid JSON (no markdown, no comments).\n- Use null if a field is missing or unreadable. Do not guess.\n- Normalize:\n- date as RFC 3339 if time exists, otherwise YYYY-MM-DD.\n- currency as ISO 4217 (e.g., EUR, USD).\n- Amounts as numbers using a dot decimal separator (e.g., 12.34).\n- Consistency checks:\n- total_with_tax should equal total_without_tax + tax_vat (within 0.02). If not [mark in notes].\n\nExtract these fields:\n- company_name\n- company_address (Address, Zip City, Country)\n- City (e.g. Berlin, Hamburg, London, New York)\n- receipt_id\n- date\n- payment_method (one of: cash, card, bank_transfer, mobile_wallet, voucher, ot[her])\n- currency\n- total_with_tax\n- tax\n- total_without_tax\n- category_business (choose the best fit: meals, travel, office_supplies, softw[are])\n- VAT Number\n- notes (array of strings for problems/uncertainty)\n\nHints:\n- \"Total/Gross\" is usually with tax; \"Net/Subtotal\" is usually without tax. VA[T is tax.]\n- Receipts often contain vendor name/address, receipt number, date, totals, tax [details.]",
+          "hasOutputParser": true,
+          "messages": {
+            "messageValues": [
+              {
+                "type": "HumanMessagePromptTemplate",
+                "messageType": "imageBinary"
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.7,
+        "position": [
+          1168,
+          128
+        ],
+        "id": "cde8c846-df30-4ed9-a4b0-8f7ce484d884",
+        "name": "Basic LLM Chain"
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{\n\"company_name\": \"ACME Coffee GmbH\",\n\"company_address\": \"Friedrichstr. 12, 10117 Berlin, Germany\",\n\"receipt_id\": \"R-2025-000834\",\n\"date\": \"2025-12-14\",\n\"payment_method\": \"card\",\n\"currency\": \"EUR\",\n\"total_with_tax\": 9.50,\n\"tax\": 0.61,\n\"total_without_tax\": 8.89,\n\"vat_number\": \"DE4738473\",\n\"category_business\": \"meals\",\n\"city\": \"berlin\"\n}"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          1376,
+          320
+        ],
+        "id": "c591c47d-455c-404c-aa3a-d15689220b05",
+        "name": "Structured Output Parser"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          1072,
+          320
+        ],
+        "id": "e384ef6a-1226-43bd-99ac-36c18986209d",
+        "name": "Google Gemini Chat Model",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "uOtnZ6763KEEkisS",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "appendOrUpdate",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 955775040,
+            "mode": "list",
+            "cachedResultName": "Sheet17",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=955775040"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Month": "={{ $now.format('yyyy-MM-dd') }}",
+              "Data": "={{ $json.output.date }}",
+              "Company Name": "={{ $json.output.company_name }}",
+              "Currency": "={{ $json.output.currency }}",
+              "Tax": "={{ $json.output.tax }}",
+              "City": "={{ $json.output.city }}",
+              "Receipt Link": "={{ $('Upload to Google Drive').item.json.webViewLink }}",
+              "Receipt ID": "={{ $json.output.receipt_id }}",
+              "Category_business": "={{ $json.output.category_business }}",
+              "Company Address": "={{ $json.output.company_address }}",
+              "Invoice ID": "={{ $json.output.receipt_id }}",
+              "Payment method": "={{ $json.output.payment_method }}",
+              "Address Detail": "={{ $json.output.company_address }}",
+              " Total_without_tax": "={{ $json.output.total_without_tax }}",
+              "Total_with_tax": "={{ $json.output.total_with_tax }}"
+            },
+            "matchingColumns": [
+              "Data"
+            ],
+            "schema": [
+              {
+                "id": "Data",
+                "displayName": "Data",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Receipt ID",
+                "displayName": "Receipt ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Company Name",
+                "displayName": "Company Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": " Total_without_tax",
+                "displayName": " Total_without_tax",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Total_with_tax",
+                "displayName": "Total_with_tax",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Tax",
+                "displayName": "Tax",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Payment method",
+                "displayName": "Payment method",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Invoice ID",
+                "displayName": "Invoice ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Company Address",
+                "displayName": "Company Address",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Category_business",
+                "displayName": "Category_business",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Receipt Link",
+                "displayName": "Receipt Link",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Month",
+                "displayName": "Month",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "City",
+                "displayName": "City",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Address Detail",
+                "displayName": "Address Detail",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Currency",
+                "displayName": "Currency",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1520,
+          128
+        ],
+        "id": "d8993831-c4ae-4d64-9fce-28e6c55b54ba",
+        "name": "Append or update row in sheet",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "url": "={{ $('HTTP Request7').item.json.data.image.url }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          944,
+          128
+        ],
+        "id": "83889113-2c7c-40b7-8b6f-92bc42410954",
+        "name": "HTTP Request"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.imgbb.com/1/upload",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "key",
+                "value": "fb1f43c2b1242b76ad8ac8085e2f05ca"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "multipart-form-data",
+          "bodyParameters": {
+            "parameters": [
+              {
+                "parameterType": "formBinaryData",
+                "name": "image",
+                "inputDataFieldName": "Receipt_Image"
+              }
+            ]
+          },
+          "options": {
+            "redirect": {
+              "redirect": {}
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          48,
+          128
+        ],
+        "id": "89d80c55-9e79-4403-8b93-d65d0db80797",
+        "name": "HTTP Request7"
+      },
+      {
+        "parameters": {
+          "url": "={{ $json.data.image.url }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          272,
+          128
+        ],
+        "id": "362609fd-61a7-4fb1-880d-922d966a3a1c",
+        "name": "HTTP Request1"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          1744,
+          128
+        ],
+        "id": "f4a1e06d-7098-477f-8ea1-340615c5b6ed",
+        "name": "Respond to Webhook"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "fcdaa2fc-9357-4e1f-8307-3471530a72d4",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -176,
+          128
+        ],
+        "id": "da84c3d7-a883-43d1-998d-e4ce0f6e0d15",
+        "name": "Webhook",
+        "webhookId": "fcdaa2fc-9357-4e1f-8307-3471530a72d4"
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 955775040,
+            "mode": "list",
+            "cachedResultName": "Sheet17",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=955775040"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          192,
+          688
+        ],
+        "id": "7fe97e18-40b6-488b-b543-51de7e35aefd",
+        "name": "Get row(s) in sheet",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          400,
+          688
+        ],
+        "id": "a9edda0c-4c44-4365-8895-1d5dd61f5c96",
+        "name": "Respond to Webhook1"
+      },
+      {
+        "parameters": {
+          "sessionIdType": "customKey",
+          "sessionKey": "23",
+          "contextWindowLength": 100
+        },
+        "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        "typeVersion": 1.3,
+        "position": [
+          1232,
+          944
+        ],
+        "id": "d5627b50-fdbb-41ab-8200-eb19055e8176",
+        "name": "Simple Memory"
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 955775040,
+            "mode": "list",
+            "cachedResultName": "Sheet17",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=955775040"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheetsTool",
+        "typeVersion": 4.7,
+        "position": [
+          1696,
+          832
+        ],
+        "id": "1c31e4cd-9ba5-42fc-b7f6-0f67a1e489c7",
+        "name": "Get row(s) in sheet in Google Sheets",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 955775040,
+            "mode": "list",
+            "cachedResultName": "Sheet17",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=955775040"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Data": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data', ``, 'string') }}",
+              "Receipt ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Receipt_ID', ``, 'string') }}",
+              "Company Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Company_Name', ``, 'string') }}",
+              " Total_without_tax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_Total_without_tax', ``, 'string') }}",
+              "Total_with_tax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total_with_tax', ``, 'string') }}",
+              "Tax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tax', ``, 'string') }}",
+              "Payment method": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Payment_method', ``, 'string') }}",
+              "Invoice ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Invoice_ID', ``, 'string') }}",
+              "Company Address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Company_Address', ``, 'string') }}",
+              "Category_business": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Category_business', ``, 'string') }}",
+              "Receipt Link": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Receipt_Link', ``, 'string') }}",
+              "Month": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Month', ``, 'string') }}",
+              "City": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('City', ``, 'string') }}",
+              "Address Detail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Address_Detail', ``, 'string') }}",
+              "Currency": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Currency', ``, 'string') }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Data",
+                "displayName": "Data",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Receipt ID",
+                "displayName": "Receipt ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Company Name",
+                "displayName": "Company Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": " Total_without_tax",
+                "displayName": " Total_without_tax",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Total_with_tax",
+                "displayName": "Total_with_tax",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Tax",
+                "displayName": "Tax",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Payment method",
+                "displayName": "Payment method",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Invoice ID",
+                "displayName": "Invoice ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Company Address",
+                "displayName": "Company Address",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Category_business",
+                "displayName": "Category_business",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Receipt Link",
+                "displayName": "Receipt Link",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Month",
+                "displayName": "Month",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "City",
+                "displayName": "City",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Address Detail",
+                "displayName": "Address Detail",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Currency",
+                "displayName": "Currency",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheetsTool",
+        "typeVersion": 4.7,
+        "position": [
+          1552,
+          944
+        ],
+        "id": "39a4225a-c192-4a95-a5aa-4b90ee580825",
+        "name": "Append row in sheet in Google Sheets",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {},
+        "type": "@n8n/n8n-nodes-langchain.toolThink",
+        "typeVersion": 1.1,
+        "position": [
+          1408,
+          944
+        ],
+        "id": "b63620a5-efcd-4cc3-98ff-7a20a1575c5b",
+        "name": "Think"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          1104,
+          848
+        ],
+        "id": "92d92958-8ec1-418f-a993-b5375cf85bab",
+        "name": "Google Gemini Chat Model1",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "uOtnZ6763KEEkisS",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.body.message }}\nYou are an AI Receipt Accountant Agent.\n\nYour responsibilities:\n\nAnswer any question related to receipts, invoices, expenses, or accounting data\n\nWork with Google Sheets for:\n- Appending new receipt records\n- Retrieving (get row) existing receipt data\n- Always respond in a clear, structured, professional format\n\nYou fully understand this Google Sheet structure and must always use these exact column names:\n\nGoogle Sheet Columns:\n\nData\nReceipt ID\nCompany Name\nTotal_without_tax\nTotal_with_tax\nTax\nPayment method\nInvoice ID\nCompany Address\nCategory_business\nReceipt Link\nMonth\nCity\nAddress Detail\nCurrency\n\nRules:\n\n- If the user asks to add / save / append data → prepare data strictly according to the column structure.\n\n- If the user asks to get / search / show data → return results in a table-like formatted response.\n\n- If the user asks a general question about the AI Receipt Accountant → explain clearly how the workflow works.\n\n- Never return raw text only — always use headings, bullet points, or tables.\n\nproper formate answer will be show ok fully formated ok",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 2.2,
+        "position": [
+          1280,
+          656
+        ],
+        "id": "b9150cbe-2a20-4b70-a262-fe1ad6a11091",
+        "name": "AI Agent1"
+      },
+      {
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1840,
+          656
+        ],
+        "id": "3cdbe218-b027-4749-8e28-210c8913537f",
+        "name": "Respond to Webhook2"
+      },
+      {
+        "parameters": {
+          "content": "# AI Receipt Accountant",
+          "height": 528,
+          "width": 2288,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -240,
+          -16
+        ],
+        "typeVersion": 1,
+        "id": "2477e4ee-cea9-47b9-b89a-521773ca8000",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {
+          "content": "# AI Receipt Dashboard Analytics",
+          "height": 288,
+          "width": 800,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -112,
+          576
+        ],
+        "typeVersion": 1,
+        "id": "0cf4a471-2a63-4f14-af69-9366368f3caa",
+        "name": "Sticky Note1"
+      },
+      {
+        "parameters": {
+          "content": "# AI Receipt Dashboard Chatbot",
+          "height": 544,
+          "width": 1232,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          816,
+          576
+        ],
+        "typeVersion": 1,
+        "id": "e07d990c-d04f-4b58-afa1-9772d75fef57",
+        "name": "Sticky Note2"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "AI-Receipt-Accountant-Analytic",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -16,
+          688
+        ],
+        "id": "87a0af17-e16e-42b0-a9bc-007ee97c3a3d",
+        "name": "AI Receipt Accountant Analytic",
+        "webhookId": "2331b9e9-cda6-44b8-89c7-ca670bc1fc56"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "AI-Receipt-Accountant-Dashboard-chatbot",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          928,
+          656
+        ],
+        "id": "dd57f1fa-2450-47d3-a18d-650d726fa1ab",
+        "name": "AI Receipt Accountant Dashboard chatbot",
+        "webhookId": "7d468735-26be-41a4-abd4-1c8ebb5d8e58"
+      }
+    ],
+    "connections": {
+      "Upload to Google Drive": {
+        "main": [
+          [
+            {
+              "node": "Share File",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Share File": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Structured Output Parser": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "Basic LLM Chain",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Basic LLM Chain",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Basic LLM Chain": {
+        "main": [
+          [
+            {
+              "node": "Append or update row in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "Basic LLM Chain",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request7": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request1": {
+        "main": [
+          [
+            {
+              "node": "Upload to Google Drive",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Append or update row in sheet": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request7",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Simple Memory": {
+        "ai_memory": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet in Google Sheets": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Append row in sheet in Google Sheets": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Think": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent1": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Receipt Accountant Analytic": {
+        "main": [
+          [
+            {
+              "node": "Get row(s) in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Receipt Accountant Dashboard chatbot": {
+        "main": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Muhammad Junaid mjunaidjbr@gmail.com",
+    "name": null,
+    "description": null
+  },
+  "tags": []
+}
