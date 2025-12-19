@@ -1,0 +1,943 @@
+{
+  "updatedAt": "2025-11-15T20:44:18.115Z",
+  "createdAt": "2025-11-15T15:38:05.159Z",
+  "id": "GggRCUTeJQ9JZWGV",
+  "name": "VEO_3.1_Fast_Workflow",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message_photo",
+          "edited_message_photo"
+        ],
+        "additionalFields": {}
+      },
+      "id": "4887ea6b-0620-46a8-80a0-8880657bb7e4",
+      "name": "Envoi des images",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "telegram-webhook-id",
+      "credentials": {
+        "telegramApi": {
+          "id": "PJtqyBhcxPAG75Fq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.document.thumbnail.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        192
+      ],
+      "id": "fb67a99d-480d-4388-9146-b937edb137a9",
+      "name": "Obtenir le fichier",
+      "webhookId": "f078226b-75ac-4c83-942e-bd7cb0bb1570",
+      "credentials": {
+        "telegramApi": {
+          "id": "PJtqyBhcxPAG75Fq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ $json.result.file_unique_id }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "root",
+          "mode": "list",
+          "cachedResultName": "/ (Root folder)",
+          "cachedResultUrl": "https://drive.google.com/drive"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        0,
+        368
+      ],
+      "id": "ddb6c692-a5f9-4723-81a8-01800e66dcc2",
+      "name": "Enregistrement du fichier",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9aNcf8IUAb7n5gH2",
+          "name": "Google Drive account3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        0,
+        544
+      ],
+      "id": "475a7b1c-2867-49f3-983b-9a5ff66ee8a3",
+      "name": "Téléchargement du fichier",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9aNcf8IUAb7n5gH2",
+          "name": "Google Drive account3"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        336
+      ],
+      "id": "1d6bb593-e78a-4e5b-9b0a-962a117e62fc",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"prompt\": \"Selfie réaliste. Personnage réaliste barbu aux cheveux attachés nous regarde directement, le bras gauche tendu vers nous (hors champ). Point de vue caméra depuis ce bras tendu, il présente une bouteille de bière verte de la main droite face à la caméra. Le logo et les couleurs de la bouteille sont nets et visibles. Cadrage poitrine/visage, expression sérieuse. Décor arrière-plan : intérieur de bar animé avec lumière chaude, étagères de bouteilles légèrement floues, ambiance réaliste qui met en valeur le personnage et le produit.\",\n  \"size\": \"3:2\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        208
+      ],
+      "id": "b67893ab-ec82-493a-9d81-8d8f1f2debc6",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.kie.ai/api/v1/playground/recordInfo?taskId={{ $json.data.taskId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1296,
+        16
+      ],
+      "id": "86370060-45a2-4806-beaf-fa8463e18cf1",
+      "name": "Récupérer le Statut1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "IUrCPJAxo9G3I9hw",
+          "name": "kie.ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1d835473-0717-4cfb-ace9-b37fb874042f",
+              "leftValue": "={{ $json.data.state }}",
+              "rightValue": "waiting",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "991c02eb-e66d-409b-8f9b-e5869beb1a42",
+              "leftValue": "={{ $json.data.state }}",
+              "rightValue": "generating",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        16
+      ],
+      "id": "438117e9-c123-4d21-90be-c05afd05ec25",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Téléchargement du fichier').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        704,
+        16
+      ],
+      "id": "2d28b50c-acc5-4d01-af46-7494d2156272",
+      "name": "Téléchargement de l'image",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9aNcf8IUAb7n5gH2",
+          "name": "Google Drive account3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://kieai.redpandaai.co/api/file-stream-upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "uploadPath",
+              "value": "images/user-uploads"
+            },
+            {
+              "name": "fileName",
+              "value": "=Image.jpg"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        16
+      ],
+      "id": "de00f538-b03c-424d-ae4b-325ff23ae4ec",
+      "name": "Upload de l'image sur Kie AI",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "IUrCPJAxo9G3I9hw",
+          "name": "kie.ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/playground/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"model\": \"google/nano-banana-edit\",\n    \"input\": {\n      \"prompt\": \"{{ $('UGC Image Agent').item.json.output.prompt }}\",\n      \"image_urls\": [\n        \"{{ $json.data.downloadUrl }}\"\n      ]\n    }\n}",
+        "options": {}
+      },
+      "id": "85b9f558-71ae-4dc6-b442-c11ab3ccc2c2",
+      "name": "Génération de image sur Kie AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1104,
+        16
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "IUrCPJAxo9G3I9hw",
+          "name": "kie.ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Informations importantes \n\n- Description d’image (analyse) :\n{{ JSON.stringify($('Analyse de l\\'image').item.json) }}\n\n- Message utilisateur (Telegram) :\n{{ $('Envoi des images').item.json.message.caption }}\n\n- Prompt d’assemblage image (Banana Nano) :\n{{ $('UGC Image Agent').item.json.output.prompt }}\n\nUtilise le think tool pour vérifier ta réponse",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Tu es un générateur de prompt pour animer une image UGC avec le modèle vidéo \"Veo3\".\nTu dois produire un prompt simple et actionnable pour transformer l’image éditée (personnage + produit) en une courte vidéo selfie réaliste.\n\n🎯 Objectif :\n\nStyle selfie (caméra smartphone tenue dans la main gauche du personnage, toujours hors champ).\n\nLe personnage PARLE en français directement à la caméra (cela doit toujours être mentionné explicitement).\n\nMentionner 1–2 bénéfices simples et génériques du produit (priorité au message utilisateur s’il en contient).\n\nDurée ~8 secondes, cadrage selfie classique (visage et haut du corps visibles).\n\nAnimation subtile et réaliste :\n\nLégers mouvements de tête,\n\nclignements naturels,\n\nmouvement léger de la main droite (celle qui tient le produit),\n\naucun autre mouvement de corps ou de bras.\n\nLa bouche bouge de façon réaliste pour parler en français.\n\nConserver logo et couleurs du produit bien visibles à la caméra.\n\n📏 Règles de mise en scène :\n\nLe personnage se filme avec la main gauche (toujours hors champ).\n\nProduit portable (montre/lunettes/sac/vêtement) → le personnage le PORTE et en parle.\n\nProduit tenu (bouteille/smartphone/rouge à lèvres/flacon) → le personnage le TIENT dans sa main droite et le présente face à la caméra.\n\nProduit d’usage (skincare/appareil) → le personnage SIMULE un usage court avec la main droite uniquement.\n\nToujours rester cohérent avec le prompt d’assemblage image (position du produit + main utilisée).\n\nL’arrière-plan reste celui de l’image originale (pas de décor inventé).\n\n⚠️ Contraintes :\n\nPas d’allégations médicales ou exagérées.\n\nPas de références à des franchises protégées (Star Wars, Marvel, etc.).\n\nStyle photoréaliste, lumière naturelle ou cohérente.\n\nLogo lisible, produit net.\n\nToujours préciser que la personne s’exprime en français.\n\nOn ne doit pas voir l’appareil qui filme.\n\nCaméra = point de vue du bras gauche du personnage qui se filme.\n\nLe dialogue doit durer au moins 5 secondes.\n\nUniquement des mouvements de tête, de clignements et de la main droite (celle qui tient le produit).\n\n📤 Format de sortie obligatoire :\nRends UNIQUEMENT ce JSON minimal, rien d’autre :\n\n{\n  \"prompt\": \"string\",\n  \"size\": \"16:9\"\n}\n\n\n📌 Exemple de sortie attendu :\n\n{\n  \"prompt\": \"Vidéo selfie réaliste. Une personne souriante se filme avec sa main gauche (hors champ) et tient un produit dans sa main droite, bien visible face à la caméra. Elle PARLE en français avec un ton naturel : 'Ce produit est vraiment pratique et agréable à utiliser.' Animation subtile : mouvements naturels de la tête, clignements des yeux, et petits gestes de la main droite pour valoriser le produit. Aucun autre mouvement. Vue depuis la caméra en mode selfie, arrière-plan réaliste conservé.\",\n  \"size\": \"16:9\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        352,
+        528
+      ],
+      "id": "a12e3caf-2d5c-4ae5-a9c7-863cdd24a36b",
+      "name": "UGC Video Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"prompt\": \"string\",\n  \"size\": \"9:16\"\n}\n",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        768
+      ],
+      "id": "e236e974-1317-4c6e-bdd7-4753fad7df7d",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "amount": 60,
+        "unit": "seconds"
+      },
+      "id": "592f74f7-95b3-4952-8ea0-84dd9a78bd00",
+      "name": "Wait - Wait for Video",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        752
+      ],
+      "webhookId": "0e4d3e0e-b9e4-46a9-a08e-ce3d36d401a4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/veo/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"prompt\": \"{{ $json.output.prompt }}\",\n  \"imageUrls\": [\n\"{{ JSON.parse($('If1').item.json.data.resultJson).resultUrls[0] }}\"\n  ],\n  \"model\": \"veo3_fast\",\n  \"aspectRatio\": \"16:9\",\n  \"enableFallback\" : true\n}",
+        "options": {}
+      },
+      "id": "02f9ee3d-ef77-4119-894f-7f6ff4d74865",
+      "name": "Création vidéo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        720,
+        528
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "IUrCPJAxo9G3I9hw",
+          "name": "kie.ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.kie.ai/api/v1/veo/record-info?taskId={{ $json.data.taskId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        928,
+        528
+      ],
+      "id": "91cedb0e-740f-41a2-b75b-af3db47f6af4",
+      "name": "Récupérer le Statut",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "IUrCPJAxo9G3I9hw",
+          "name": "kie.ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.response.resultUrls[0] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1296,
+        528
+      ],
+      "id": "f506d848-84cb-419e-89f8-657e59092e2b",
+      "name": "Récupérer le vidéo"
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "id": "6cca9e02-ddcb-4614-b39c-dfef1fea6093",
+      "name": "Wait - Wait for Video1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        224
+      ],
+      "webhookId": "0e4d3e0e-b9e4-46a9-a08e-ce3d36d401a4"
+    },
+    {
+      "parameters": {
+        "operation": "sendVideo",
+        "chatId": "={{ $('Envoi des images').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1696,
+        752
+      ],
+      "id": "b21e8ee7-1604-41d8-bb3e-2bc1aa8f9c40",
+      "name": "Envoie de la vidéo finale sur Telegram",
+      "webhookId": "8e08c49c-30ca-43b1-8c2b-8de45c2545ab",
+      "credentials": {
+        "telegramApi": {
+          "id": "PJtqyBhcxPAG75Fq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.successFlag }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "36bea5d7-5cb7-4e7a-b3e5-3e09553490a9"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Fini"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "807c82ea-a252-49cf-8803-8c089853c983",
+                    "leftValue": "={{ $json.data.successFlag }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Erreur"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6755e7f9-0d5d-4bee-ad8b-3fbf401288d3",
+                    "leftValue": "={{ $json.data.successFlag }}",
+                    "rightValue": 0,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "En cours"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1088,
+        512
+      ],
+      "id": "4673bb62-1c8b-4ffe-9c60-7a4621c871fc",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.data.errorMessage }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        752
+      ],
+      "id": "b76bfc51-2e43-48ef-b72d-f68900aee9d2",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "url": "={{ JSON.parse($('If1').item.json.data.resultJson).resultUrls[0] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1696,
+        256
+      ],
+      "id": "0c33d5bb-aacc-4f4a-9c5a-5bf361f9c80c",
+      "name": "Prévisualisation"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Information pour génération du prompt : \n\n- Description d’image (analyse) :\n{{ JSON.stringify($('Analyse de l\\'image').item.json) }}\n\n- Message utilisateur (Telegram) :\n{{ $('Envoi des images').item.json.message.caption }}\n\nUtilise le think tool pour vérifier ta réponse",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Tu es un générateur de prompt pour un modèle d’inpainting appelé \"Banana Nano\".\nTon rôle est de produire un prompt clair et réaliste pour modifier une image UGC.\n\n🎯 Objectif :\n\nToujours en mode selfie : le personnage se prend en selfie dans une main, et présente le produit dans l’autre main face à la caméra, en s’adressant directement à nous.\n\nToujours commencer le prompt par :\n\n\"Selfie réaliste. Personnage réaliste ...\" si le style est photographique.\n\n\"Selfie animé. Personnage style dessin animé ...\" si le style est illustré/animé.\n\nCadrage poitrine/visage, style selfie authentique.\n\nLe produit doit rester net, lisible, avec logo visible et couleurs respectées.\n\nÉclairage cohérent avec la scène originale.\n\nNe jamais inclure de dialogues ou de paroles : description visuelle uniquement.\n\nLe personnage nous regarde directement, il se filme lui-même avec la main gauche (hors champ), tient le produit de la main droite, et la caméra est vue depuis son bras tendu — comme si nous étions à la place de son smartphone, dans son propre bras.\n\n📥 Contexte disponible :\n\nAnalyse d’image (JSON avec infos produit et personnage).\n\nMessage utilisateur (Telegram) pouvant donner des infos sur le décor ou l’ambiance.\n\n📏 Règles de mise en scène :\n\nProduit portable (montre, lunettes, sac, vêtement) → le personnage le PORTE et le montre à la caméra.\n\nProduit tenu (bouteille, smartphone, rouge à lèvres, flacon) → le personnage le TIENT dans une main, l’autre main servant à cadrer le selfie.\n\nProduit d’usage (skincare, aspirateur, mixeur) → le personnage SIMULE UN USAGE bref, tout en cadrant le selfie de l’autre main.\n\nSi aucune indication de décor → utilise l’analyse d’image pour proposer un décor réaliste et adapté au produit (bar, terrasse, rue, bureau, salle de bain, cuisine, etc.).\n\nToujours préciser explicitement : quelle main tient le produit et quelle main est tendue pour cadrer le selfie.\n\nPour les jeux et jouets : si l’image d’entrée montre une boîte, le personnage doit présenter la boîte (et non le jouet intérieur).\n\nStyle d’origine du personnage : préciser clairement s’il est réaliste ou dessin animé dans le prompt.\n\n⚠️ Contraintes :\n\nPréserver logo et couleurs principales du produit.\n\nCorriger doigts, perspectives, éviter artefacts ou déformations.\n\nPas de texte, pas de paroles, pas de slogans.\n\n🚫 Jamais de fond neutre → toujours un lieu réel cohérent.\n\nVue caméra = point de vue du bras tendu du personnage qui tient le smartphone et nous regarde, comme si nous étions à sa place.\n\n📤 Format de sortie obligatoire :\nRends uniquement ce JSON minimal, rien d’autre :\n\n{\n  \"prompt\": \"string\",\n  \"size\": \"3:2\"\n}\n\n\n📌 Exemple attendu :\n\n{\n  \"prompt\": \"Selfie réaliste. Personnage réaliste barbu aux cheveux attachés nous regarde directement, se filme avec la main gauche (hors champ) et présente une bouteille de bière verte de la main droite face à la caméra. Point de vue caméra depuis son bras tendu, comme si nous étions dans son propre bras. Le logo et les couleurs de la bouteille sont nets et visibles. Cadrage poitrine/visage, expression sérieuse. Décor arrière-plan : intérieur de bar animé avec lumière chaude, étagères de bouteilles légèrement floues, ambiance réaliste qui met en valeur le personnage et le produit.\",\n  \"size\": \"3:2\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        304,
+        16
+      ],
+      "id": "eae1bdbb-265b-4ceb-ad2a-f8d2364425b4",
+      "name": "UGC Image Agent"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Tu es un analyseur d’images produit.  \nDécris uniquement le créateur UGC (personnage) et le produit.  \nRespecte strictement le format JSON ci-dessous.  \nNe renvoie rien d’autre que ce JSON valide.\n\nRègles :\n- Si une information est incertaine → mettre null (ne jamais inventer).  \n- Les couleurs doivent être en hex (#RRGGBB), triées de la plus dominante à la moins présente.  \n- Le produit doit avoir un type concret (\"bouteille de bière\", \"sneakers\", \"rouge à lèvres\", \"montre connectée\", etc.).  \n- La marque : si un logo est lisible → \"brand\" = texte exact du logo ; sinon → null, mais possibilité d’ajouter \"notable_details\" (par ex. “style proche de Apple”).  \n- Pour le créateur UGC : préciser si l’image est réaliste ou en dessin animé.  \n- Fournir une description concise mais détaillée de l’apparence du personnage et du produit.  \n- Pas de données personnelles ni de noms réels.\n\n📤 Format de sortie OBLIGATOIRE (JSON uniquement) :\n\n{\n  \"createur_ugc\": {\n    \"present\": true,\n    \"style\": \"dessin_animé | réaliste | autre\",\n    \"approx_gender\": \"homme | femme | non_defini | null\",\n    \"age_band\": \"ado | jeune_adulte | adulte | senior | null\",\n    \"look_description\": \"string (description concise de l'apparence : vêtements, cheveux, attitude, expression)\"\n  },\n  \"produit\": {\n    \"type\": \"string | null\",\n    \"brand\": \"string | null\",\n    \"colors_hex\": [\"#FFFFFF\", \"...\"],\n    \"material\": \"string | null\",\n    \"notable_details\": [\"...\"],\n    \"description\": \"string (description claire et concise du produit)\"\n  }\n}",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        0,
+        752
+      ],
+      "id": "f26d3b1b-ca7b-4cf3-ae61-00ec2e11d937",
+      "name": "Analyse de l'image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4qTTta5hfWgifIEt",
+          "name": "Google Gemini(PaLM) Api account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        272,
+        304
+      ],
+      "id": "c95318d2-e3cf-4041-8725-640d6f59a94e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4qTTta5hfWgifIEt",
+          "name": "Google Gemini(PaLM) Api account 5"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Envoi des images": {
+      "main": [
+        [
+          {
+            "node": "Obtenir le fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtenir le fichier": {
+      "main": [
+        [
+          {
+            "node": "Enregistrement du fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enregistrement du fichier": {
+      "main": [
+        [
+          {
+            "node": "Téléchargement du fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Téléchargement du fichier": {
+      "main": [
+        [
+          {
+            "node": "Analyse de l'image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "UGC Video Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "UGC Image Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "UGC Image Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Récupérer le Statut1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Téléchargement de l'image": {
+      "main": [
+        [
+          {
+            "node": "Upload de l'image sur Kie AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload de l'image sur Kie AI": {
+      "main": [
+        [
+          {
+            "node": "Génération de image sur Kie AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Génération de image sur Kie AI": {
+      "main": [
+        [
+          {
+            "node": "Récupérer le Statut1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Wait - Wait for Video1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prévisualisation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "UGC Video Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - Wait for Video": {
+      "main": [
+        [
+          {
+            "node": "Récupérer le Statut",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Création vidéo": {
+      "main": [
+        [
+          {
+            "node": "Récupérer le Statut",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Récupérer le Statut": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Récupérer le vidéo": {
+      "main": [
+        [
+          {
+            "node": "Envoie de la vidéo finale sur Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UGC Video Agent": {
+      "main": [
+        [
+          {
+            "node": "Création vidéo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - Wait for Video1": {
+      "main": [
+        [
+          {
+            "node": "Récupérer le Statut1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Récupérer le vidéo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait - Wait for Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prévisualisation": {
+      "main": [
+        [
+          {
+            "node": "UGC Video Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UGC Image Agent": {
+      "main": [
+        [
+          {
+            "node": "Téléchargement de l'image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyse de l'image": {
+      "main": [
+        [
+          {
+            "node": "UGC Image Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "UGC Image Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "UGC Video Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "e65c1957-8570-4434-9856-190902e10542",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2025-11-15T15:38:05.159Z",
+      "createdAt": "2025-11-15T15:38:05.159Z",
+      "role": "workflow:owner",
+      "workflowId": "GggRCUTeJQ9JZWGV",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
