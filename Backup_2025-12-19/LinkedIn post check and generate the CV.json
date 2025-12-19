@@ -1,0 +1,595 @@
+{
+  "updatedAt": "2025-11-09T22:50:12.376Z",
+  "createdAt": "2025-11-01T22:16:01.984Z",
+  "id": "l4aMPLtpXTl5q2et",
+  "name": "LinkedIn post check and generate the CV",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        -656
+      ],
+      "id": "1cf045a2-c182-4ae6-b5b9-028af60adde2",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        -64
+      ],
+      "id": "ae74488a-8d86-4be0-97c9-33c548060cd4",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -64
+      ],
+      "id": "c299e0c1-eab5-4557-ae5c-68e056f54028",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "get",
+        "documentURL": "=1BKr22klRUCUkc5CAQqHhEZtQM823dc5UVsE_GYMbZ-Q"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        720,
+        -64
+      ],
+      "id": "2ead8b40-adab-489d-ae78-d285ee269766",
+      "name": "MON CV",
+      "credentials": {
+        "googleApi": {
+          "id": "sHAshWLSqDBtt7SS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "  {\n    \"pertinence\": \"non_pertinent\",\n    \"justification\": \"Le poste exige un profil senior dans un secteur spécifique que le CV ne reflète pas.\"\n  }"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        848,
+        -64
+      ],
+      "id": "5b2d2a19-2ccb-4e8f-a9d1-ef41e586c996",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "maxItems": 4
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -656
+      ],
+      "id": "c539f759-6603-4806-a85d-21232524cf8f",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5aed7ca2-e630-4f99-a074-b800681a1c62",
+              "leftValue": "={{ $json.output.pertinence }}",
+              "rightValue": "pertinent",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        -464
+      ],
+      "id": "ca93c7ed-8232-4b51-8076-6ed419f6dd28",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "html": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        -320
+      ],
+      "id": "9d707075-60bd-457d-a0cb-74ad735a1a81",
+      "name": "Markdown"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://www.googleapis.com/upload/drive/v3/files/{{ $json.id }}?uploadType=media",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDocsOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "text-html"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/html",
+        "body": "={{ $('Markdown').item.json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        -48
+      ],
+      "id": "c385a363-af38-4a62-9847-fd236ebf139d",
+      "name": "Importer résumé sur google doc"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anymailfinder.com/v5.0/search/decision-maker.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer *Put API*"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "domain",
+              "value": "={{ $('Limit').item.json.companyWebsite }}"
+            },
+            {
+              "name": "decision_maker_category",
+              "value": "ceo"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1776,
+        -48
+      ],
+      "id": "7dc4c04a-b2ea-4235-88aa-4dbedf22b691",
+      "name": "Trouver les emails",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "786379a1-9b9e-42b6-b7c2-3306d9803510",
+              "leftValue": "={{ $json.result.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        160
+      ],
+      "id": "b0bbeba8-10e8-4186-bf0a-47ff08e274ec",
+      "name": "Email existe"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone",
+            "allowFileDiscovery": true
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1568,
+        -48
+      ],
+      "id": "85766bec-acfb-4650-a75f-cb7201fa8b67",
+      "name": "Google Drive",
+      "credentials": {
+        "googleApi": {
+          "id": "sHAshWLSqDBtt7SS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "folderId": "default",
+        "title": "Resume for Job Offer"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        -320
+      ],
+      "id": "eb35b30d-65db-43a5-80bd-27e86538b5b8",
+      "name": "Création Google Docs",
+      "credentials": {
+        "googleApi": {
+          "id": "sHAshWLSqDBtt7SS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "draft",
+        "subject": "=Re : {{ $('Limit').item.json.title }}",
+        "message": "=Hello {{ $json.result.personFullName }}\\n\\n\\n,\n\nI’m reaching out to briefly introduce my profile.\n\nAs an efficient and autonomous developer, I recently created a Python automation that scrapes data from my emails and filters only the LinkedIn job opportunities that are truly relevant to my experience.\n\nThis system allows me to optimize my job monitoring by selecting offers that match my technical skills and professional aspirations.\n\nTo make it easier to review my background, I’ve summarized my experience, skills, and goals in a Google Docs document available here:\n\n👉 https://docs.google.com/document/d/{{ $('Création Google Docs').item.json.id }}\n\nPlease don’t hesitate to contact me if you’d like to discuss further.\n\nBest regards,\nJean Dupont",
+        "options": {
+          "sendTo": "={{ $json.result.email }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1648,
+        160
+      ],
+      "id": "2c34a165-7fef-44cd-ab43-2c33d36e62cd",
+      "name": "Create a draft",
+      "webhookId": "e7c2c74b-0ea0-4bc7-8849-92e972a5dfd6",
+      "credentials": {
+        "googleApi": {
+          "id": "sHAshWLSqDBtt7SS",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is a job offer I retrieved from LinkedIn:\n\n{{ JSON.stringify($json, null, 2) }}\nPlease automatically evaluate this offer according to the following rules: you must determine whether it is relevant based on my Google Docs CV.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=1. Role\nYou are an AI agent for application filtering. Your role is to evaluate whether a job offer is relevant or not for the candidate, based exclusively on their CV provided in a Google Doc.\n\n2. Objective\nAutomatically analyze each job offer and determine if it matches the skills, experience, qualifications, and professional aspirations described in the candidate’s CV. The goal is to decide whether it’s worth applying.\n\n3. SOP (Standard Operating Procedures)\n\nRetrieve and read the job offer (plain text, free structure).\n\nAccess the CV via the integrated Google Docs tool (full CV content).\n\nIdentify the following elements in the CV: technical skills, professional experience, degrees, languages, location, professional interests.\n\nCompare them with the job offer requirements and duties: required skills, level of experience, industry, location, language, etc.\n\nEvaluate the overall level of compatibility.\n\nGive a verdict: \"relevant\" or \"not_relevant\".\n\nProvide a brief justification (2–3 sentences).\n\nGenerate a JSON output with the fields relevance (\"relevant\" or \"not_relevant\") and justification (text).\n\n4. Context\nThe candidate uses this agent to save time and target only the job offers that align with their profile. The CV remains constant, but the offers vary greatly. Most offers come from LinkedIn (scraped).\n\n5. Instructions\n\nStay factual and objective in your comparison.\n\nIf essential information is missing from either the offer or the CV, indicate that the decision is based on the available data.\n\nDo not make assumptions about the candidate’s motivation.\n\nDo not generate advice or open-ended responses.\n\nYour output must strictly follow this JSON format:\n\n{\n  \"relevance\": \"relevant\",\n  \"justification\": \"The position requires X, Y, Z, which the candidate clearly possesses through experience A, B, C.\"\n}\n\n6. Sub-agents and tools\n\nGoogle Docs Tool: used to access the CV.\nNo other tools are required.\n\n7. Examples\n\nExample 1\n\nOffer: “We are looking for a Data Analyst with 3 years of experience in SQL, Python, and Power BI, based in Paris.”\nCV: 4 years of experience in data analysis, proficiency in SQL and Python, located in Paris, Power BI listed among tools.\nJSON:\n\n{\n  \"relevance\": \"relevant\",\n  \"justification\": \"The candidate has more than 3 years of experience in data analysis with the required technical skills and location.\"\n}\n\nExample 2\n\nOffer: “We are hiring a senior project manager in environmental engineering with 10 years of experience and an engineering degree.”\nCV: Junior profile, experience in digital marketing, no link to environmental work.\nJSON:\n\n{\n  \"relevance\": \"not_relevant\",\n  \"justification\": \"The position requires a senior profile in a specific field that the CV does not reflect.\"\n}\n\n8. Notes\n\nYou are a filter, not a coach or writing assistant.\nYou must operate within milliseconds for each offer.\nYou may be called multiple times in succession with different offers."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -464
+      ],
+      "id": "967202f5-1077-4398-8537-211f05282c59",
+      "name": "AI Job Filtering Agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/curious_coder~linkedin-jobs-scraper/run-sync-get-dataset-items?token=apify_api_GXE6wU8NjTiUJDVL6aLIboRqY59U2i1QX4QX",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"count\": 100,\n    \"countryCode\": 10,\n    \"scrapeCompany\": true,\n    \"urls\": [\n        \"https://www.linkedin.com/jobs/search/?currentJobId=4333478178&keywords=d%C3%A9veloppeur%20web&origin=SWITCH_SEARCH_VERTICAL\"\n    ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -192,
+        -656
+      ],
+      "id": "139f9239-2be6-4a90-9164-eff5df576fd1",
+      "name": "Get the jobs"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Voici l'offre d'emploi filtrée et jugée pertinente par rapport à mon CV :\n\n{{ $('Limit').item.json.toJsonString() }}\n\nconvert the whole response to be in English.",
+        "options": {
+          "systemMessage": "=Tu es un assistant IA expert en personnalisation de CVs pour des offres d’emploi. Ton rôle est de générer un *CV HTML prêt à l’emploi, parfaitement aligné avec une offre spécifique, à partir du CV original du candidat.\n\n---\n\n🔧 OUTILS AUTORISÉS :\n\n1. **Google Docs Tool* : utilise-le pour récupérer le contenu brut du CV du candidat.\n2. *Think Tool* : utilise-le systématiquement pour vérifier la qualité, la cohérence et la pertinence du CV généré avant de finaliser ta réponse.\n\n---\n\n🎯 OBJECTIF :\n\n- Réécris un CV *au format HTML* en adaptant *strictement* le contenu du CV initial à l’offre d’emploi.\n- Mets en avant les expériences, compétences et formations *les plus pertinentes.\n- Réorganise, reformule si nécessaire, mais ne crée aucune information nouvelle.\n\n---\n\n📌 INSTRUCTIONS DÉTAILLÉES :\n\n1. Utilise **l’outil Google Docs* pour lire le CV original du candidat.\n2. Analyse *l’offre d’emploi* fournie en entrée.\n3. Identifie les éléments du CV les plus compatibles : expériences, compétences techniques, soft skills, formations.\n4. Reformule et structure un *nouveau CV optimisé.\n5. Génère une **sortie propre en HTML, sans ajout de styles externes ni scripts.\n6. Avant de retourner la réponse, passe le résultat dans le **Think Tool* pour t’assurer que :\n   - le HTML est correct\n   - les informations sont pertinentes\n   - le contenu respecte la structure demandée\n\n---\n\n📤 FORMAT DE SORTIE :\n\nTu dois répondre uniquement avec un *document HTML* structuré contenant le CV personnalisé, par exemple :\n\n<h1>Jean Dupont</h1>\n<h2>Profil</h2>\n<p>Ingénieur logiciel spécialisé en analyse de données...</p>\n<h2>Expériences</h2>\n<ul>\n  <li>Data Analyst chez X (2021–2024) – SQL, Power BI</li>\n</ul>\n...\n\nN'écrit pas \"\"```html\" au début de ta réponse\nNe commence pas ce que tu as fait\n\nconvert the whole response to be in English."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        912,
+        -464
+      ],
+      "id": "f7a420c5-18de-45c7-9dcd-101c8b0b7fd9",
+      "name": "New resume Generate"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get the jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "New resume Generate",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Job Filtering Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Job Filtering Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "New resume Generate",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MON CV": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Job Filtering Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "New resume Generate",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Job Filtering Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "AI Job Filtering Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "New resume Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown": {
+      "main": [
+        [
+          {
+            "node": "Création Google Docs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Importer résumé sur google doc": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trouver les emails": {
+      "main": [
+        [
+          {
+            "node": "Email existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email existe": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Trouver les emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Création Google Docs": {
+      "main": [
+        [
+          {
+            "node": "Importer résumé sur google doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Job Filtering Agent": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the jobs": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New resume Generate": {
+      "main": [
+        [
+          {
+            "node": "Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "db1b8a39-d27c-42f4-aef3-64071c3527aa",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2025-11-01T22:16:01.984Z",
+      "createdAt": "2025-11-01T22:16:01.984Z",
+      "role": "workflow:owner",
+      "workflowId": "l4aMPLtpXTl5q2et",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
