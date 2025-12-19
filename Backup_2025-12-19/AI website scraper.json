@@ -1,0 +1,329 @@
+{
+  "updatedAt": "2025-12-15T17:58:23.433Z",
+  "createdAt": "2025-12-15T14:54:35.723Z",
+  "id": "KzxDjhlQaP6yarET",
+  "name": "AI website scraper",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "54b809a5-4f5a-42db-bc9b-aac32b4e12f2",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        -48
+      ],
+      "id": "e69a29d9-f548-4646-9476-6b271c178ee2",
+      "name": "Webhook",
+      "webhookId": "54b809a5-4f5a-42db-bc9b-aac32b4e12f2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=This is my question:{{ $json.body.question }}\n\n\n\nSearch the web official goverment sources and websites that contain the answer to the questio the user asked.\n\nAnd return thoes websites as your answers.\n\nMake sure you only give official government websites.\n\nThe goverement websites need to be from this country:{{ $json.body.country }}\n\nGive me 2 websites",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        704,
+        -48
+      ],
+      "id": "6996a26f-dc10-405a-b145-fac5aff79779",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  \"https://www.usa.gov\",\n  \"https://www.gov.uk\"\n]\n\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        944,
+        160
+      ],
+      "id": "24ee6144-7b0d-4158-88b0-d09c6153461f",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "content": "## Get Links",
+        "height": 432,
+        "width": 784
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        304,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "c40ee12c-79d0-413f-9243-cb101111d9bc",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "templateId": "54602233871863413",
+        "workflowConfig": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "input-websitelink": "={{ $json.output[1] }}"
+          },
+          "matchingColumns": [
+            "input-websitelink"
+          ],
+          "schema": [
+            {
+              "type": "string",
+              "display": true,
+              "defaultMatch": true,
+              "id": "input-websitelink",
+              "displayName": "websitelink",
+              "required": false,
+              "description": "If left blank, the default value defined in BrowserAct will be used.",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "n8n-nodes-browseract.browserAct",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -48
+      ],
+      "id": "0eeba06d-6a70-4d1a-80a0-fe09636008b8",
+      "name": "Run a workflow",
+      "credentials": {
+        "browserActApi": {
+          "id": "JmTTIoRqz5FHheDs",
+          "name": "BrowserAct account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1744,
+        -48
+      ],
+      "id": "5c04a92b-f8b5-4485-b731-4963d2e9e469",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "content": "## Scape Webistes",
+        "height": 432,
+        "width": 800,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1136,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "ac63fb52-4695-4ffa-9aa8-64cb0e95439c",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Based on only this information, format a human like response and output only that:\n{{ $json.output.string }}\n\nSo don't say things like here is your response.\n\nMake the response short.\n\nIt should be 50 words max."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -48
+      ],
+      "id": "260afeb0-b56b-4d66-aa2d-fbbb93f93029",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uOtnZ6763KEEkisS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        560,
+        144
+      ],
+      "id": "3a4b4303-7ceb-4559-b250-941b3e2eaabe",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Ff26XyVCrJq99zH6",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Run a workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run a workflow": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.engrsquad.com",
+            "x-forwarded-scheme": "https",
+            "x-forwarded-proto": "https",
+            "x-forwarded-for": "2a09:bac5:503c:1eb::31:102, 162.158.23.183",
+            "x-real-ip": "162.158.23.183",
+            "content-length": "77",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "priority": "u=1, i",
+            "accept-encoding": "gzip, br",
+            "cf-ray": "9ae7c5a91eda12a2-MRS",
+            "referer": "https://d1423d37-61c9-4757-ab5c-c691284afbf0.lovableproject.com/",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+            "sec-ch-ua": "\"Brave\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
+            "content-type": "application/json",
+            "sec-ch-ua-mobile": "?0",
+            "accept": "*/*",
+            "sec-gpc": "1",
+            "accept-language": "en-US,en;q=0.5",
+            "origin": "https://d1423d37-61c9-4757-ab5c-c691284afbf0.lovableproject.com",
+            "sec-fetch-site": "cross-site",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "2a09:bac5:503c:1eb::31:102",
+            "cf-ipcountry": "PK",
+            "cf-visitor": "{\"scheme\":\"https\"}"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "question": "when will my taxes be due for the year of 2025?",
+            "country": "US"
+          },
+          "webhookUrl": "https://n8n.engrsquad.com/webhook/54b809a5-4f5a-42db-bc9b-aac32b4e12f2",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "5b4a7892-ac93-49f0-a09c-edba290466bf",
+  "activeVersionId": null,
+  "triggerCount": 1,
+  "shared": [
+    {
+      "updatedAt": "2025-12-15T14:54:35.723Z",
+      "createdAt": "2025-12-15T14:54:35.723Z",
+      "role": "workflow:owner",
+      "workflowId": "KzxDjhlQaP6yarET",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
