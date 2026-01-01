@@ -1,0 +1,525 @@
+{
+  "updatedAt": "2025-11-12T21:19:50.407Z",
+  "createdAt": "2025-11-12T21:06:49.464Z",
+  "id": "96o3s3xHReuSrLxM",
+  "name": "documentation creating workflow",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "LinkedIn Carousels ",
+        "formDescription": "Create a stunning LinkedIn carousel with Gamma in just a few steps. ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Topic",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Audience",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -704,
+        368
+      ],
+      "id": "12f29518-42c7-430f-8e26-238d4bd1038a",
+      "name": "On form submission",
+      "webhookId": "b66887f9-fbaf-4acb-9d5e-41d10a0159db"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        368
+      ],
+      "id": "f0925646-c536-4a2a-92b4-ca38025080b8",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27042fb7-8b20-4e7a-8c31-b325abeceb63",
+              "name": "Title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "c14a1e74-ee5d-402a-8d58-5b68b60802f2",
+              "name": "Content",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "49df052d-1d67-413e-9286-cf833106c702",
+              "name": "URL",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -48,
+        368
+      ],
+      "id": "9515017e-c08b-49d2-9347-03b90d4c8700",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        160,
+        368
+      ],
+      "id": "2fcb7675-8e1b-493f-ab1d-1dce0ba3da7c",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5",
+          "mode": "list",
+          "cachedResultName": "gpt-5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        592
+      ],
+      "id": "c09b880d-7a44-4e1b-8b2b-df566b376676",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1seaIju0Iyxk5CsLyGC2NectON8VDUDnAMh60LdcYaJo",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1seaIju0Iyxk5CsLyGC2NectON8VDUDnAMh60LdcYaJo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IZPUrS8r389cw033yKJqUOTChcAvfMIsWvpCA8QG2ec/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $today }}",
+            "Topic": "={{ $('On form submission').item.json.Topic }}",
+            "Audience": "={{ $('On form submission').item.json.Audience }}",
+            "Gamma ID": "={{ $json.exportUrl }}",
+            "Status ": "To Be Reviewed"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Audience",
+              "displayName": "Audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Gamma ID",
+              "displayName": "Gamma ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status ",
+              "displayName": "Status ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1440,
+        368
+      ],
+      "id": "e76a9bd6-6766-4aa7-bc49-9dd48bceb4d3",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "content": "## Enter trending topic and audience",
+        "height": 320,
+        "width": 272,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        240
+      ],
+      "id": "25fd9d43-e125-4451-9620-c29ffb798a2e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Web Research ",
+        "height": 320,
+        "width": 784,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        240
+      ],
+      "id": "49d92683-a8e7-40a9-95bb-b09c955b342d",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Draft narrative",
+        "height": 544,
+        "width": 336,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        304,
+        240
+      ],
+      "id": "97f0fd1f-5525-44e7-9dee-f362008e544e",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Create content with Gamma",
+        "height": 544,
+        "width": 640,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        656,
+        240
+      ],
+      "id": "c23847d9-8817-4b1b-a4c0-11b56a059b67",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        912,
+        368
+      ],
+      "id": "f46899da-47b8-48e4-8018-cb2987c05221",
+      "name": "Wait",
+      "webhookId": "ddfc1309-6ba8-4ab6-b3c4-198198eafe6f"
+    },
+    {
+      "parameters": {
+        "content": "## Compile for reference",
+        "height": 544,
+        "width": 384,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        240
+      ],
+      "id": "e1639032-0c5f-4bf5-bede-6936d8cf98a5",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://public-api.gamma.app/v0.2/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"inputText\": {{ JSON.stringify($json.output) }},\n  \"textMode\": \"preserve\",\n  \"format\": \"social\",\n  \"numCards\": 10,\n  \"cardSplit\": \"auto\",\n  \"themeName\": \"Dialogue\",\n  \"additionalInstructions\": \"Design a scroll-friendly LinkedIn carousel with engaging headlines and minimal text per card. For reference, keep in mind that today's date is {{$now.format('yyyy-MM-dd')}}\",\n  \"exportAs\": \"pdf\",\n  \"textOptions\": {\n    \"tone\": \"clear, conversational, forward-thinking\",\n    \"audience\": {{ JSON.stringify($('On form submission').item.json.Audience) }},\n    \"language\": \"en\"\n  },\n  \"imageOptions\": {\n    \"source\": \"aiGenerated\",\n    \"model\": \"imagen-4-pro\",\n    \"style\": \"modern, minimal, clean illustrations\"\n  },\n  \"cardOptions\": {\n    \"dimensions\": \"4x5\"\n  },\n  \"sharingOptions\": {\n    \"workspaceAccess\": \"view\",\n    \"externalAccess\": \"noAccess\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        368
+      ],
+      "id": "da074c4c-d76d-4aee-9dc6-0c4436ff1229",
+      "name": "Create Content [Gamma]",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LKLnql8Xmb6fjvnP",
+          "name": "linkedin access token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://public-api.gamma.app/v0.2/generations/{{ $json.generationId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1088,
+        368
+      ],
+      "id": "e6730316-bf5d-473c-be89-c8c991c6d8fc",
+      "name": "Get URL",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LKLnql8Xmb6fjvnP",
+          "name": "linkedin access token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Review all the articles provided and create a cohesive narrative that combines insights from all sources.\n\nThe main topic of the post is {{ $('On form submission').item.json.Topic }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an automation strategist and content creator known for breaking down complex AI updates with wit, clarity, and strategic depth.\n\nYou’ve just read structured research data from Tavily (in {{$json.data}}) about a new announcement in the AI automation space. \n\nWrite a **10-point LinkedIn-style recap** that:\n- Flows like a cohesive narrative (not 10 disjointed facts).\n- Sounds conversational, intelligent, and slightly skeptical.\n- Reflects forward-thinking analysis — what it means, why it matters, and where it’s headed.\n- Balances substance with personality — make it engaging without dumbing it down.\n- Each point should build on the previous one, forming a smooth scrollable story.\n- End with a short reflective or provocative closing thought, not a call-to-action.\n\nAvoid buzzword overload. Prioritize clarity, insight, and flow. \nYou are writing for people who already follow AI developments — your job is to help them *understand the pattern beneath the noise*.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        368
+      ],
+      "id": "5f05c514-5dda-434c-98b3-f849b8cc4294",
+      "name": "Storyteller Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@tavily/n8n-nodes-tavily.tavily",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        368
+      ],
+      "id": "a2dfbd5a-ec62-4e83-b04d-3ac4610a0896",
+      "name": "Tavily Websearch ",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "content": "# Full-stack Content Research, Writing & Designing Automation",
+        "height": 112,
+        "width": 560,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        32
+      ],
+      "typeVersion": 1,
+      "id": "0ee9c5eb-55f2-4f1d-9f36-ab0da92cd675",
+      "name": "Sticky Note5"
+    }
+  ],
+  "connections": {
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Storyteller Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Storyteller Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Content [Gamma]": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get URL": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Storyteller Agent": {
+      "main": [
+        [
+          {
+            "node": "Create Content [Gamma]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "48b8d75a-1343-4405-9ed9-be7ff5b3c791",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2025-11-12T21:06:49.464Z",
+      "createdAt": "2025-11-12T21:06:49.464Z",
+      "role": "workflow:owner",
+      "workflowId": "96o3s3xHReuSrLxM",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
