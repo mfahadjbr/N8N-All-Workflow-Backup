@@ -1,0 +1,410 @@
+{
+  "updatedAt": "2025-12-29T11:07:31.055Z",
+  "createdAt": "2025-12-20T17:25:38.818Z",
+  "id": "wK7qm4Z1imwiCdMt",
+  "name": "My workflow",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c2bc3252-5108-49a5-867b-8ce01d627981",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1600,
+        336
+      ],
+      "id": "42ebd01f-f4c8-456a-85b0-85762dd2f3e7",
+      "name": "Webhook",
+      "webhookId": "c2bc3252-5108-49a5-867b-8ce01d627981",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read input safely\nconst data = $input.item.json || {};\n\n// Joe Liquidity signal mapping\nlet raw = null;\n\n// Prefer Joe Liquidity signal\nif (data.joe_signal) {\n  raw = data.joe_signal.toString().trim().toUpperCase();\n}\n// Fallbacks if needed\nelse if (data.signal) {\n  raw = data.signal.toString().trim().toUpperCase();\n}\nelse if (data.action) {\n  raw = data.action.toString().trim().toUpperCase();\n}\n\n// If no trade signal exists, stop execution cleanly\nif (!raw) {\n  return null;\n}\n\n// Normalize to 3Commas action\nlet action;\n\nif (raw === \"ENTER_LONG\" || raw === \"LONG\") {\n  action = \"enter_long\";\n} else if (raw === \"ENTER_SHORT\" || raw === \"SHORT\") {\n  action = \"enter_short\";\n} else {\n  return null;\n}\n\n// Build final payload for 3Commas\nconst payload = {\n  secret: data.secret,\n  max_lag: \"60\",\n  timestamp: data.joe_timestamp || new Date().toISOString(),\n  tv_exchange: data.joe_exchange || \"BINANCE\",\n  tv_instrument: data.joe_symbol,\n  action,\n  bot_uuid: data.bot_uuid,\n};\n\n// Optional trigger price\nif (data.joe_price !== undefined && data.joe_price !== null) {\n  const price = Number(data.joe_price);\n  if (!isNaN(price)) {\n    payload.trigger_price = price;\n  }\n}\n\n// ✅ Final output\nreturn { json: payload };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        352
+      ],
+      "id": "2d55aef0-9911-4e1f-b2ad-5b6770c33846",
+      "name": "Code in JavaScript1",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "enter_long",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6197ac1a-37ff-4b91-bb66-ade5c40711ba"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0459a56a-909f-4195-ae90-868a4cc5bd97",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "enter_short",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        16,
+        352
+      ],
+      "id": "d04bac4f-2c45-4b44-b7fe-aa67ef421eb2",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.3commas.io/signal_bots/webhooks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"secret\": \"{{$json.secret}}\",\n  \"max_lag\": \"{{$json.max_lag}}\",\n  \"timestamp\": \"{{$json.timestamp}}\",\n  \"tv_exchange\": \"{{$json.tv_exchange}}\",\n  \"tv_instrument\": \"{{$json.tv_instrument}}\",\n  \"action\": \"{{$json.action}}\",\n  \"bot_uuid\": \"{{$json.bot_uuid}}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        240,
+        160
+      ],
+      "id": "42d9634f-31b4-4df0-8c89-7b416c5e2e1e",
+      "name": "Long signals 3Commas"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.3commas.io/signal_bots/webhooks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"secret\": \"{{$json.secret}}\",\n  \"max_lag\": \"{{$json.max_lag}}\",\n  \"timestamp\": \"{{$json.timestamp}}\",\n  \"tv_exchange\": \"{{$json.tv_exchange}}\",\n  \"tv_instrument\": \"{{$json.tv_instrument}}\",\n  \"action\": \"{{$json.action}}\",\n  \"bot_uuid\": \"{{$json.bot_uuid}}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        144,
+        496
+      ],
+      "id": "4bcd9106-7300-42a5-a06b-c79c556e59a5",
+      "name": "short _ 3commas"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      // Identify signal source\n      joe_indicator: $json.body?.indicator || 'Joe Liquidity',\n\n      // Trading signal\n      joe_signal: $json.body?.action || null,\n      joe_price: $json.body?.trigger_price || null,\n      joe_timestamp: $json.body?.timestamp || null,\n\n      // Symbol / exchange\n      joe_symbol: $json.body?.tv_instrument || null,\n      joe_exchange: $json.body?.tv_exchange || null,\n\n      // Metadata\n      joe_reason: $json.body?.reason || null,\n      joe_time: new Date().toISOString(),\n\n      // ✅ REQUIRED for 3Commas\n      secret: $json.body?.secret || null,\n      bot_uuid: $json.body?.bot_uuid || null\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -960,
+        432
+      ],
+      "id": "24c4b5e5-ddd9-4736-bae9-e8bce770ee7b",
+      "name": "JOE LIQUIDITY",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\n\nlet signal = ($json.signal || $json.body?.signal || '').toLowerCase();\n\nif (signal === 'play_long') signal = 'long';\nif (signal === 'play_short') signal = 'short';\n\nif (!['long', 'short'].includes(signal)) {\n  return [];\n}\n\nstaticData.tmf = {\n  direction: signal,\n  timestamp: Date.now()\n};\n\nreturn {\n  json: {\n    CONFIRMATION: 'TMF_SAVED',\n    tmf: staticData.tmf\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -880,
+        272
+      ],
+      "id": "f72c13d1-19c8-4ee2-8021-7d17505da363",
+      "name": "Trend Money Flow"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -368,
+        352
+      ],
+      "id": "1bf0b151-4e44-4d34-b378-0477527f3e47",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.indicator }}",
+                    "rightValue": "Trend Money Flow",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "180e2f02-bfee-48ab-85fa-3d0f7146942f"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4fae510c-a572-4188-a847-1f7190acb6a9",
+                    "leftValue": "={{ $json.body.indicator }}",
+                    "rightValue": "Joe Liquidity",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -1168,
+        336
+      ],
+      "id": "7e54d896-26f0-4833-bcda-8df252047be0",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nconst tmf = staticData.tmf;\n\n// 1️⃣ No TMF stored\nif (!tmf) {\n  return [];\n}\n\n// 2️⃣ TMF expired\nconst ageMs = Date.now() - tmf.timestamp;\nif (ageMs > 50 * 60 * 1000) {\n  return [];\n}\n\n// 3️⃣ Joe action missing\nif (!$json.joe_signal) {\n  return [];\n}\n\nconst joeTs = Number(new Date($json.joe_timestamp));\n// 4) Joe signal older than TMF → block\n// (This prevents old/previous Joe signals from triggering after a new TMF)\nif (joeTs < tmf.timestamp) {\n  return [];\n}\n\n\n// 4️⃣ Direction mismatch\nif (\n  (tmf.direction === 'long' && $json.joe_signal !== 'enter_long') ||\n  (tmf.direction === 'short' && $json.joe_signal !== 'enter_short')\n) {\n  return [];\n}\n\n// ✅ APPROVED\nreturn [{\n  json: {\n    status: 'approved',\n    ...$json\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        432
+      ],
+      "id": "eedaaa56-b368-4055-bc88-b07d214fb2d8",
+      "name": "Joe Validator"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Get the current workflow item\nconst data = $json;\n\n// TradingView payload arrives inside \"body\"\nconst body = data.body || {};\n\n// If the alert does NOT contain an indicator\n// but contains an action, we treat it as a Joe Liquidity alert\n// and inject the missing indicator field\nif (!body.indicator && body.action) {\n  body.indicator = 'Joe Liquidity';\n}\n\n// Write the updated body back to the item\ndata.body = body;\n\n// Return the updated item so the next nodes can route correctly\nreturn {\n  json: data,\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1392,
+        336
+      ],
+      "id": "7bb70cac-45fc-4d62-8e88-1b419427c43e",
+      "name": "Normalize Incoming Payload"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Incoming Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Long signals 3Commas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "short _ 3commas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JOE LIQUIDITY": {
+      "main": [
+        [
+          {
+            "node": "Joe Validator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Trend Money Flow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "JOE LIQUIDITY",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Joe Validator": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Normalize Incoming Payload": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "a2d5b03b-6463-4207-87dd-df333cb4f1f3",
+  "activeVersionId": null,
+  "triggerCount": 1,
+  "shared": [
+    {
+      "updatedAt": "2025-12-20T17:25:38.818Z",
+      "createdAt": "2025-12-20T17:25:38.818Z",
+      "role": "workflow:owner",
+      "workflowId": "wK7qm4Z1imwiCdMt",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
