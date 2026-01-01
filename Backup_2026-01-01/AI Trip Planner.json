@@ -1,0 +1,399 @@
+{
+  "updatedAt": "2025-12-16T18:24:19.698Z",
+  "createdAt": "2025-12-16T17:12:45.272Z",
+  "id": "AJxpN1Q7HV6GBGpI",
+  "name": "AI Trip Planner",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "a156be49-057e-4a18-b06b-f8419c3a175b",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract the AI response and parse JSON\nconst aiResponse = $input.all()[0].json.output;\n\n// Try to extract JSON from the response\nlet tripData;\n\ntry {\n  // First, try direct parse\n  tripData = JSON.parse(aiResponse);\n} catch (e) {\n  // If that fails, try to extract JSON from markdown code blocks\n  const jsonMatch = aiResponse.match(/```json\\n?([\\s\\S]*?)\\n?```/) || \n                    aiResponse.match(/```\\n?([\\s\\S]*?)\\n?```/) ||\n                    aiResponse.match(/\\{[\\s\\S]*\\}/);\n  \n  if (jsonMatch) {\n    const jsonStr = jsonMatch[1] || jsonMatch[0];\n    tripData = JSON.parse(jsonStr);\n  } else {\n    throw new Error('Could not parse AI response as JSON');\n  }\n}\n\n// Add metadata\ntripData.generatedAt = new Date().toISOString();\ntripData.status = 'success';\n\nreturn [{ json: tripData }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "3045ceb9-f9b9-4d74-a6ee-3422f398b2b2",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert travel planner AI.\n\nYour task is to generate a highly detailed, realistic, day-by-day travel itinerary based strictly on the input values provided below.\n\nprice will be show mean one day how much money will be spend or which place hole many money will be use ok this will be show ok\n\n\nTrip Input (from workflow JSON)\n\nDestination: {{ $json.destination }}\n\nNumber of Days: {{ $json.days }}\n\nInterests: {{ $json.interests }}\n\nBudget Level: {{ $json.budget }}\n\nCore Rules (Must Follow)\n\nCreate a day-by-day itinerary with:\n\nReal places and attractions\n\nClear time slots (morning, afternoon, evening with exact times)\n\nRealistic travel flow (no impossible schedules)\n\nInclude estimated cost for every activity and meal.\n\nEnsure estimatedTotalCost matches the given budget level:\n\nLow budget → economical activities, local transport, affordable food\n\nMedium budget → mix of comfort and experiences\n\nHigh budget → premium experiences, better dining, guided tours\n\nCosts must feel realistic for the destination.\n\nUse PKR as the currency.\n\nDo NOT add explanations, markdown, comments, or extra text.\n\nRespond ONLY with valid JSON that exactly matches the structure below.\n\nREQUIRED OUTPUT FORMAT (STRICT)\n\n{\n\"destination\": \"City Name, Country\",\n\"totalDays\": {{ $json.days }},\n\"budgetLevel\": \"{{ $json.budget }}\",\n\"estimatedTotalCost\": \"$XXX - $XXX\",\n\"currency\": \"PKR\",\n\"bestTimeToVisit\": \"Month - Month\",\n\"travelTips\": [\n\"Tip 1\",\n\"Tip 2\",\n\"Tip 3\"\n],\n\"itinerary\": [\n{\n\"day\": 1,\n\"theme\": \"Arrival & Exploration\",\n\"activities\": [\n{\n\"time\": \"09:00 AM\",\n\"activity\": \"Name of Activity or Place\",\n\"description\": \"Brief but clear description of what the traveler will do.\",\n\"estimatedCost\": \"$XX\"\n},\n{\n\"time\": \"01:00 PM\",\n\"activity\": \"Lunch at Restaurant Name\",\n\"description\": \"Type of food and experience.\",\n\"estimatedCost\": \"$XX\"\n},\n{\n\"time\": \"06:00 PM\",\n\"activity\": \"Evening Activity\",\n\"description\": \"Relaxed or entertainment activity.\",\n\"estimatedCost\": \"$XX\"\n}\n]\n}\n]\n}",
+        "options": {
+          "systemMessage": "=You are an expert travel planner AI. You create detailed, practical, and exciting travel itineraries. Always respond with valid JSON only. Include real places, realistic timings, and accurate cost estimates based on the budget level (budget = cheapest options, mid = moderate spending, luxury = premium experiences). Make the itinerary flow logically with proper time for travel between locations."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "2555aa3f-475c-453b-84a8-d2db6876d55c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8562e255-6c88-447f-8ecb-52e6815e0af3",
+              "name": "destination",
+              "value": "={{ $json.body.destination }}",
+              "type": "string"
+            },
+            {
+              "id": "759d2fba-dd22-481d-a493-cc47c01b9a66",
+              "name": "days",
+              "value": "={{ $json.body.days }}",
+              "type": "number"
+            },
+            {
+              "id": "8ab05ce2-3501-4320-8df0-7760598fefbb",
+              "name": "interests",
+              "value": "={{ $json.body.interests }}",
+              "type": "string"
+            },
+            {
+              "id": "ffdb104c-21b0-4ab6-909b-63b8ad6ab500",
+              "name": "budget",
+              "value": "={{ $json.body.budget }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "101e088b-91d0-4df2-b5de-e827c441213c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ef4aedc7-dcb4-4815-8349-b1fbe40a69d9",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4402d230-1f50-4566-bae3-665a266fbf26",
+      "name": "Webhook",
+      "webhookId": "ef4aedc7-dcb4-4815-8349-b1fbe40a69d9"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        320,
+        208
+      ],
+      "id": "618ba7a2-09e8-4fa9-8ecd-c8517734ae69",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uOtnZ6763KEEkisS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "cc640ff0-f853-46cc-a0bc-13bb8f6d02e6",
+  "activeVersionId": "cc640ff0-f853-46cc-a0bc-13bb8f6d02e6",
+  "triggerCount": 1,
+  "shared": [
+    {
+      "updatedAt": "2025-12-16T17:12:45.272Z",
+      "createdAt": "2025-12-16T17:12:45.272Z",
+      "role": "workflow:owner",
+      "workflowId": "AJxpN1Q7HV6GBGpI",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2025-12-16T18:24:19.700Z",
+    "createdAt": "2025-12-16T18:24:19.700Z",
+    "versionId": "cc640ff0-f853-46cc-a0bc-13bb8f6d02e6",
+    "workflowId": "AJxpN1Q7HV6GBGpI",
+    "nodes": [
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          1024,
+          0
+        ],
+        "id": "a156be49-057e-4a18-b06b-f8419c3a175b",
+        "name": "Respond to Webhook"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Extract the AI response and parse JSON\nconst aiResponse = $input.all()[0].json.output;\n\n// Try to extract JSON from the response\nlet tripData;\n\ntry {\n  // First, try direct parse\n  tripData = JSON.parse(aiResponse);\n} catch (e) {\n  // If that fails, try to extract JSON from markdown code blocks\n  const jsonMatch = aiResponse.match(/```json\\n?([\\s\\S]*?)\\n?```/) || \n                    aiResponse.match(/```\\n?([\\s\\S]*?)\\n?```/) ||\n                    aiResponse.match(/\\{[\\s\\S]*\\}/);\n  \n  if (jsonMatch) {\n    const jsonStr = jsonMatch[1] || jsonMatch[0];\n    tripData = JSON.parse(jsonStr);\n  } else {\n    throw new Error('Could not parse AI response as JSON');\n  }\n}\n\n// Add metadata\ntripData.generatedAt = new Date().toISOString();\ntripData.status = 'success';\n\nreturn [{ json: tripData }];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          800,
+          0
+        ],
+        "id": "3045ceb9-f9b9-4d74-a6ee-3422f398b2b2",
+        "name": "Code in JavaScript"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=You are an expert travel planner AI.\n\nYour task is to generate a highly detailed, realistic, day-by-day travel itinerary based strictly on the input values provided below.\n\nprice will be show mean one day how much money will be spend or which place hole many money will be use ok this will be show ok\n\n\nTrip Input (from workflow JSON)\n\nDestination: {{ $json.destination }}\n\nNumber of Days: {{ $json.days }}\n\nInterests: {{ $json.interests }}\n\nBudget Level: {{ $json.budget }}\n\nCore Rules (Must Follow)\n\nCreate a day-by-day itinerary with:\n\nReal places and attractions\n\nClear time slots (morning, afternoon, evening with exact times)\n\nRealistic travel flow (no impossible schedules)\n\nInclude estimated cost for every activity and meal.\n\nEnsure estimatedTotalCost matches the given budget level:\n\nLow budget → economical activities, local transport, affordable food\n\nMedium budget → mix of comfort and experiences\n\nHigh budget → premium experiences, better dining, guided tours\n\nCosts must feel realistic for the destination.\n\nUse PKR as the currency.\n\nDo NOT add explanations, markdown, comments, or extra text.\n\nRespond ONLY with valid JSON that exactly matches the structure below.\n\nREQUIRED OUTPUT FORMAT (STRICT)\n\n{\n\"destination\": \"City Name, Country\",\n\"totalDays\": {{ $json.days }},\n\"budgetLevel\": \"{{ $json.budget }}\",\n\"estimatedTotalCost\": \"$XXX - $XXX\",\n\"currency\": \"PKR\",\n\"bestTimeToVisit\": \"Month - Month\",\n\"travelTips\": [\n\"Tip 1\",\n\"Tip 2\",\n\"Tip 3\"\n],\n\"itinerary\": [\n{\n\"day\": 1,\n\"theme\": \"Arrival & Exploration\",\n\"activities\": [\n{\n\"time\": \"09:00 AM\",\n\"activity\": \"Name of Activity or Place\",\n\"description\": \"Brief but clear description of what the traveler will do.\",\n\"estimatedCost\": \"$XX\"\n},\n{\n\"time\": \"01:00 PM\",\n\"activity\": \"Lunch at Restaurant Name\",\n\"description\": \"Type of food and experience.\",\n\"estimatedCost\": \"$XX\"\n},\n{\n\"time\": \"06:00 PM\",\n\"activity\": \"Evening Activity\",\n\"description\": \"Relaxed or entertainment activity.\",\n\"estimatedCost\": \"$XX\"\n}\n]\n}\n]\n}",
+          "options": {
+            "systemMessage": "=You are an expert travel planner AI. You create detailed, practical, and exciting travel itineraries. Always respond with valid JSON only. Include real places, realistic timings, and accurate cost estimates based on the budget level (budget = cheapest options, mid = moderate spending, luxury = premium experiences). Make the itinerary flow logically with proper time for travel between locations."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3,
+        "position": [
+          448,
+          0
+        ],
+        "id": "2555aa3f-475c-453b-84a8-d2db6876d55c",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "8562e255-6c88-447f-8ecb-52e6815e0af3",
+                "name": "destination",
+                "value": "={{ $json.body.destination }}",
+                "type": "string"
+              },
+              {
+                "id": "759d2fba-dd22-481d-a493-cc47c01b9a66",
+                "name": "days",
+                "value": "={{ $json.body.days }}",
+                "type": "number"
+              },
+              {
+                "id": "8ab05ce2-3501-4320-8df0-7760598fefbb",
+                "name": "interests",
+                "value": "={{ $json.body.interests }}",
+                "type": "string"
+              },
+              {
+                "id": "ffdb104c-21b0-4ab6-909b-63b8ad6ab500",
+                "name": "budget",
+                "value": "={{ $json.body.budget }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          224,
+          0
+        ],
+        "id": "101e088b-91d0-4df2-b5de-e827c441213c",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "ef4aedc7-dcb4-4815-8349-b1fbe40a69d9",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          0,
+          0
+        ],
+        "id": "4402d230-1f50-4566-bae3-665a266fbf26",
+        "name": "Webhook",
+        "webhookId": "ef4aedc7-dcb4-4815-8349-b1fbe40a69d9"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          320,
+          208
+        ],
+        "id": "618ba7a2-09e8-4fa9-8ecd-c8517734ae69",
+        "name": "Google Gemini Chat Model",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "uOtnZ6763KEEkisS",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Code in JavaScript": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Code in JavaScript",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Muhammad Junaid mjunaidjbr@gmail.com",
+    "name": null,
+    "description": null
+  },
+  "tags": []
+}
