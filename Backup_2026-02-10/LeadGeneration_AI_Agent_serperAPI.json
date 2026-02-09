@@ -1,0 +1,459 @@
+{
+  "updatedAt": "2026-01-10T15:50:45.808Z",
+  "createdAt": "2026-01-08T13:07:03.593Z",
+  "id": "vOCNyIad5ZhJoyBLhKRst",
+  "name": "LeadGeneration_AI_Agent_serperAPI",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "2c455d57-2fd0-4a6d-901f-fe6c6efe9dda",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        64,
+        -416
+      ],
+      "webhookId": "PLACEHOLDER_WEBHOOK_ID",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=You are a lead-generation AI Agent. Search Google Maps for the given business type and location. Return JSON in this format: [{\"Name\": \"\", \"Address\": \"\", \"Number\": \"\", \"Website\": \"\", \"Rating\": \"\", \"Opening Hours\": \"\", \"Email\": \"\"}]. If email is missing, search the company website using Serper Web and extract the first valid email. Always remove '+' from phone numbers. Continue until all pages are processed.",
+          "maxIterations": 10
+        }
+      },
+      "id": "bc210675-9bed-4f07-b1fc-d2d77644976d",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        416,
+        -416
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {},
+      "id": "241d1b19-c0ff-462e-a088-b1bb5a5241e1",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        416,
+        -192
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "toolDescription": "=This tool extracts business info from Google Maps.\nInput: 'q'=search term, 'll'=coordinates, 'page'=page number",
+        "url": "https://google.serper.dev/maps",
+        "sendQuery": true,
+        "parametersQuery": {
+          "values": [
+            {
+              "name": "q"
+            },
+            {
+              "name": "ll",
+              "valueProvider": "fieldValue",
+              "value": "23.233247,77.416724,13z"
+            },
+            {
+              "name": "page",
+              "valueProvider": "fieldValue",
+              "value": "1"
+            },
+            {
+              "name": "hl",
+              "valueProvider": "fieldValue",
+              "value": "en"
+            },
+            {
+              "name": "location",
+              "valueProvider": "fieldValue",
+              "value": "India"
+            },
+            {
+              "name": "gl",
+              "valueProvider": "fieldValue",
+              "value": "in"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "parametersHeaders": {
+          "values": [
+            {
+              "name": "X-API-KEY",
+              "valueProvider": "fieldValue",
+              "value": "d567b806a850037350f8807507858378460aa581"
+            }
+          ]
+        }
+      },
+      "id": "ff1fc75f-ed6c-4ba6-a8be-ba8613aefb5a",
+      "name": "Map Search Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "position": [
+        560,
+        -192
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "toolDescription": "=This tool searches for emails using Serper Web for a given domain.",
+        "url": "https://google.serper.dev/search",
+        "sendQuery": true,
+        "parametersQuery": {
+          "values": [
+            {
+              "name": "q"
+            },
+            {
+              "name": "hl",
+              "valueProvider": "fieldValue",
+              "value": "en"
+            },
+            {
+              "name": "gl",
+              "valueProvider": "fieldValue",
+              "value": "in"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "parametersHeaders": {
+          "values": [
+            {
+              "name": "X-API-KEY",
+              "valueProvider": "fieldValue",
+              "value": "d567b806a850037350f8807507858378460aa581"
+            }
+          ]
+        }
+      },
+      "id": "832d6b4b-b72a-4fc8-a7af-0b1e87300f0d",
+      "name": "Email Finder Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "position": [
+        720,
+        -192
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "mode": "list",
+          "value": "YOUR_SHEET_ID"
+        },
+        "sheetName": {
+          "mode": "list",
+          "value": "Sheet1"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "id": "4dc0c841-6c72-400a-b97a-2371a6c162a4",
+      "name": "Google Sheets Trigger",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "position": [
+        64,
+        -240
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1657577580,
+          "mode": "list",
+          "cachedResultName": "real leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1657577580"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "=",
+            "address": "=",
+            "phone": "=",
+            "website": "=",
+            "rating": "=",
+            "opening_hours": "=",
+            "email": "="
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rating",
+              "displayName": "rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "opening_hours",
+              "displayName": "opening_hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "27706ba7-aee7-4488-9826-24e94dc18867",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1104,
+        -416
+      ],
+      "typeVersion": 4.5,
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.all()[0].json.output;\n\n// Match each business block by Name\nconst regex = /\\*\\*\\s*Name:\\s*\\*\\*\\s*(.+?)(?=\\n\\s*\\*\\*\\s*Name:|\\nPlease note|\\Z)/gs;\n\nconst leads = [];\nlet match;\n\nwhile ((match = regex.exec(text)) !== null) {\n  const block = match[0];\n\n  const get = (label) => {\n    const r = new RegExp(`\\\\*\\\\*\\\\s*${label}:\\\\s*\\\\*\\\\*\\\\s*(.+)`, 'i');\n    const m = block.match(r);\n    return m ? m[1].trim() : null;\n  };\n\n  leads.push({\n    name: get('Name'),\n    address: get('Address'),\n    phone: get('Number'),\n    website: get('Website'),\n    rating: get('Rating'),\n    opening_hours: get('Opening Hours'),\n    email: get('Email')\n  });\n}\n\nreturn [\n  {\n    json: {\n      leads\n    }\n  }\n];"
+      },
+      "id": "7b6e03dc-585d-445b-bdb1-8db0c76c98bb",
+      "name": "Clean JSON",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        880,
+        -416
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gemini-large",
+          "mode": "list",
+          "cachedResultName": "gemini-large"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1152,
+        -160
+      ],
+      "id": "f74bf368-25aa-42cc-90db-ae3a8b173446",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ocDntELtA8nKPpJm",
+          "name": "OpenAi account pollination"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        288,
+        -208
+      ],
+      "id": "66171d78-6a46-4ba1-87e6-562c4a57477c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SCJtGPnc30ikBHCU",
+          "name": "Google Gemini(PaLM) Api account fahad"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Map Search Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Finder Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Clean JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean JSON": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "52387591-9b90-4ac0-801c-39a416138607",
+  "activeVersionId": null,
+  "triggerCount": 1,
+  "shared": [
+    {
+      "updatedAt": "2026-01-08T13:07:03.593Z",
+      "createdAt": "2026-01-08T13:07:03.593Z",
+      "role": "workflow:owner",
+      "workflowId": "vOCNyIad5ZhJoyBLhKRst",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
