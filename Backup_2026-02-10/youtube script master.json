@@ -1,0 +1,517 @@
+{
+  "updatedAt": "2025-11-14T22:00:58.000Z",
+  "createdAt": "2025-11-10T03:41:34.754Z",
+  "id": "TTcCvGJZpxYUFqke",
+  "name": "youtube script master",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Person Email": "={{ $('Webhook').item.json.body.email }}",
+            "Title": "={{ $('Webhook').item.json.body.selectedTitle }}",
+            "Hooks": "={{ $('Webhook').item.json.body.selectedHook }}",
+            "Description": "={{ $('Webhook').item.json.body.scriptData.videoDescriptionTemplate }}",
+            "ENGAGEMENT TACTICS INCLUDED": "={{ $('Webhook').item.json.body.scriptData.engagementTactics }}",
+            "RESEARCH INSIGHTS": "={{ $('Webhook').item.json.body.scriptData.researchInsights }}"
+          },
+          "matchingColumns": [
+            "Person Email"
+          ],
+          "schema": [
+            {
+              "id": "Person Email",
+              "displayName": "Person Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hooks",
+              "displayName": "Hooks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ENGAGEMENT TACTICS INCLUDED",
+              "displayName": "ENGAGEMENT TACTICS INCLUDED",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "RESEARCH INSIGHTS",
+              "displayName": "RESEARCH INSIGHTS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        912,
+        16
+      ],
+      "id": "32a1b2e4-8b57-467b-912b-724d6e290866",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vggVB5Ht2dJo2NXg",
+          "name": "Google Sheets account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "YouTube Script Master",
+        "message": "={{ $('HTML1').item.json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        688,
+        16
+      ],
+      "id": "e504a8cb-698f-4e08-848c-6bcd7157388b",
+      "name": "Send a message1",
+      "webhookId": "9576b924-f204-4f8a-baa4-7b5beff53c68",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YQkGMbDX6IdWua9J",
+          "name": "Gmail account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "html": "<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>${selectedTitle}</title>\n    <style>\n        * {\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n        }\n        \n        body {\n            font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Noto Sans\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\";\n            font-size: 16px;\n            line-height: 1.5;\n            color: #1f2328;\n            background-color: #ffffff;\n            padding: 20px;\n        }\n        \n        .container {\n            max-width: 1200px;\n            margin: 0 auto;\n            background-color: #ffffff;\n            padding: 40px;\n        }\n        \n        h1, h2, h3, h4, h5, h6 {\n            margin-top: 24px;\n            margin-bottom: 16px;\n            font-weight: 600;\n            line-height: 1.25;\n            color: #1f2328;\n        }\n        \n        h1 {\n            font-size: 2em;\n            margin-top: 0;\n            padding-bottom: 0.3em;\n            border-bottom: 1px solid #d1d9e0b3;\n        }\n        \n        h2 {\n            font-size: 1.5em;\n            padding-bottom: 0.3em;\n            border-bottom: 1px solid #d1d9e0b3;\n        }\n        \n        h3 {\n            font-size: 1.25em;\n        }\n        \n        h4 {\n            font-size: 1em;\n        }\n        \n        p {\n            margin-top: 0;\n            margin-bottom: 16px;\n            line-height: 1.5;\n        }\n        \n        ul, ol {\n            margin-top: 0;\n            margin-bottom: 16px;\n            padding-left: 2em;\n        }\n        \n        li {\n            margin-top: 0.25em;\n        }\n        \n        strong {\n            font-weight: 600;\n        }\n        \n        em {\n            font-style: italic;\n        }\n        \n        hr {\n            height: 0.25em;\n            padding: 0;\n            margin: 24px 0;\n            background-color: #d1d9e0;\n            border: 0;\n        }\n        \n        code {\n            padding: 0.2em 0.4em;\n            margin: 0;\n            font-size: 85%;\n            background-color: rgba(175, 184, 193, 0.2);\n            border-radius: 6px;\n            font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace;\n        }\n        \n        @media print {\n            body {\n                background-color: white;\n                padding: 0;\n            }\n            .container {\n                padding: 20px;\n            }\n        }\n        \n        @media (max-width: 768px) {\n            .container {\n                padding: 20px;\n            }\n            h1 {\n                font-size: 1.75em;\n            }\n            h2 {\n                font-size: 1.375em;\n            }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <h1>🎬 VIDEO TITLE OPTIONS</h1>\n{{ $('Webhook').item.json.body.selectedTitle }}\n\n        <hr>\n\n        <h2>📊 VIDEO METADATA</h2>\n        <ul>\n            <li><strong>Suggested Length</strong>: {{ $('Webhook').item.json.body.scriptData.videoMetadata.suggestedLength }}</li>\n            <li><strong>Format</strong>: {{ $('Webhook').item.json.body.scriptData.videoMetadata.format }}</li>\n            <li><strong>Target Audience</strong>: {{ $('Webhook').item.json.body.scriptData.videoMetadata.targetAudience }}</li>\n            <li><strong>Primary Keyword</strong>: {{ $('Webhook').item.json.body.scriptData.videoMetadata.primaryKeyword }}</li>\n            <li><strong>Trending Angle</strong>: {{ $('Webhook').item.json.body.scriptData.videoMetadata.trendingAngle }}</li>\n        </ul>\n\n        <hr>\n\n        <h2>🎣 HOOK OPTIONS (Choose Your Favorite)</h2>\n       {{ $('Webhook').item.json.body.selectedHook }}\n\n        <hr>\n\n        <h2>📝 COMPLETE SCRIPT</h2>\n\n        <h3>INTRO</h3>\n        <p><strong>VOICEOVER:</strong> {{ $('Webhook').item.json.body.scriptData.completeScript.intro.voiceover }}</p>\n        <p><strong>VISUALS:</strong> {{ $('Webhook').item.json.body.scriptData.completeScript.intro.visuals }}</p>\n        <p><em>🎯 Retention Strategy:</em> {{ $('Webhook').item.json.body.scriptData.completeScript.intro.retentionStrategy }}</p>\n\n        <h3>MAIN CONTENT</h3>\n        <h4>📹 Section: {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[0].title }} ({{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[0].timestamp }})</h4>\n        <p><strong>VOICEOVER:</strong> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[0].voiceover }}</p>\n        <p><em>📹 Visual suggestion:</em> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[0].visuals }}</p>\n        <p><em>🎯 Retention Strategy:</em> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[0].retentionStrategy }}</p>\n        \n\n        <h3>OUTRO</h3>\n        <p><strong>VOICEOVER:</strong> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[1].voiceover }}</p>\n        <p><strong>VISUALS:</strong> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[1].visuals }}</p>\n        <p><em>🎯 Retention Strategy:</em> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[1].retentionStrategy }}</p>\n\n        <hr>\n\n        <h2>🎨 THUMBNAIL IDEAS</h2>\n        <p><strong>Option :</strong> {{ $('Webhook').item.json.body.scriptData.thumbnailIdeas[0].option }}</p>\n        <p><strong>Text Overlay:</strong> {{ $('Webhook').item.json.body.scriptData.thumbnailIdeas[0].textOverlay }}</p>\n        <p><strong>Why it works:</strong> {{ $('Webhook').item.json.body.scriptData.thumbnailIdeas[0].whyItWorks }}</p>\n        <br>\n        \n\n        <hr>\n\n        <h2>📱 VIDEO DESCRIPTION TEMPLATE</h2>\n        <p>{{ $('Webhook').item.json.body.scriptData.videoDescriptionTemplate }}</p>\n\n        <hr>\n\n        <h2>🏷️ HASHTAG STRATEGY</h2>\n        <p><strong>Primary hashtags</strong> (use in description):</p>\n        <p>{{ $('Webhook').item.json.body.scriptData.hashtagStrategy.primary }}</p>\n\n        <p><strong>Trending hashtags</strong> (based on research):</p>\n        <p>{{ $('Webhook').item.json.body.scriptData.hashtagStrategy.trending }}</p>\n\n        <p><strong>Niche hashtags</strong> (for targeted reach):</p>\n        <p>{{ $('Webhook').item.json.body.scriptData.hashtagStrategy.niche }}</p>\n\n        <hr>\n\n        <h2>💡 ENGAGEMENT TACTICS INCLUDED</h2>\n        <ul>\n        {{ $('Webhook').item.json.body.scriptData.engagementTactics }}\n        </ul>\n\n        <hr>\n\n        <h2>📊 RESEARCH INSIGHTS</h2>\n        <ul>\n{{ $('Webhook').item.json.body.scriptData.researchInsights }}\n        </ul>\n    </div>\n</body>\n</html>\n\n"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        16
+      ],
+      "id": "20f25e97-2013-4ad1-b1bf-458847b43ef9",
+      "name": "HTML1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "3b627fa7-68ac-4f40-82ee-27b8bff5008d",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        16
+      ],
+      "id": "758a17da-2fdd-4259-9cb6-bd7646849ea9",
+      "name": "Webhook",
+      "webhookId": "3b627fa7-68ac-4f40-82ee-27b8bff5008d"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1152,
+        16
+      ],
+      "id": "518c640f-c126-45b5-8af5-8a3966d09ced",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "# youtube script master",
+        "height": 400,
+        "width": 1184,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        160,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "adcb0edc-2cc6-4412-825a-524884ac1747",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Save to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTML1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "ceb62936-68a3-4ae7-a180-225311f2097a",
+  "activeVersionId": "ceb62936-68a3-4ae7-a180-225311f2097a",
+  "triggerCount": 1,
+  "shared": [
+    {
+      "updatedAt": "2025-11-10T03:41:34.754Z",
+      "createdAt": "2025-11-10T03:41:34.754Z",
+      "role": "workflow:owner",
+      "workflowId": "TTcCvGJZpxYUFqke",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2025-12-12T19:17:33.835Z",
+    "createdAt": "2025-12-12T19:17:33.835Z",
+    "versionId": "ceb62936-68a3-4ae7-a180-225311f2097a",
+    "workflowId": "TTcCvGJZpxYUFqke",
+    "nodes": [
+      {
+        "parameters": {
+          "operation": "appendOrUpdate",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "gid=0",
+            "mode": "list",
+            "cachedResultName": "Sheet1",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=0"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Person Email": "={{ $('Webhook').item.json.body.email }}",
+              "Title": "={{ $('Webhook').item.json.body.selectedTitle }}",
+              "Hooks": "={{ $('Webhook').item.json.body.selectedHook }}",
+              "Description": "={{ $('Webhook').item.json.body.scriptData.videoDescriptionTemplate }}",
+              "ENGAGEMENT TACTICS INCLUDED": "={{ $('Webhook').item.json.body.scriptData.engagementTactics }}",
+              "RESEARCH INSIGHTS": "={{ $('Webhook').item.json.body.scriptData.researchInsights }}"
+            },
+            "matchingColumns": [
+              "Person Email"
+            ],
+            "schema": [
+              {
+                "id": "Person Email",
+                "displayName": "Person Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Title",
+                "displayName": "Title",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Hooks",
+                "displayName": "Hooks",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Description",
+                "displayName": "Description",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "ENGAGEMENT TACTICS INCLUDED",
+                "displayName": "ENGAGEMENT TACTICS INCLUDED",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "RESEARCH INSIGHTS",
+                "displayName": "RESEARCH INSIGHTS",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "name": "Save to Google Sheets",
+        "type": "n8n-nodes-base.googleSheets",
+        "position": [
+          912,
+          16
+        ],
+        "id": "32a1b2e4-8b57-467b-912b-724d6e290866",
+        "typeVersion": 4.7,
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "vggVB5Ht2dJo2NXg",
+            "name": "Google Sheets account fahad"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $('Webhook').item.json.body.email }}",
+          "subject": "YouTube Script Master",
+          "message": "={{ $('HTML1').item.json.html }}",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.1,
+        "position": [
+          688,
+          16
+        ],
+        "id": "e504a8cb-698f-4e08-848c-6bcd7157388b",
+        "name": "Send a message1",
+        "webhookId": "9576b924-f204-4f8a-baa4-7b5beff53c68",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "YQkGMbDX6IdWua9J",
+            "name": "Gmail account fahad"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "html": "<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>${selectedTitle}</title>\n    <style>\n        * {\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n        }\n        \n        body {\n            font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Noto Sans\", Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\";\n            font-size: 16px;\n            line-height: 1.5;\n            color: #1f2328;\n            background-color: #ffffff;\n            padding: 20px;\n        }\n        \n        .container {\n            max-width: 1200px;\n            margin: 0 auto;\n            background-color: #ffffff;\n            padding: 40px;\n        }\n        \n        h1, h2, h3, h4, h5, h6 {\n            margin-top: 24px;\n            margin-bottom: 16px;\n            font-weight: 600;\n            line-height: 1.25;\n            color: #1f2328;\n        }\n        \n        h1 {\n            font-size: 2em;\n            margin-top: 0;\n            padding-bottom: 0.3em;\n            border-bottom: 1px solid #d1d9e0b3;\n        }\n        \n        h2 {\n            font-size: 1.5em;\n            padding-bottom: 0.3em;\n            border-bottom: 1px solid #d1d9e0b3;\n        }\n        \n        h3 {\n            font-size: 1.25em;\n        }\n        \n        h4 {\n            font-size: 1em;\n        }\n        \n        p {\n            margin-top: 0;\n            margin-bottom: 16px;\n            line-height: 1.5;\n        }\n        \n        ul, ol {\n            margin-top: 0;\n            margin-bottom: 16px;\n            padding-left: 2em;\n        }\n        \n        li {\n            margin-top: 0.25em;\n        }\n        \n        strong {\n            font-weight: 600;\n        }\n        \n        em {\n            font-style: italic;\n        }\n        \n        hr {\n            height: 0.25em;\n            padding: 0;\n            margin: 24px 0;\n            background-color: #d1d9e0;\n            border: 0;\n        }\n        \n        code {\n            padding: 0.2em 0.4em;\n            margin: 0;\n            font-size: 85%;\n            background-color: rgba(175, 184, 193, 0.2);\n            border-radius: 6px;\n            font-family: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace;\n        }\n        \n        @media print {\n            body {\n                background-color: white;\n                padding: 0;\n            }\n            .container {\n                padding: 20px;\n            }\n        }\n        \n        @media (max-width: 768px) {\n            .container {\n                padding: 20px;\n            }\n            h1 {\n                font-size: 1.75em;\n            }\n            h2 {\n                font-size: 1.375em;\n            }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <h1>🎬 VIDEO TITLE OPTIONS</h1>\n{{ $('Webhook').item.json.body.selectedTitle }}\n\n        <hr>\n\n        <h2>📊 VIDEO METADATA</h2>\n        <ul>\n            <li><strong>Suggested Length</strong>: {{ $('Webhook').item.json.body.scriptData.videoMetadata.suggestedLength }}</li>\n            <li><strong>Format</strong>: {{ $('Webhook').item.json.body.scriptData.videoMetadata.format }}</li>\n            <li><strong>Target Audience</strong>: {{ $('Webhook').item.json.body.scriptData.videoMetadata.targetAudience }}</li>\n            <li><strong>Primary Keyword</strong>: {{ $('Webhook').item.json.body.scriptData.videoMetadata.primaryKeyword }}</li>\n            <li><strong>Trending Angle</strong>: {{ $('Webhook').item.json.body.scriptData.videoMetadata.trendingAngle }}</li>\n        </ul>\n\n        <hr>\n\n        <h2>🎣 HOOK OPTIONS (Choose Your Favorite)</h2>\n       {{ $('Webhook').item.json.body.selectedHook }}\n\n        <hr>\n\n        <h2>📝 COMPLETE SCRIPT</h2>\n\n        <h3>INTRO</h3>\n        <p><strong>VOICEOVER:</strong> {{ $('Webhook').item.json.body.scriptData.completeScript.intro.voiceover }}</p>\n        <p><strong>VISUALS:</strong> {{ $('Webhook').item.json.body.scriptData.completeScript.intro.visuals }}</p>\n        <p><em>🎯 Retention Strategy:</em> {{ $('Webhook').item.json.body.scriptData.completeScript.intro.retentionStrategy }}</p>\n\n        <h3>MAIN CONTENT</h3>\n        <h4>📹 Section: {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[0].title }} ({{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[0].timestamp }})</h4>\n        <p><strong>VOICEOVER:</strong> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[0].voiceover }}</p>\n        <p><em>📹 Visual suggestion:</em> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[0].visuals }}</p>\n        <p><em>🎯 Retention Strategy:</em> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[0].retentionStrategy }}</p>\n        \n\n        <h3>OUTRO</h3>\n        <p><strong>VOICEOVER:</strong> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[1].voiceover }}</p>\n        <p><strong>VISUALS:</strong> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[1].visuals }}</p>\n        <p><em>🎯 Retention Strategy:</em> {{ $('Webhook').item.json.body.scriptData.completeScript.mainContent[1].retentionStrategy }}</p>\n\n        <hr>\n\n        <h2>🎨 THUMBNAIL IDEAS</h2>\n        <p><strong>Option :</strong> {{ $('Webhook').item.json.body.scriptData.thumbnailIdeas[0].option }}</p>\n        <p><strong>Text Overlay:</strong> {{ $('Webhook').item.json.body.scriptData.thumbnailIdeas[0].textOverlay }}</p>\n        <p><strong>Why it works:</strong> {{ $('Webhook').item.json.body.scriptData.thumbnailIdeas[0].whyItWorks }}</p>\n        <br>\n        \n\n        <hr>\n\n        <h2>📱 VIDEO DESCRIPTION TEMPLATE</h2>\n        <p>{{ $('Webhook').item.json.body.scriptData.videoDescriptionTemplate }}</p>\n\n        <hr>\n\n        <h2>🏷️ HASHTAG STRATEGY</h2>\n        <p><strong>Primary hashtags</strong> (use in description):</p>\n        <p>{{ $('Webhook').item.json.body.scriptData.hashtagStrategy.primary }}</p>\n\n        <p><strong>Trending hashtags</strong> (based on research):</p>\n        <p>{{ $('Webhook').item.json.body.scriptData.hashtagStrategy.trending }}</p>\n\n        <p><strong>Niche hashtags</strong> (for targeted reach):</p>\n        <p>{{ $('Webhook').item.json.body.scriptData.hashtagStrategy.niche }}</p>\n\n        <hr>\n\n        <h2>💡 ENGAGEMENT TACTICS INCLUDED</h2>\n        <ul>\n        {{ $('Webhook').item.json.body.scriptData.engagementTactics }}\n        </ul>\n\n        <hr>\n\n        <h2>📊 RESEARCH INSIGHTS</h2>\n        <ul>\n{{ $('Webhook').item.json.body.scriptData.researchInsights }}\n        </ul>\n    </div>\n</body>\n</html>\n\n"
+        },
+        "type": "n8n-nodes-base.html",
+        "typeVersion": 1.2,
+        "position": [
+          464,
+          16
+        ],
+        "id": "20f25e97-2013-4ad1-b1bf-458847b43ef9",
+        "name": "HTML1"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "3b627fa7-68ac-4f40-82ee-27b8bff5008d",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          208,
+          16
+        ],
+        "id": "758a17da-2fdd-4259-9cb6-bd7646849ea9",
+        "name": "Webhook",
+        "webhookId": "3b627fa7-68ac-4f40-82ee-27b8bff5008d"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1152,
+          16
+        ],
+        "id": "518c640f-c126-45b5-8af5-8a3966d09ced",
+        "name": "Respond to Webhook"
+      },
+      {
+        "parameters": {
+          "content": "# youtube script master",
+          "height": 400,
+          "width": 1184,
+          "color": 2
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          160,
+          -112
+        ],
+        "typeVersion": 1,
+        "id": "adcb0edc-2cc6-4412-825a-524884ac1747",
+        "name": "Sticky Note"
+      }
+    ],
+    "connections": {
+      "Save to Google Sheets": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send a message1": {
+        "main": [
+          [
+            {
+              "node": "Save to Google Sheets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTML1": {
+        "main": [
+          [
+            {
+              "node": "Send a message1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "HTML1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "system migration",
+    "name": null,
+    "description": null,
+    "autosaved": false
+  },
+  "tags": []
+}
