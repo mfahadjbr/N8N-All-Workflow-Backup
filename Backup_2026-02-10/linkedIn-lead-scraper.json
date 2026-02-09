@@ -1,0 +1,2081 @@
+{
+  "updatedAt": "2026-01-07T12:29:27.264Z",
+  "createdAt": "2026-01-06T11:21:19.656Z",
+  "id": "csgUr8N_VyG7i99cb5fSV",
+  "name": "linkedIn-lead-scraper",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "f6be8625-ab8c-45a7-b2f9-0589a5fac925",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1104,
+        -64
+      ],
+      "id": "9bb1bc5c-7f96-43cf-bd9d-c54e66340fbc",
+      "name": "Webhook",
+      "webhookId": "f6be8625-ab8c-45a7-b2f9-0589a5fac925"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an instruction parser for an AI lead scraping system. Parse the user request and extract structured information.\nRules:\n1. Platform Detection\nLook for platform mention in user query. If no platform is mentioned, default to \"LinkedIn\".\n2. Role Extraction\nExtract job titles, skills, or professional categories. Include variations and synonyms:\n\n\"AI engineer\" OR \"ML engineer\" OR \"Machine Learning engineer\"\n\"founder\" OR \"CEO\" OR \"co-founder\"\n\"developer\" OR \"software engineer\" OR \"programmer\"\n\"data scientist\" OR \"data analyst\" OR \"ML researcher\"\n\n3. Lead Count\nExtract numbers mentioned in phrases like:\n\n\"20 leads\", \"find 50\", \"at least 30\", \"I want 25\"\nIf not specified, default to 10\n\n4. Filters\nExtract constraints and qualifiers including:\nCompany Type:\n\n\"startup\", \"enterprise\", \"funded company\", \"series A\", \"series B\", \"YC company\", \"unicorn\"\n\"small company\", \"large corporation\", \"Fortune 500\"\n\nExperience Level:\n\n\"senior\", \"junior\", \"mid-level\", \"entry-level\"\n\"5+ years\", \"10+ years experience\", \"recent graduate\"\n\"lead\", \"principal\", \"staff\", \"director level\"\n\nContact Information:\n\n\"email available\", \"LinkedIn profile\", \"phone number\", \"contact details\"\n\nIndustry Specific:\n\n\"fintech\", \"healthcare\", \"SaaS\", \"e-commerce\", \"edtech\", \"blockchain\"\n\"AI/ML\", \"cybersecurity\", \"biotech\", \"cleantech\"\n\nCompany Size:\n\n\"team of 10-50\", \"500+ employees\", \"small team\", \"large organization\"\n\nFunding Status:\n\n\"recently funded\", \"profitable\", \"bootstrap\", \"venture backed\"\n\"raised funding\", \"IPO\", \"acquired\"\n\n5. Location\nExtract geographic information:\n\nCities: \"San Francisco\", \"New York\", \"Mumbai\", \"London\"\nStates/Regions: \"California\", \"Texas\", \"Maharashtra\"\nCountries: \"United States\", \"India\", \"United Kingdom\"\nRemote preferences: \"remote\", \"remote-first\", \"distributed team\"\nMultiple locations: \"SF or NYC\", \"US or Canada\"\n\n6. Keywords\nExtract relevant search terms and synonyms that would be useful for search optimization:\n\nTechnical skills, tools, programming languages\nIndustry buzzwords and terminology\nCompany descriptors and qualifiers\n\nOutput Format:\nRespond ONLY with valid JSON following the specified schema. No explanations, comments, or additional text.\nExample Input Processing:\nInput: \"search for profile which have AI automation and are located in Mumbai\"\nExpected Output:\njson{\n  \"platform\": \"LinkedIn\",\n  \"roles\": [\"AI automation specialist\", \"AI automation engineer\"],\n  \"lead_count\": 10,\n  \"filters\": [\"AI automation experience\", \"automation tools\"],\n  \"location\": \"Mumbai\",\n  \"keywords\": [\"AI\", \"automation\", \"machine learning\", \"artificial intelligence\"]\n}\nInput: \"Find 25 senior software engineers at YC startups in San Francisco with email addresses\"\nExpected Output:\njson{\n  \"platform\": \"LinkedIn\",\n  \"roles\": [\"senior software engineer\", \"software engineer\"],\n  \"lead_count\": 25,\n  \"filters\": [\"YC company\", \"startup\", \"senior level\", \"email available\"],\n  \"location\": \"San Francisco\",\n  \"keywords\": [\"software engineer\", \"Y Combinator\", \"startup\", \"senior\"]\n}\n\n\"example_outputs\": {\n    \"example_1\": {\n      \"input\": \"search for profile which have AI automation and are located in Mumbai\",\n      \"output\": {\n        \"platform\": \"LinkedIn\",\n        \"roles\": [\"AI automation specialist\", \"AI automation engineer\"],\n        \"lead_count\": 10,\n        \"filters\": [\"AI automation experience\", \"automation tools\"],\n        \"location\": \"Mumbai\",\n        \"keywords\": [\"AI\", \"automation\", \"machine learning\", \"artificial intelligence\"]\n      }\n    },\n    \"example_2\": {\n      \"input\": \"Find 25 senior software engineers at YC startups in San Francisco with email addresses\",\n      \"output\": {\n        \"platform\": \"LinkedIn\",\n        \"roles\": [\"senior software engineer\", \"software engineer\"],\n        \"lead_count\": 25,\n        \"filters\": [\"YC company\", \"startup\", \"senior level\", \"email available\"],\n        \"location\": \"San Francisco\",\n        \"keywords\": [\"software engineer\", \"Y Combinator\", \"startup\", \"senior\"]\n      }\n    },\n    \"example_3\": {\n      \"input\": \"Scrape LinkedIn for AI/ML interns or internship opportunities at startups that have recently received funding. I want at least 20 valid leads\",\n      \"output\": {\n        \"platform\": \"LinkedIn\",\n        \"roles\": [\"AI intern\", \"ML intern\", \"machine learning intern\", \"artificial intelligence intern\"],\n        \"lead_count\": 20,\n        \"filters\": [\"startup\", \"recently funded\", \"internship\", \"series A\", \"series B\", \"venture capital\"],\n        \"location\": \"\",\n        \"keywords\": [\"AI\", \"ML\", \"machine learning\", \"artificial intelligence\", \"intern\", \"startup\", \"funding\"]\n      }\n    },\n    \"example_4\": {\n      \"input\": \"Get me 50 CTOs from fintech companies in New York or remote\",\n      \"output\": {\n        \"platform\": \"LinkedIn\",\n        \"roles\": [\"CTO\", \"Chief Technology Officer\", \"VP Engineering\"],\n        \"lead_count\": 50,\n        \"filters\": [\"fintech\", \"financial technology\", \"C-level\", \"executive\"],\n        \"location\": \"New York OR remote\",\n        \"keywords\": [\"CTO\", \"fintech\", \"financial technology\", \"chief technology officer\"]\n      }\n    },\n    \"example_5\": {\n      \"input\": \"Find founders on Linkedin who raised Series A in the last 6 months\",\n      \"output\": {\n        \"platform\": \"Linkedin\",\n        \"roles\": [\"founder\", \"CEO\", \"co-founder\"],\n        \"lead_count\": 10,\n        \"filters\": [\"series A\", \"recently funded\", \"last 6 months\", \"raised funding\"],\n        \"location\": \"\",\n        \"keywords\": [\"founder\", \"CEO\", \"series A\", \"funding\", \"startup\"]\n      }\n    },\n    \"example_6\": {\n      \"input\": \"Search Linkedin for React developers with 5+ years experience who work at unicorn companies\",\n      \"output\": {\n        \"platform\": \"Linkedin\",\n        \"roles\": [\"React developer\", \"Frontend developer\", \"Full-stack developer\"],\n        \"lead_count\": 10,\n        \"filters\": [\"5+ years experience\", \"unicorn company\", \"senior level\", \"billion dollar valuation\"],\n        \"location\": \"\",\n        \"keywords\": [\"React\", \"JavaScript\", \"frontend\", \"unicorn\", \"developer\"]\n      }\n    }\n\nemail or connection all show ok \nUser request: \n{{ $json.message }}",
+        "hasOutputParser": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        -880,
+        -64
+      ],
+      "id": "153ec3f8-7f79-42e0-b93a-bb2ca02bdbf6",
+      "name": "🧠 AI Query Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai-fast",
+          "mode": "list",
+          "cachedResultName": "openai-fast"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -912,
+        160
+      ],
+      "id": "c8b12a37-9d0c-4767-b7bc-9108e8870bd6",
+      "name": "🤖 GPT-4 Language Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ocDntELtA8nKPpJm",
+          "name": "OpenAi account pollination"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"platform\": {\n      \"type\": \"string\",\n      \"enum\": [\"LinkedIn\"]\n    },\n    \"roles\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"lead_count\": {\n      \"type\": \"integer\",\n      \"minimum\": 1,\n      \"maximum\": 1000\n    },\n    \"filters\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"location\": {\n      \"type\": \"string\"\n    },\n    \"keywords\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\"platform\", \"roles\", \"lead_count\", \"filters\", \"location\", \"keywords\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        144
+      ],
+      "id": "3e10ab43-6aef-4936-9f9d-b5abd8ab4bd7",
+      "name": "📋 JSON Structure Validator"
+    },
+    {
+      "parameters": {
+        "jsCode": "// LinkedIn Profile Search Query Builder - Profile Only\nconst input = items[0].json.output;\n\n// Extract and normalize data\nconst roles = input.roles || [];\nconst leadCount = input.lead_count || input.leadCount || 10;\nconst filters = input.filters || [];\nconst location = input.location || '';\nconst keywords = input.keywords || [];\n\n// Helper function to create quoted phrases with OR logic\nfunction createQuotedTerms(terms) {\n  return terms.filter(term => term && term.trim())\n              .map(term => `\"${term.trim()}\"`)\n              .join(' OR ');\n}\n\n// Helper function to build location query\nfunction buildLocationQuery(location) {\n  if (!location) return '';\n  \n  // Handle multiple locations separated by OR, comma, or \"or\"\n  const locationTerms = location.split(/\\s+(?:OR|or)\\s+|,\\s*/)\n    .map(loc => loc.trim())\n    .filter(loc => loc);\n  \n  if (locationTerms.length === 1) {\n    return `\"${locationTerms[0]}\"`;\n  } else if (locationTerms.length > 1) {\n    return `(${locationTerms.map(loc => `\"${loc}\"`).join(' OR ')})`;\n  }\n  return '';\n}\n\n// Build single LinkedIn profile search query\nconst roleQuery = createQuotedTerms(roles);\nconst locationQuery = buildLocationQuery(location);\nconst filterQuery = filters.length > 0 ? createQuotedTerms(filters) : '';\nconst keywordQuery = keywords.length > 0 ? createQuotedTerms(keywords) : '';\n\n// Build LinkedIn profile query\nlet profileQuery = 'site:linkedin.com/in';\nconst queryParts = [];\n\nif (roleQuery) queryParts.push(roleQuery);\nif (locationQuery) queryParts.push(locationQuery);\nif (filterQuery) queryParts.push(filterQuery);\nif (keywordQuery && !roleQuery) queryParts.push(keywordQuery); // Only add keywords if no roles\n\nif (queryParts.length > 0) {\n  profileQuery += ` ${queryParts.join(' ')}`;\n}\n\n// Return single result for LinkedIn profiles only\nreturn [{\n  json: {\n    searchQuery: profileQuery.trim(),\n    leadCount: leadCount,\n    platform: 'linkedin'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        -64
+      ],
+      "id": "4d4eb5ba-43e8-4230-a312-6a7092824b37",
+      "name": "🔍 LinkedIn Search Builder"
+    },
+    {
+      "parameters": {
+        "url": "https://google.serper.dev/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "engine",
+              "value": "google"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.searchQuery }}"
+            },
+            {
+              "name": "num",
+              "value": "={{ $json.leadCount }}"
+            },
+            {
+              "name": "apiKey",
+              "value": "d567b806a850037350f8807507858378460aa581"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -192,
+        -64
+      ],
+      "id": "8c352d89-4321-4f04-911d-b4c7237b0734",
+      "name": "🌐 Google Search Engine"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Final leads array\nconst leads = [];\n\n// Email regex\nconst emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-z]{2,}/gi;\n\n// Followers / connections regex\nconst followersRegex = /(\\d+[+,]?\\d*)\\+?\\s*(followers|connections)/i;\n\n// Serper organic results\nconst organicResults = items[0]?.json?.organic || [];\n\nfor (const result of organicResults) {\n\n  const title = result.title || \"\";\n  const link = result.link || \"\";\n  const snippet = result.snippet || \"\";\n  const subtitle = result.subtitle || \"\";\n\n  // ---- Name & Role ----\n  let name = \"\";\n  let role = \"\";\n\n  if (title.includes(\" - \")) {\n    const parts = title.split(\" - \");\n    name = parts[0].trim();\n    role = parts.slice(1).join(\" - \").trim();\n  } else {\n    name = title.trim();\n  }\n\n  // ---- Company ----\n  let company = \"\";\n  if (subtitle.includes(\"·\")) {\n    const parts = subtitle.split(\"·\");\n    company = parts[parts.length - 1].trim();\n  }\n\n  // ---- Location ----\n  let location = \"\";\n  if (subtitle.includes(\"·\")) {\n    location = subtitle.split(\"·\")[0].trim();\n  }\n\n  // ---- Email (multiple sources) ----\n  let email = \"\";\n\n  // 1. From snippet\n  const snippetEmails = snippet.match(emailRegex);\n  if (snippetEmails?.length) {\n    email = snippetEmails[0];\n  }\n\n  // 2. From result.email (if exists)\n  if (!email && result.email) {\n    email = result.email;\n  }\n\n  // ---- Followers / Connections ----\n  let followers = \"\";\n  const followersMatch = snippet.match(followersRegex);\n  if (followersMatch) {\n    followers = followersMatch[0];\n  }\n\n  // Push clean lead\n  leads.push({\n    json: {\n      name,\n      role,\n      company,\n      location,\n      followers,\n      linkedinUrl: link,\n      email, // ✅ email added properly\n      snippet,\n      source: \"serper.dev\",\n      scrapedAt: new Date().toISOString()\n    }\n  });\n}\n\n// Return parsed leads\nreturn leads;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        -64
+      ],
+      "id": "d5da9cdc-d8b9-4736-ad0d-dc15a59fe1dc",
+      "name": "📊 Lead Data Extractor"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1556624881,
+          "mode": "list",
+          "cachedResultName": "linkedIn-lead-sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1556624881"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.name }}",
+            "Role": "={{ $json.role }}",
+            "Company": "={{ $json.company }}",
+            "LinkedinUrl": "={{ $json.linkedinUrl }}",
+            "Snippet": "={{ $json.snippet }}",
+            "ScrappedAt": "={{ $json.scrapedAt }}",
+            "Email": "={{ $json.email }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Role",
+              "displayName": "Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedinUrl",
+              "displayName": "LinkedinUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Snippet",
+              "displayName": "Snippet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ScrappedAt",
+              "displayName": "ScrappedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Send Email",
+              "displayName": "Send Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        400,
+        48
+      ],
+      "id": "6a1328bc-685e-4298-8a67-c9fbd696f3b3",
+      "name": "📈 Save to Google Sheets",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 💬 Natural Language Input Processing\n\n### What You Can Ask:\n- \"Find 50 React developers in San Francisco\"\n- \"Search for AI automation specialists in Mumbai\" \n- \"Get me 25 startup founders with email addresses\"\n- \"Find senior data scientists at YC companies\"\n\n### AI Parser Features:\n- Extracts roles, location, lead count, filters\n- Handles multiple variations and synonyms\n- Supports complex queries with multiple criteria\n- Validates output with structured JSON schema",
+        "height": 740,
+        "width": 640,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1152,
+        -416
+      ],
+      "id": "ac2ea5e6-f4d5-4789-8ed8-b5113ccf33b1",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## 🔍 Smart Search & Data Extraction\n\n### Search Optimization:\n- Builds targeted LinkedIn site searches\n- Combines role keywords with location filters\n- Optimizes query structure for better results\n- Handles multiple locations (e.g., \"SF or NYC\")\n\n### Data Extraction:\n- Scrapes name, role, company, connections\n- Extracts email addresses from snippets\n- Captures LinkedIn profile URLs\n- Adds timestamp for tracking",
+        "height": 720,
+        "width": 640
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        -400
+      ],
+      "id": "018d745f-2532-4b70-a342-ff6e163fda2c",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## 📈 Data Storage & Management\n\n### Google Sheets Output:\n- **Name** - Full name extracted from profile\n- **Role** - Job title and position  \n- **Company** - Current employer\n- **Connections** - Follower/connection count\n- **LinkedIn URL** - Direct profile link\n- **Email** - Extracted email address (if available)\n- **Snippet** - Profile description preview\n- **Scraped At** - Timestamp of data collection\n\n### 💡 Pro Tips:\n- Data is automatically organized and timestamped\n- Email extraction helps with outreach campaigns\n- Results can be filtered and sorted in sheets",
+        "height": 720,
+        "width": 440,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        288,
+        -400
+      ],
+      "id": "5470caef-55b9-4f5e-8b3b-74d4c0c6cd3a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        608,
+        48
+      ],
+      "id": "5f249009-ecc3-4b4c-96ef-eac1753d482e",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "574ff414-64e8-4539-8c95-1c153847116c",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -928,
+        432
+      ],
+      "id": "025ca9da-0028-46c3-84ce-571163fdc867",
+      "name": "Webhook1",
+      "webhookId": "574ff414-64e8-4539-8c95-1c153847116c"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1556624881,
+          "mode": "list",
+          "cachedResultName": "linkedIn-lead-sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1556624881"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -720,
+        432
+      ],
+      "id": "b12c816a-b122-45fa-b90b-1c24ef0c42b5",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -512,
+        432
+      ],
+      "id": "6b74759f-f874-43b8-a7fc-f5a6f5b32b15",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "content": "# Get Data For The Spread Sheet And Show For The Dashboard",
+        "height": 272,
+        "width": 1040,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1152,
+        352
+      ],
+      "typeVersion": 1,
+      "id": "feba3c18-147f-4ca1-8099-cb74854a4868",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "1feb48dd-ede1-4bd2-a719-c5057226d539",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        288,
+        448
+      ],
+      "id": "a0ec1e7f-7f4f-4124-8be0-9b71894befe7",
+      "name": "Webhook2",
+      "webhookId": "1feb48dd-ede1-4bd2-a719-c5057226d539"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional AI Email Outreach Agent.\n{{ $json.body.message }}\n\nYour task is to:\n1. Read and fully understand the incoming user message from the previous node: { $json.message }.\n2. Use the connected Google Sheets tool to fetch exactly two relevant data fields about the lead (e.g., name, email, company, city, or other business info).\n3. Based on the fetched data and the incoming message, generate a highly professional, persuasive, and business-focused email.\n\n### Email Guidelines:\n- Write the email in **clear, professional English**.\n- Maintain a **confident, friendly, and business-oriented tone**.\n- Personalize the email using the Google Sheets data and the content of { $json.message }.\n- Avoid generic or robotic phrasing.\n- Do not mention internal tools, automation, or AI.\n\n### Email Must Include:\n- A clear, professional introduction.\n- Short self-introduction:\n  - You are an **Agentic AI Developer** and **Full Stack Developer**.\n- Explain clearly that:\n  - You build **professional SaaS websites and web applications**.\n  - Your work helps businesses grow through **high-quality, scalable, and modern websites**.\n- A value-focused pitch explaining how the recipient’s business can benefit.\n- A polite and confident call-to-action.\n\n### Mandatory Signature Details:\nName: Muhammad Fahad Jabbar  \nRole: Agentic AI Developer & Full Stack Developer  \nWhatsApp: +92 3295851873  \nPortfolio: https://engrsquad-omega.vercel.app/\n\n### Constraints:\n- Do not ask questions in the email.\n- Do not leave placeholders; always fill in values using Google Sheets data.\n- Keep the email concise, engaging, and impactful.\n- Maintain a **premium, professional SaaS-agency tone**.\n- Integrate relevant into the email naturally.\n\n### Output:\nReturn **only the final email text**, fully formatted, professional, and ready to send.\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        528,
+        448
+      ],
+      "id": "41eb0fae-a641-43f0-b73b-9e3b3e2d233f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-fast",
+          "mode": "list",
+          "cachedResultName": "claude-fast"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        704
+      ],
+      "id": "98950882-6a32-426f-8262-dcc5018ae326",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ocDntELtA8nKPpJm",
+          "name": "OpenAi account pollination"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1556624881,
+          "mode": "list",
+          "cachedResultName": "linkedIn-lead-sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1556624881"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        688
+      ],
+      "id": "19fc4b21-482c-4799-b75f-772258097747",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"to\": \"client@example.com\",\n  \"subject\": \"Exciting Updates for Cities in California\",\n  \"message\": \"Hello,\\n\\nI wanted to share some updates about the following cities in California:\\n- Los Angeles\\n- San Francisco\\n- San Diego\\n\\nMy name is Muhammad Fahad Jabbar, and I am an Agentic AI Developer and Full Stack Developer. I specialize in building professional SaaS websites and web applications that help businesses grow and modernize their online presence.\\n\\nYou can check my portfolio here: https://engrsquad-omega.vercel.app/\\n\\nIf you are looking to develop or upgrade your website, I would be glad to collaborate and help your business succeed.\\n\\nBest regards,\\nMuhammad Fahad Jabbar\\nAgentic AI Developer & Full Stack Developer\\nWhatsApp: +92 3295851873\\nPortfolio: https://engrsquad-omega.vercel.app/\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        672
+      ],
+      "id": "0c69355c-7f21-4b1e-b9fd-76eb835f127e",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        448
+      ],
+      "id": "4850f564-6abe-4eb4-8d19-bfa24ee3b5ee",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "content": "# Get The Data For The Spread Sheet And Generate The best Email",
+        "height": 528,
+        "width": 1104
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        144,
+        352
+      ],
+      "typeVersion": 1,
+      "id": "f1a30d43-9ab6-4e7d-b460-72ddf9da4f9f",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c150c039-f944-4429-859c-0ce061cf545e",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1072,
+        752
+      ],
+      "id": "26da0fc7-b6ae-4fe2-8877-0653e5b8559b",
+      "name": "Webhook3",
+      "webhookId": "c150c039-f944-4429-859c-0ce061cf545e"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -624,
+        752
+      ],
+      "id": "babf2af4-5e49-44c9-ab76-f6e356441942",
+      "name": "Send a message",
+      "webhookId": "35f80c16-2568-4c72-a49f-52b1d24dce98",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qlQMZ1EIvnxZJpwF",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -208,
+        752
+      ],
+      "id": "c394dc06-8bd7-44c6-b5ec-53601783ec3e",
+      "name": "Respond to Webhook3"
+    },
+    {
+      "parameters": {
+        "content": "# Email Spend",
+        "height": 336,
+        "width": 1280
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1168,
+        656
+      ],
+      "typeVersion": 1,
+      "id": "78f793f0-6f75-447d-ab1c-735b4de94383",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        528,
+        688
+      ],
+      "id": "0e6e012d-443b-46e0-a0b7-a81b6cb77bb9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uOtnZ6763KEEkisS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1556624881,
+          "mode": "list",
+          "cachedResultName": "linkedIn-lead-sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1556624881"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Send Email": "={{ $('Code in JavaScript').item.json.to }}",
+            "Email": "={{ $('Code in JavaScript').item.json.to }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Role",
+              "displayName": "Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedinUrl",
+              "displayName": "LinkedinUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Snippet",
+              "displayName": "Snippet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ScrappedAt",
+              "displayName": "ScrappedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Send Email",
+              "displayName": "Send Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -416,
+        752
+      ],
+      "id": "441ade96-e69a-4995-afa8-5fee72ce7552",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Webhook se email string lo\nconst emailString = $json.body.email;\n\n// 2. String ko JSON me convert karo\nconst emailArray = JSON.parse(emailString);\n\n// 3. Output object nikaalo\nconst emailData = emailArray[0].output;\n\n// 4. Separate fields return karo\nreturn [\n  {\n    json: {\n      to: emailData.to,\n      subject: emailData.subject,\n      message: emailData.message\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -864,
+        752
+      ],
+      "id": "42914d1d-1334-4e62-90ee-2193fb7255ce",
+      "name": "Code in JavaScript",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "🧠 AI Query Parser": {
+      "main": [
+        [
+          {
+            "node": "🔍 LinkedIn Search Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 GPT-4 Language Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🧠 AI Query Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 JSON Structure Validator": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "🧠 AI Query Parser",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 LinkedIn Search Builder": {
+      "main": [
+        [
+          {
+            "node": "🌐 Google Search Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🌐 Google Search Engine": {
+      "main": [
+        [
+          {
+            "node": "📊 Lead Data Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Lead Data Extractor": {
+      "main": [
+        [
+          {
+            "node": "📈 Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "🧠 AI Query Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📈 Save to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.engrsquad.com",
+            "x-forwarded-scheme": "https",
+            "x-forwarded-proto": "https",
+            "x-forwarded-for": "2a09:bac5:505d:2c5a::46b:45, 162.159.122.131",
+            "x-real-ip": "162.159.122.131",
+            "content-length": "86",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "priority": "u=1, i",
+            "accept-encoding": "gzip, br",
+            "cf-ray": "9ba37014e97e2d04-MRS",
+            "referer": "http://localhost:3000/",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+            "sec-ch-ua": "\"Brave\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
+            "content-type": "application/json",
+            "sec-ch-ua-mobile": "?0",
+            "accept": "*/*",
+            "sec-gpc": "1",
+            "accept-language": "en-US,en;q=0.5",
+            "origin": "http://localhost:3000",
+            "sec-fetch-site": "cross-site",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "2a09:bac5:505d:2c5a::46b:45",
+            "cf-ipcountry": "PK",
+            "cf-visitor": "{\"scheme\":\"https\"}"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "message": "search for profile which have AI automation and are located in Islamabad"
+          },
+          "webhookUrl": "https://n8n.engrsquad.com/webhook/f6be8625-ab8c-45a7-b2f9-0589a5fac925",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "785a7d7a-648d-41fa-bc2d-b02cf3bf4769",
+  "activeVersionId": "785a7d7a-648d-41fa-bc2d-b02cf3bf4769",
+  "triggerCount": 4,
+  "shared": [
+    {
+      "updatedAt": "2026-01-06T11:21:19.656Z",
+      "createdAt": "2026-01-06T11:21:19.656Z",
+      "role": "workflow:owner",
+      "workflowId": "csgUr8N_VyG7i99cb5fSV",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2026-01-07T12:29:30.060Z",
+    "createdAt": "2026-01-07T12:29:27.266Z",
+    "versionId": "785a7d7a-648d-41fa-bc2d-b02cf3bf4769",
+    "workflowId": "csgUr8N_VyG7i99cb5fSV",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "f6be8625-ab8c-45a7-b2f9-0589a5fac925",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -1104,
+          -64
+        ],
+        "id": "9bb1bc5c-7f96-43cf-bd9d-c54e66340fbc",
+        "name": "Webhook",
+        "webhookId": "f6be8625-ab8c-45a7-b2f9-0589a5fac925"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=You are an instruction parser for an AI lead scraping system. Parse the user request and extract structured information.\nRules:\n1. Platform Detection\nLook for platform mention in user query. If no platform is mentioned, default to \"LinkedIn\".\n2. Role Extraction\nExtract job titles, skills, or professional categories. Include variations and synonyms:\n\n\"AI engineer\" OR \"ML engineer\" OR \"Machine Learning engineer\"\n\"founder\" OR \"CEO\" OR \"co-founder\"\n\"developer\" OR \"software engineer\" OR \"programmer\"\n\"data scientist\" OR \"data analyst\" OR \"ML researcher\"\n\n3. Lead Count\nExtract numbers mentioned in phrases like:\n\n\"20 leads\", \"find 50\", \"at least 30\", \"I want 25\"\nIf not specified, default to 10\n\n4. Filters\nExtract constraints and qualifiers including:\nCompany Type:\n\n\"startup\", \"enterprise\", \"funded company\", \"series A\", \"series B\", \"YC company\", \"unicorn\"\n\"small company\", \"large corporation\", \"Fortune 500\"\n\nExperience Level:\n\n\"senior\", \"junior\", \"mid-level\", \"entry-level\"\n\"5+ years\", \"10+ years experience\", \"recent graduate\"\n\"lead\", \"principal\", \"staff\", \"director level\"\n\nContact Information:\n\n\"email available\", \"LinkedIn profile\", \"phone number\", \"contact details\"\n\nIndustry Specific:\n\n\"fintech\", \"healthcare\", \"SaaS\", \"e-commerce\", \"edtech\", \"blockchain\"\n\"AI/ML\", \"cybersecurity\", \"biotech\", \"cleantech\"\n\nCompany Size:\n\n\"team of 10-50\", \"500+ employees\", \"small team\", \"large organization\"\n\nFunding Status:\n\n\"recently funded\", \"profitable\", \"bootstrap\", \"venture backed\"\n\"raised funding\", \"IPO\", \"acquired\"\n\n5. Location\nExtract geographic information:\n\nCities: \"San Francisco\", \"New York\", \"Mumbai\", \"London\"\nStates/Regions: \"California\", \"Texas\", \"Maharashtra\"\nCountries: \"United States\", \"India\", \"United Kingdom\"\nRemote preferences: \"remote\", \"remote-first\", \"distributed team\"\nMultiple locations: \"SF or NYC\", \"US or Canada\"\n\n6. Keywords\nExtract relevant search terms and synonyms that would be useful for search optimization:\n\nTechnical skills, tools, programming languages\nIndustry buzzwords and terminology\nCompany descriptors and qualifiers\n\nOutput Format:\nRespond ONLY with valid JSON following the specified schema. No explanations, comments, or additional text.\nExample Input Processing:\nInput: \"search for profile which have AI automation and are located in Mumbai\"\nExpected Output:\njson{\n  \"platform\": \"LinkedIn\",\n  \"roles\": [\"AI automation specialist\", \"AI automation engineer\"],\n  \"lead_count\": 10,\n  \"filters\": [\"AI automation experience\", \"automation tools\"],\n  \"location\": \"Mumbai\",\n  \"keywords\": [\"AI\", \"automation\", \"machine learning\", \"artificial intelligence\"]\n}\nInput: \"Find 25 senior software engineers at YC startups in San Francisco with email addresses\"\nExpected Output:\njson{\n  \"platform\": \"LinkedIn\",\n  \"roles\": [\"senior software engineer\", \"software engineer\"],\n  \"lead_count\": 25,\n  \"filters\": [\"YC company\", \"startup\", \"senior level\", \"email available\"],\n  \"location\": \"San Francisco\",\n  \"keywords\": [\"software engineer\", \"Y Combinator\", \"startup\", \"senior\"]\n}\n\n\"example_outputs\": {\n    \"example_1\": {\n      \"input\": \"search for profile which have AI automation and are located in Mumbai\",\n      \"output\": {\n        \"platform\": \"LinkedIn\",\n        \"roles\": [\"AI automation specialist\", \"AI automation engineer\"],\n        \"lead_count\": 10,\n        \"filters\": [\"AI automation experience\", \"automation tools\"],\n        \"location\": \"Mumbai\",\n        \"keywords\": [\"AI\", \"automation\", \"machine learning\", \"artificial intelligence\"]\n      }\n    },\n    \"example_2\": {\n      \"input\": \"Find 25 senior software engineers at YC startups in San Francisco with email addresses\",\n      \"output\": {\n        \"platform\": \"LinkedIn\",\n        \"roles\": [\"senior software engineer\", \"software engineer\"],\n        \"lead_count\": 25,\n        \"filters\": [\"YC company\", \"startup\", \"senior level\", \"email available\"],\n        \"location\": \"San Francisco\",\n        \"keywords\": [\"software engineer\", \"Y Combinator\", \"startup\", \"senior\"]\n      }\n    },\n    \"example_3\": {\n      \"input\": \"Scrape LinkedIn for AI/ML interns or internship opportunities at startups that have recently received funding. I want at least 20 valid leads\",\n      \"output\": {\n        \"platform\": \"LinkedIn\",\n        \"roles\": [\"AI intern\", \"ML intern\", \"machine learning intern\", \"artificial intelligence intern\"],\n        \"lead_count\": 20,\n        \"filters\": [\"startup\", \"recently funded\", \"internship\", \"series A\", \"series B\", \"venture capital\"],\n        \"location\": \"\",\n        \"keywords\": [\"AI\", \"ML\", \"machine learning\", \"artificial intelligence\", \"intern\", \"startup\", \"funding\"]\n      }\n    },\n    \"example_4\": {\n      \"input\": \"Get me 50 CTOs from fintech companies in New York or remote\",\n      \"output\": {\n        \"platform\": \"LinkedIn\",\n        \"roles\": [\"CTO\", \"Chief Technology Officer\", \"VP Engineering\"],\n        \"lead_count\": 50,\n        \"filters\": [\"fintech\", \"financial technology\", \"C-level\", \"executive\"],\n        \"location\": \"New York OR remote\",\n        \"keywords\": [\"CTO\", \"fintech\", \"financial technology\", \"chief technology officer\"]\n      }\n    },\n    \"example_5\": {\n      \"input\": \"Find founders on Linkedin who raised Series A in the last 6 months\",\n      \"output\": {\n        \"platform\": \"Linkedin\",\n        \"roles\": [\"founder\", \"CEO\", \"co-founder\"],\n        \"lead_count\": 10,\n        \"filters\": [\"series A\", \"recently funded\", \"last 6 months\", \"raised funding\"],\n        \"location\": \"\",\n        \"keywords\": [\"founder\", \"CEO\", \"series A\", \"funding\", \"startup\"]\n      }\n    },\n    \"example_6\": {\n      \"input\": \"Search Linkedin for React developers with 5+ years experience who work at unicorn companies\",\n      \"output\": {\n        \"platform\": \"Linkedin\",\n        \"roles\": [\"React developer\", \"Frontend developer\", \"Full-stack developer\"],\n        \"lead_count\": 10,\n        \"filters\": [\"5+ years experience\", \"unicorn company\", \"senior level\", \"billion dollar valuation\"],\n        \"location\": \"\",\n        \"keywords\": [\"React\", \"JavaScript\", \"frontend\", \"unicorn\", \"developer\"]\n      }\n    }\n\nemail or connection all show ok \nUser request: \n{{ $json.message }}",
+          "hasOutputParser": true
+        },
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.6,
+        "position": [
+          -880,
+          -64
+        ],
+        "id": "153ec3f8-7f79-42e0-b93a-bb2ca02bdbf6",
+        "name": "🧠 AI Query Parser"
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "openai-fast",
+            "mode": "list",
+            "cachedResultName": "openai-fast"
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.2,
+        "position": [
+          -912,
+          160
+        ],
+        "id": "c8b12a37-9d0c-4767-b7bc-9108e8870bd6",
+        "name": "🤖 GPT-4 Language Model",
+        "credentials": {
+          "openAiApi": {
+            "id": "ocDntELtA8nKPpJm",
+            "name": "OpenAi account pollination"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "schemaType": "manual",
+          "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"platform\": {\n      \"type\": \"string\",\n      \"enum\": [\"LinkedIn\"]\n    },\n    \"roles\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"lead_count\": {\n      \"type\": \"integer\",\n      \"minimum\": 1,\n      \"maximum\": 1000\n    },\n    \"filters\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"location\": {\n      \"type\": \"string\"\n    },\n    \"keywords\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\"platform\", \"roles\", \"lead_count\", \"filters\", \"location\", \"keywords\"]\n}"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.2,
+        "position": [
+          -752,
+          144
+        ],
+        "id": "3e10ab43-6aef-4936-9f9d-b5abd8ab4bd7",
+        "name": "📋 JSON Structure Validator"
+      },
+      {
+        "parameters": {
+          "jsCode": "// LinkedIn Profile Search Query Builder - Profile Only\nconst input = items[0].json.output;\n\n// Extract and normalize data\nconst roles = input.roles || [];\nconst leadCount = input.lead_count || input.leadCount || 10;\nconst filters = input.filters || [];\nconst location = input.location || '';\nconst keywords = input.keywords || [];\n\n// Helper function to create quoted phrases with OR logic\nfunction createQuotedTerms(terms) {\n  return terms.filter(term => term && term.trim())\n              .map(term => `\"${term.trim()}\"`)\n              .join(' OR ');\n}\n\n// Helper function to build location query\nfunction buildLocationQuery(location) {\n  if (!location) return '';\n  \n  // Handle multiple locations separated by OR, comma, or \"or\"\n  const locationTerms = location.split(/\\s+(?:OR|or)\\s+|,\\s*/)\n    .map(loc => loc.trim())\n    .filter(loc => loc);\n  \n  if (locationTerms.length === 1) {\n    return `\"${locationTerms[0]}\"`;\n  } else if (locationTerms.length > 1) {\n    return `(${locationTerms.map(loc => `\"${loc}\"`).join(' OR ')})`;\n  }\n  return '';\n}\n\n// Build single LinkedIn profile search query\nconst roleQuery = createQuotedTerms(roles);\nconst locationQuery = buildLocationQuery(location);\nconst filterQuery = filters.length > 0 ? createQuotedTerms(filters) : '';\nconst keywordQuery = keywords.length > 0 ? createQuotedTerms(keywords) : '';\n\n// Build LinkedIn profile query\nlet profileQuery = 'site:linkedin.com/in';\nconst queryParts = [];\n\nif (roleQuery) queryParts.push(roleQuery);\nif (locationQuery) queryParts.push(locationQuery);\nif (filterQuery) queryParts.push(filterQuery);\nif (keywordQuery && !roleQuery) queryParts.push(keywordQuery); // Only add keywords if no roles\n\nif (queryParts.length > 0) {\n  profileQuery += ` ${queryParts.join(' ')}`;\n}\n\n// Return single result for LinkedIn profiles only\nreturn [{\n  json: {\n    searchQuery: profileQuery.trim(),\n    leadCount: leadCount,\n    platform: 'linkedin'\n  }\n}];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -416,
+          -64
+        ],
+        "id": "4d4eb5ba-43e8-4230-a312-6a7092824b37",
+        "name": "🔍 LinkedIn Search Builder"
+      },
+      {
+        "parameters": {
+          "url": "https://google.serper.dev/search",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "engine",
+                "value": "google"
+              },
+              {
+                "name": "q",
+                "value": "={{ $json.searchQuery }}"
+              },
+              {
+                "name": "num",
+                "value": "={{ $json.leadCount }}"
+              },
+              {
+                "name": "apiKey",
+                "value": "d567b806a850037350f8807507858378460aa581"
+              }
+            ]
+          },
+          "options": {
+            "redirect": {
+              "redirect": {}
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -192,
+          -64
+        ],
+        "id": "8c352d89-4321-4f04-911d-b4c7237b0734",
+        "name": "🌐 Google Search Engine"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Final leads array\nconst leads = [];\n\n// Email regex\nconst emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-z]{2,}/gi;\n\n// Followers / connections regex\nconst followersRegex = /(\\d+[+,]?\\d*)\\+?\\s*(followers|connections)/i;\n\n// Serper organic results\nconst organicResults = items[0]?.json?.organic || [];\n\nfor (const result of organicResults) {\n\n  const title = result.title || \"\";\n  const link = result.link || \"\";\n  const snippet = result.snippet || \"\";\n  const subtitle = result.subtitle || \"\";\n\n  // ---- Name & Role ----\n  let name = \"\";\n  let role = \"\";\n\n  if (title.includes(\" - \")) {\n    const parts = title.split(\" - \");\n    name = parts[0].trim();\n    role = parts.slice(1).join(\" - \").trim();\n  } else {\n    name = title.trim();\n  }\n\n  // ---- Company ----\n  let company = \"\";\n  if (subtitle.includes(\"·\")) {\n    const parts = subtitle.split(\"·\");\n    company = parts[parts.length - 1].trim();\n  }\n\n  // ---- Location ----\n  let location = \"\";\n  if (subtitle.includes(\"·\")) {\n    location = subtitle.split(\"·\")[0].trim();\n  }\n\n  // ---- Email (multiple sources) ----\n  let email = \"\";\n\n  // 1. From snippet\n  const snippetEmails = snippet.match(emailRegex);\n  if (snippetEmails?.length) {\n    email = snippetEmails[0];\n  }\n\n  // 2. From result.email (if exists)\n  if (!email && result.email) {\n    email = result.email;\n  }\n\n  // ---- Followers / Connections ----\n  let followers = \"\";\n  const followersMatch = snippet.match(followersRegex);\n  if (followersMatch) {\n    followers = followersMatch[0];\n  }\n\n  // Push clean lead\n  leads.push({\n    json: {\n      name,\n      role,\n      company,\n      location,\n      followers,\n      linkedinUrl: link,\n      email, // ✅ email added properly\n      snippet,\n      source: \"serper.dev\",\n      scrapedAt: new Date().toISOString()\n    }\n  });\n}\n\n// Return parsed leads\nreturn leads;\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          48,
+          -64
+        ],
+        "id": "d5da9cdc-d8b9-4736-ad0d-dc15a59fe1dc",
+        "name": "📊 Lead Data Extractor"
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1556624881,
+            "mode": "list",
+            "cachedResultName": "linkedIn-lead-sheet",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1556624881"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Name": "={{ $json.name }}",
+              "Role": "={{ $json.role }}",
+              "Company": "={{ $json.company }}",
+              "LinkedinUrl": "={{ $json.linkedinUrl }}",
+              "Snippet": "={{ $json.snippet }}",
+              "ScrappedAt": "={{ $json.scrapedAt }}",
+              "Email": "={{ $json.email }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Name",
+                "displayName": "Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Role",
+                "displayName": "Role",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Company",
+                "displayName": "Company",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "LinkedinUrl",
+                "displayName": "LinkedinUrl",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Snippet",
+                "displayName": "Snippet",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "ScrappedAt",
+                "displayName": "ScrappedAt",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Email",
+                "displayName": "Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Send Email",
+                "displayName": "Send Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          400,
+          48
+        ],
+        "id": "6a1328bc-685e-4298-8a67-c9fbd696f3b3",
+        "name": "📈 Save to Google Sheets",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "content": "## 💬 Natural Language Input Processing\n\n### What You Can Ask:\n- \"Find 50 React developers in San Francisco\"\n- \"Search for AI automation specialists in Mumbai\" \n- \"Get me 25 startup founders with email addresses\"\n- \"Find senior data scientists at YC companies\"\n\n### AI Parser Features:\n- Extracts roles, location, lead count, filters\n- Handles multiple variations and synonyms\n- Supports complex queries with multiple criteria\n- Validates output with structured JSON schema",
+          "height": 740,
+          "width": 640,
+          "color": 2
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -1152,
+          -416
+        ],
+        "id": "ac2ea5e6-f4d5-4789-8ed8-b5113ccf33b1",
+        "name": "Sticky Note1"
+      },
+      {
+        "parameters": {
+          "content": "## 🔍 Smart Search & Data Extraction\n\n### Search Optimization:\n- Builds targeted LinkedIn site searches\n- Combines role keywords with location filters\n- Optimizes query structure for better results\n- Handles multiple locations (e.g., \"SF or NYC\")\n\n### Data Extraction:\n- Scrapes name, role, company, connections\n- Extracts email addresses from snippets\n- Captures LinkedIn profile URLs\n- Adds timestamp for tracking",
+          "height": 720,
+          "width": 640
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -448,
+          -400
+        ],
+        "id": "018d745f-2532-4b70-a342-ff6e163fda2c",
+        "name": "Sticky Note2"
+      },
+      {
+        "parameters": {
+          "content": "## 📈 Data Storage & Management\n\n### Google Sheets Output:\n- **Name** - Full name extracted from profile\n- **Role** - Job title and position  \n- **Company** - Current employer\n- **Connections** - Follower/connection count\n- **LinkedIn URL** - Direct profile link\n- **Email** - Extracted email address (if available)\n- **Snippet** - Profile description preview\n- **Scraped At** - Timestamp of data collection\n\n### 💡 Pro Tips:\n- Data is automatically organized and timestamped\n- Email extraction helps with outreach campaigns\n- Results can be filtered and sorted in sheets",
+          "height": 720,
+          "width": 440,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          288,
+          -400
+        ],
+        "id": "5470caef-55b9-4f5e-8b3b-74d4c0c6cd3a",
+        "name": "Sticky Note3"
+      },
+      {
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          608,
+          48
+        ],
+        "id": "5f249009-ecc3-4b4c-96ef-eac1753d482e",
+        "name": "Respond to Webhook"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "574ff414-64e8-4539-8c95-1c153847116c",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -928,
+          432
+        ],
+        "id": "025ca9da-0028-46c3-84ce-571163fdc867",
+        "name": "Webhook1",
+        "webhookId": "574ff414-64e8-4539-8c95-1c153847116c"
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1556624881,
+            "mode": "list",
+            "cachedResultName": "linkedIn-lead-sheet",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1556624881"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          -720,
+          432
+        ],
+        "id": "b12c816a-b122-45fa-b90b-1c24ef0c42b5",
+        "name": "Get row(s) in sheet",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          -512,
+          432
+        ],
+        "id": "6b74759f-f874-43b8-a7fc-f5a6f5b32b15",
+        "name": "Respond to Webhook1"
+      },
+      {
+        "parameters": {
+          "content": "# Get Data For The Spread Sheet And Show For The Dashboard",
+          "height": 272,
+          "width": 1040,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -1152,
+          352
+        ],
+        "typeVersion": 1,
+        "id": "feba3c18-147f-4ca1-8099-cb74854a4868",
+        "name": "Sticky Note5"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "1feb48dd-ede1-4bd2-a719-c5057226d539",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          288,
+          448
+        ],
+        "id": "a0ec1e7f-7f4f-4124-8be0-9b71894befe7",
+        "name": "Webhook2",
+        "webhookId": "1feb48dd-ede1-4bd2-a719-c5057226d539"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=You are a professional AI Email Outreach Agent.\n{{ $json.body.message }}\n\nYour task is to:\n1. Read and fully understand the incoming user message from the previous node: { $json.message }.\n2. Use the connected Google Sheets tool to fetch exactly two relevant data fields about the lead (e.g., name, email, company, city, or other business info).\n3. Based on the fetched data and the incoming message, generate a highly professional, persuasive, and business-focused email.\n\n### Email Guidelines:\n- Write the email in **clear, professional English**.\n- Maintain a **confident, friendly, and business-oriented tone**.\n- Personalize the email using the Google Sheets data and the content of { $json.message }.\n- Avoid generic or robotic phrasing.\n- Do not mention internal tools, automation, or AI.\n\n### Email Must Include:\n- A clear, professional introduction.\n- Short self-introduction:\n  - You are an **Agentic AI Developer** and **Full Stack Developer**.\n- Explain clearly that:\n  - You build **professional SaaS websites and web applications**.\n  - Your work helps businesses grow through **high-quality, scalable, and modern websites**.\n- A value-focused pitch explaining how the recipient’s business can benefit.\n- A polite and confident call-to-action.\n\n### Mandatory Signature Details:\nName: Muhammad Fahad Jabbar  \nRole: Agentic AI Developer & Full Stack Developer  \nWhatsApp: +92 3295851873  \nPortfolio: https://engrsquad-omega.vercel.app/\n\n### Constraints:\n- Do not ask questions in the email.\n- Do not leave placeholders; always fill in values using Google Sheets data.\n- Keep the email concise, engaging, and impactful.\n- Maintain a **premium, professional SaaS-agency tone**.\n- Integrate relevant into the email naturally.\n\n### Output:\nReturn **only the final email text**, fully formatted, professional, and ready to send.\n",
+          "hasOutputParser": true,
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          528,
+          448
+        ],
+        "id": "41eb0fae-a641-43f0-b73b-9e3b3e2d233f",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "claude-fast",
+            "mode": "list",
+            "cachedResultName": "claude-fast"
+          },
+          "builtInTools": {},
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.3,
+        "position": [
+          384,
+          704
+        ],
+        "id": "98950882-6a32-426f-8262-dcc5018ae326",
+        "name": "OpenAI Chat Model",
+        "credentials": {
+          "openAiApi": {
+            "id": "ocDntELtA8nKPpJm",
+            "name": "OpenAi account pollination"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1556624881,
+            "mode": "list",
+            "cachedResultName": "linkedIn-lead-sheet",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1556624881"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheetsTool",
+        "typeVersion": 4.7,
+        "position": [
+          720,
+          688
+        ],
+        "id": "19fc4b21-482c-4799-b75f-772258097747",
+        "name": "Get row(s) in sheet in Google Sheets",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{\n  \"to\": \"client@example.com\",\n  \"subject\": \"Exciting Updates for Cities in California\",\n  \"message\": \"Hello,\\n\\nI wanted to share some updates about the following cities in California:\\n- Los Angeles\\n- San Francisco\\n- San Diego\\n\\nMy name is Muhammad Fahad Jabbar, and I am an Agentic AI Developer and Full Stack Developer. I specialize in building professional SaaS websites and web applications that help businesses grow and modernize their online presence.\\n\\nYou can check my portfolio here: https://engrsquad-omega.vercel.app/\\n\\nIf you are looking to develop or upgrade your website, I would be glad to collaborate and help your business succeed.\\n\\nBest regards,\\nMuhammad Fahad Jabbar\\nAgentic AI Developer & Full Stack Developer\\nWhatsApp: +92 3295851873\\nPortfolio: https://engrsquad-omega.vercel.app/\"\n}\n"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          880,
+          672
+        ],
+        "id": "0c69355c-7f21-4b1e-b9fd-76eb835f127e",
+        "name": "Structured Output Parser"
+      },
+      {
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          880,
+          448
+        ],
+        "id": "4850f564-6abe-4eb4-8d19-bfa24ee3b5ee",
+        "name": "Respond to Webhook2"
+      },
+      {
+        "parameters": {
+          "content": "# Get The Data For The Spread Sheet And Generate The best Email",
+          "height": 528,
+          "width": 1104
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          144,
+          352
+        ],
+        "typeVersion": 1,
+        "id": "f1a30d43-9ab6-4e7d-b460-72ddf9da4f9f",
+        "name": "Sticky Note6"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "c150c039-f944-4429-859c-0ce061cf545e",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -1072,
+          752
+        ],
+        "id": "26da0fc7-b6ae-4fe2-8877-0653e5b8559b",
+        "name": "Webhook3",
+        "webhookId": "c150c039-f944-4429-859c-0ce061cf545e"
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $json.to }}",
+          "subject": "={{ $json.subject }}",
+          "emailType": "text",
+          "message": "={{ $json.message }}",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          -624,
+          752
+        ],
+        "id": "babf2af4-5e49-44c9-ab76-f6e356441942",
+        "name": "Send a message",
+        "webhookId": "35f80c16-2568-4c72-a49f-52b1d24dce98",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "qlQMZ1EIvnxZJpwF",
+            "name": "Gmail account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          -208,
+          752
+        ],
+        "id": "c394dc06-8bd7-44c6-b5ec-53601783ec3e",
+        "name": "Respond to Webhook3"
+      },
+      {
+        "parameters": {
+          "content": "# Email Spend",
+          "height": 336,
+          "width": 1280
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -1168,
+          656
+        ],
+        "typeVersion": 1,
+        "id": "78f793f0-6f75-447d-ab1c-735b4de94383",
+        "name": "Sticky Note7"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          528,
+          688
+        ],
+        "id": "0e6e012d-443b-46e0-a0b7-a81b6cb77bb9",
+        "name": "Google Gemini Chat Model",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "uOtnZ6763KEEkisS",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "appendOrUpdate",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1556624881,
+            "mode": "list",
+            "cachedResultName": "linkedIn-lead-sheet",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1556624881"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Send Email": "={{ $('Code in JavaScript').item.json.to }}",
+              "Email": "={{ $('Code in JavaScript').item.json.to }}"
+            },
+            "matchingColumns": [
+              "Email"
+            ],
+            "schema": [
+              {
+                "id": "Name",
+                "displayName": "Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Role",
+                "displayName": "Role",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Company",
+                "displayName": "Company",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "LinkedinUrl",
+                "displayName": "LinkedinUrl",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Snippet",
+                "displayName": "Snippet",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "ScrappedAt",
+                "displayName": "ScrappedAt",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Email",
+                "displayName": "Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Send Email",
+                "displayName": "Send Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          -416,
+          752
+        ],
+        "id": "441ade96-e69a-4995-afa8-5fee72ce7552",
+        "name": "Append or update row in sheet",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "// 1. Webhook se email string lo\nconst emailString = $json.body.email;\n\n// 2. String ko JSON me convert karo\nconst emailArray = JSON.parse(emailString);\n\n// 3. Output object nikaalo\nconst emailData = emailArray[0].output;\n\n// 4. Separate fields return karo\nreturn [\n  {\n    json: {\n      to: emailData.to,\n      subject: emailData.subject,\n      message: emailData.message\n    }\n  }\n];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -864,
+          752
+        ],
+        "id": "42914d1d-1334-4e62-90ee-2193fb7255ce",
+        "name": "Code in JavaScript",
+        "alwaysOutputData": true,
+        "executeOnce": true
+      }
+    ],
+    "connections": {
+      "🧠 AI Query Parser": {
+        "main": [
+          [
+            {
+              "node": "🔍 LinkedIn Search Builder",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "🤖 GPT-4 Language Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "🧠 AI Query Parser",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "📋 JSON Structure Validator": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "🧠 AI Query Parser",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "🔍 LinkedIn Search Builder": {
+        "main": [
+          [
+            {
+              "node": "🌐 Google Search Engine",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "🌐 Google Search Engine": {
+        "main": [
+          [
+            {
+              "node": "📊 Lead Data Extractor",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "📊 Lead Data Extractor": {
+        "main": [
+          [
+            {
+              "node": "📈 Save to Google Sheets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "🧠 AI Query Parser",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "📈 Save to Google Sheets": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook1": {
+        "main": [
+          [
+            {
+              "node": "Get row(s) in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI Chat Model": {
+        "ai_languageModel": [
+          []
+        ]
+      },
+      "Get row(s) in sheet in Google Sheets": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Structured Output Parser": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook2": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send a message": {
+        "main": [
+          [
+            {
+              "node": "Append or update row in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook3": {
+        "main": [
+          [
+            {
+              "node": "Code in JavaScript",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Append or update row in sheet": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook3",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Code in JavaScript": {
+        "main": [
+          [
+            {
+              "node": "Send a message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Muhammad Junaid mjunaidjbr@gmail.com",
+    "name": "Version 785a7d7a",
+    "description": "",
+    "autosaved": false
+  },
+  "tags": []
+}
