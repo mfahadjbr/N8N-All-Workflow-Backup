@@ -1,0 +1,222 @@
+{
+  "updatedAt": "2026-02-25T21:03:28.674Z",
+  "createdAt": "2026-02-25T21:03:28.674Z",
+  "id": "gf4hK8swn0IJ7EdIrotX9",
+  "name": "Google Classroom AI Solver - Loop Fixed",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds"
+            }
+          ]
+        }
+      },
+      "id": "3cddfca1-cd46-41cd-89a2-0052be089d82",
+      "name": "⏰ Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "options": {}
+      },
+      "id": "70b352b4-eb71-4403-abc3-c1e01ec34436",
+      "name": "📚 List Courses",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "z0MaLY8EijvmvxjX",
+          "name": "Google account -2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "2c7bdf0b-5369-428b-94ce-c9066733ac7d",
+      "name": "🔄 Loop Over Courses",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://classroom.googleapis.com/v1/courses/{{ $json.id }}/courseWork",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "options": {}
+      },
+      "id": "50db9508-1503-4199-ac57-9e9b6acb4646",
+      "name": "📝 List Coursework",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "z0MaLY8EijvmvxjX",
+          "name": "Google account -2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.processedIds) staticData.processedIds = [];\n\nconst results = [];\nfor (const item of items) {\n  const courseWork = item.json.courseWork || [];\n  const courseName = $('🔄 Loop Over Courses').item.json.name;\n  for (const assignment of courseWork) {\n    if (staticData.processedIds.includes(assignment.id)) continue;\n    staticData.processedIds.push(assignment.id);\n    results.push({ json: { ...assignment, courseName } });\n  }\n}\nreturn results.length > 0 ? results : [{ json: { noNew: true } }];"
+      },
+      "id": "8d0f2f65-7974-4dac-956d-f2cf0553a383",
+      "name": "🆕 Filter New Assignments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.noNew }}",
+              "operator": "notEqual",
+              "rightValue": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "333c94c4-a928-428a-a3a8-97e3cabcbaa0",
+      "name": "❓ Has New Assignments?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "44bd0a21-29a3-4113-baa4-d29bdf1b458f",
+      "name": "Done / No New",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        224
+      ]
+    }
+  ],
+  "connections": {
+    "⏰ Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "📚 List Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📚 List Courses": {
+      "main": [
+        [
+          {
+            "node": "🔄 Loop Over Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Loop Over Courses": {
+      "main": [
+        [
+          {
+            "node": "📝 List Coursework",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 List Coursework": {
+      "main": [
+        [
+          {
+            "node": "🆕 Filter New Assignments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🆕 Filter New Assignments": {
+      "main": [
+        [
+          {
+            "node": "❓ Has New Assignments?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "❓ Has New Assignments?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "🔄 Loop Over Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "b21654d7-470f-4ca2-a98e-1a1de7d10dcc",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-02-25T21:03:28.674Z",
+      "createdAt": "2026-02-25T21:03:28.674Z",
+      "role": "workflow:owner",
+      "workflowId": "gf4hK8swn0IJ7EdIrotX9",
+      "projectId": "kc5J6zSCV39C5czS"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
