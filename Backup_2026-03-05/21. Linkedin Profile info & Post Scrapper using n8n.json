@@ -1,0 +1,40 @@
+{
+  "updatedAt": "2026-01-13T12:52:03.261Z",
+  "createdAt": "2026-01-13T12:52:03.261Z",
+  "id": "pp40l1YWiHViccgYGLEoc",
+  "name": "21. Linkedin Profile info & Post Scrapper using n8n",
+  "active": false,
+  "isArchived": false,
+  "nodes": [],
+  "connections": {},
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "e9506727-e052-45b5-82b7-7cadae515e7e",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-13T12:52:03.261Z",
+      "createdAt": "2026-01-13T12:52:03.261Z",
+      "role": "workflow:owner",
+      "workflowId": "pp40l1YWiHViccgYGLEoc",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": [
+    {
+      "updatedAt": "2026-01-13T10:44:11.328Z",
+      "createdAt": "2026-01-13T10:44:11.328Z",
+      "id": "jfpX6lTTaKNWQ5rZ",
+      "name": "Youtube"
+    }
+  ]
+}
