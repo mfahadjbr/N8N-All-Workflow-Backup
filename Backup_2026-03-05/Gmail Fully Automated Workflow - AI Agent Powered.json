@@ -1,0 +1,808 @@
+{
+  "updatedAt": "2026-02-09T22:38:12.581Z",
+  "createdAt": "2026-01-18T22:29:18.935Z",
+  "id": "0CagmkHWiW7gfZ2B",
+  "name": "Gmail Fully Automated Workflow - AI Agent Powered",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "includeSpamTrash": false,
+          "readStatus": "unread"
+        }
+      },
+      "id": "gmail-trigger-001",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "extract-data-001",
+      "name": "Extract Email Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare Email Context for AI Agent\nconst item = $input.item.json;\n\n// Create comprehensive email context\nconst emailContext = {\n  messageId: item.messageId,\n  subject: item.subject,\n  from: {\n    name: item.senderName,\n    email: item.senderEmail\n  },\n  body: item.body,\n  date: item.date,\n  threadId: item.threadId,\n  hasAttachments: item.hasAttachments,\n  emailSummary: `${item.subject} - From: ${item.senderName} (${item.senderEmail})\\n\\n${item.body.substring(0, 500)}...`\n};\n\nreturn [{\n  json: {\n    ...item,\n    emailContext,\n    agentPrompt: `Analyze this email and decide the best action:\n\nSubject: ${item.subject}\nFrom: ${item.senderName} (${item.senderEmail})\nBody: ${item.body.substring(0, 1000)}\n\nDetermine:\n1. Category (Support, Meeting, Newsletter, Important, Spam, Default)\n2. Priority (Critical, High, Medium, Low)\n3. Action needed (Reply, Forward, Archive, Label, Create Calendar Event)\n4. Should send notification? (Yes/No)\n5. Suggested reply (if action is Reply)\n\nRespond in JSON format with: category, priority, action, sendNotification, suggestedReply`\n  }\n}];"
+      },
+      "id": "prepare-agent-context-001",
+      "name": "Prepare Agent Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        688,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.senderEmail }}",
+        "contextWindowLength": 10
+      },
+      "id": "email-memory-001",
+      "name": "Email Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        912,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.agentPrompt }}",
+        "options": {}
+      },
+      "id": "email-ai-agent-001",
+      "name": "Email AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1120,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getMany"
+      },
+      "id": "gmail-tool-search-001",
+      "name": "Gmail Tool - Search",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        304
+      ],
+      "webhookId": "5e7b2216-86a6-48e3-a310-6f8c314ca99e"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "gmail-tool-send-001",
+      "name": "Gmail Tool - Send",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        480
+      ],
+      "webhookId": "21467b40-886d-4818-89f9-150115edf97f"
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "options": {}
+      },
+      "id": "gmail-tool-reply-001",
+      "name": "Gmail Tool - Reply",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        656
+      ],
+      "webhookId": "0d48d171-705c-4bb3-8d67-8a805021bd95"
+    },
+    {
+      "parameters": {
+        "resource": "label",
+        "operation": "create",
+        "options": {}
+      },
+      "id": "gmail-tool-label-001",
+      "name": "Gmail Tool - Labels",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        832
+      ],
+      "webhookId": "446e88e0-0c3a-403f-878c-0e19aadf60df"
+    },
+    {
+      "parameters": {
+        "resource": "event",
+        "operation": "create",
+        "toolDescription": "Create Google Calendar events. Use this when an email contains meeting information.",
+        "options": {}
+      },
+      "id": "google-calendar-tool-001",
+      "name": "Google Calendar Tool",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        912,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process AI Agent Decisions\nconst item = $input.item.json;\nconst agentOutput = item.output || item.text || '';\n\n// Try to parse JSON from agent output\nlet decisions = {};\ntry {\n  const jsonMatch = agentOutput.match(/\\{[\\s\\S]*\\}/);\n  if (jsonMatch) {\n    decisions = JSON.parse(jsonMatch[0]);\n  } else {\n    decisions = {\n      category: agentOutput.includes('Support') ? 'Support' : agentOutput.includes('Meeting') ? 'Meeting' : agentOutput.includes('Newsletter') ? 'Newsletter' : 'Default',\n      priority: agentOutput.includes('Critical') ? 'critical' : agentOutput.includes('High') ? 'high' : agentOutput.includes('Medium') ? 'medium' : 'low',\n      action: agentOutput.includes('Reply') ? 'reply' : agentOutput.includes('Forward') ? 'forward' : agentOutput.includes('Archive') ? 'archive' : 'label',\n      sendNotification: agentOutput.includes('notification') || agentOutput.includes('alert'),\n      suggestedReply: agentOutput.match(/suggestedReply[\\s\\S]*?(?=\\n|$)/)?.[0] || ''\n    };\n  }\n} catch (e) {\n  decisions = {\n    category: 'Default',\n    priority: 'medium',\n    action: 'label',\n    sendNotification: false,\n    suggestedReply: ''\n  };\n}\n\nreturn [{\n  json: {\n    ...item,\n    agentDecisions: decisions,\n    category: decisions.category || 'Default',\n    priority: decisions.priority || 'medium',\n    action: decisions.action || 'label',\n    sendNotification: decisions.sendNotification || false,\n    suggestedReply: decisions.suggestedReply || ''\n  }\n}];"
+      },
+      "id": "process-agent-decisions-001",
+      "name": "Process Agent Decisions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "rule-1",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "reply",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "rule-2",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "forward",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Forward"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "rule-3",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "calendar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Calendar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "rule-4",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "archive",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Archive"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "route-by-action-001",
+      "name": "Route by Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1568,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $json.messageId }}",
+        "emailType": "text",
+        "message": "={{ $json.suggestedReply || 'Thank you for your email. I have received your message and will respond shortly.' }}",
+        "options": {}
+      },
+      "id": "execute-reply-001",
+      "name": "Execute Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2016,
+        224
+      ],
+      "webhookId": "1fb63811-374f-47b3-99e4-b89cd399e4bd"
+    },
+    {
+      "parameters": {
+        "sendTo": "forward@example.com",
+        "subject": "Fwd: {{ $json.subject }}",
+        "emailType": "text",
+        "message": "Forwarded email:\n\nFrom: {{ $json.senderName }} ({{ $json.senderEmail }})\nSubject: {{ $json.subject }}\n\n{{ $json.body }}",
+        "options": {}
+      },
+      "id": "execute-forward-001",
+      "name": "Execute Forward",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2016,
+        416
+      ],
+      "webhookId": "d39811e9-bac2-4bee-8348-728883263fbc"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract Meeting Info\nconst item = $input.item.json;\nconst body = item.body || '';\nconst datePattern = /(\\d{1,2}[\\/\\-]\\d{1,2}[\\/\\-]\\d{2,4})|(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)|(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+\\d{1,2}/gi;\nconst timePattern = /(\\d{1,2}:\\d{2}\\s*(?:AM|PM|am|pm)?)|(\\d{1,2}\\s*(?:AM|PM|am|pm))/g;\nconst locationPattern = /(?:at|location|venue|address|room|office|zoom|meet|teams|skype)[: ]?([^\\n]+)/gi;\nconst dates = body.match(datePattern) || [];\nconst times = body.match(timePattern) || [];\nconst locations = body.match(locationPattern) || [];\nconst startTime = times[0] || '10:00 AM';\nconst [hours, minutes] = startTime.match(/(\\d{1,2}):(\\d{2})/)?.[1] ? startTime.match(/(\\d{1,2}):(\\d{2})/).slice(1, 3).map(Number) : [10, 0];\nconst endHours = (hours + 1) % 24;\nconst endTime = `${endHours}:${minutes.toString().padStart(2, '0')} ${startTime.includes('PM') ? 'PM' : 'AM'}`;\nreturn [{\n  json: {\n    ...item,\n    meetingDate: dates[0] || new Date().toISOString().split('T')[0],\n    meetingStartTime: times[0] || '10:00 AM',\n    meetingEndTime: endTime,\n    meetingLocation: locations[0] || null,\n    meetingTitle: item.subject\n  }\n}];"
+      },
+      "id": "extract-meeting-details-001",
+      "name": "Extract Meeting Details",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "event",
+        "operation": "create",
+        "calendarId": "primary",
+        "start": "={{ $json.meetingDate }}T{{ $json.meetingStartTime }}:00",
+        "end": "={{ $json.meetingDate }}T{{ $json.meetingEndTime }}:00",
+        "summary": "={{ $json.meetingTitle }}",
+        "description": "Meeting from email:\n\nFrom: {{ $json.senderName }}\nLocation: {{ $json.meetingLocation || 'TBD' }}\n\n{{ $json.body }}",
+        "options": {}
+      },
+      "id": "create-calendar-event-001",
+      "name": "Create Calendar Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        2016,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getMany"
+      },
+      "id": "get-email-for-archive-001",
+      "name": "Get Email for Archive",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1792,
+        800
+      ],
+      "webhookId": "1ab31e46-2f67-4112-a88b-b7c975d06bc9"
+    },
+    {
+      "parameters": {
+        "resource": "label",
+        "operation": "create",
+        "name": "={{ $json.category || 'Processed' }}",
+        "options": {}
+      },
+      "id": "create-category-label-001",
+      "name": "Create Category Label",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2016,
+        944
+      ],
+      "webhookId": "27b909c5-20e3-44fa-bdb7-4bb51471a3b7"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "notification-check",
+              "leftValue": "={{ $json.sendNotification }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-notification-001",
+      "name": "Send Notification?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.1,
+      "position": [
+        2240,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "text": "📧 *New Email Processed*\n\n*From:* {{ $json.senderName }} ({{ $json.senderEmail }})\n*Subject:* {{ $json.subject }}\n*Category:* {{ $json.category }}\n*Priority:* {{ $json.priority }}\n*Action Taken:* {{ $json.action }}\n\n*Preview:* {{ $json.body.substring(0, 200) }}...\n\n[View in Gmail](https://mail.google.com/mail/u/0/#inbox/{{ $json.messageId }})",
+        "otherOptions": {}
+      },
+      "id": "slack-notification-001",
+      "name": "Slack Notification",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2464,
+        320
+      ],
+      "webhookId": "b9f60845-b5f4-49f0-9501-f601da9aac6e"
+    },
+    {
+      "parameters": {
+        "chatId": "your-telegram-chat-id",
+        "text": "📧 Email: {{ $json.subject }}\nFrom: {{ $json.senderName }}\nCategory: {{ $json.category }}\nPriority: {{ $json.priority }}\nAction: {{ $json.action }}",
+        "additionalFields": {}
+      },
+      "id": "telegram-notification-001",
+      "name": "Telegram Notification",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2464,
+        512
+      ],
+      "webhookId": "3c07de5b-6efa-4cad-8f5d-735b7d66ec99"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Final Analytics\nconst items = $input.all();\nconst now = new Date();\nconst analytics = {\n  totalEmails: items.length,\n  byCategory: {},\n  byPriority: {},\n  byAction: {},\n  agentDecisions: {\n    total: items.length,\n    replies: 0,\n    forwards: 0,\n    calendarEvents: 0,\n    archives: 0,\n    labels: 0\n  },\n  notificationsSent: 0,\n  responseTimeStats: {\n    average: 0,\n    min: Infinity,\n    max: 0\n  }\n};\nlet totalResponseTime = 0;\nlet responseTimeCount = 0;\nitems.forEach(item => {\n  const category = item.json.category || 'Default';\n  const priority = item.json.priority || 'medium';\n  const action = item.json.action || 'label';\n  const emailDate = new Date(item.json.date);\n  analytics.byCategory[category] = (analytics.byCategory[category] || 0) + 1;\n  analytics.byPriority[priority] = (analytics.byPriority[priority] || 0) + 1;\n  analytics.byAction[action] = (analytics.byAction[action] || 0) + 1;\n  if (item.json.action === 'reply') analytics.agentDecisions.replies++;\n  if (item.json.action === 'forward') analytics.agentDecisions.forwards++;\n  if (item.json.action === 'calendar') analytics.agentDecisions.calendarEvents++;\n  if (item.json.action === 'archive') analytics.agentDecisions.archives++;\n  if (item.json.action === 'label') analytics.agentDecisions.labels++;\n  if (item.json.sendNotification) analytics.notificationsSent++;\n  const responseTime = (now.getTime() - emailDate.getTime()) / (1000 * 60);\n  if (responseTime > 0) {\n    totalResponseTime += responseTime;\n    responseTimeCount++;\n    analytics.responseTimeStats.min = Math.min(analytics.responseTimeStats.min, responseTime);\n    analytics.responseTimeStats.max = Math.max(analytics.responseTimeStats.max, responseTime);\n  }\n});\nif (responseTimeCount > 0) {\n  analytics.responseTimeStats.average = totalResponseTime / responseTimeCount;\n}\nreturn [{\n  json: {\n    ...analytics,\n    processedAt: now.toISOString(),\n    agentPowered: true\n  }\n}];"
+      },
+      "id": "agent-analytics-001",
+      "name": "Agent Analytics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2688,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $json.messageId }}"
+      },
+      "id": "mark-read-001",
+      "name": "Mark as Read",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2912,
+        512
+      ],
+      "webhookId": "dec17915-a4f4-430d-b337-4eb2c77631ff"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "🤖 AI Agent Email Summary - {{ $now.toLocaleDateString() }}",
+        "emailType": "text",
+        "message": "AI Agent Email Processing Summary\n\n📧 Total Emails: {{ $json.totalEmails }}\n\n📂 By Category:\n{{ Object.entries($json.byCategory).map(([cat, count]) => `  • ${cat}: ${count}`).join('\\n') }}\n\n🎯 By Priority:\n{{ Object.entries($json.byPriority).map(([pri, count]) => `  • ${pri}: ${count}`).join('\\n') }}\n\n⚡ Actions Taken:\n{{ Object.entries($json.byAction).map(([act, count]) => `  • ${act}: ${count}`).join('\\n') }}\n\n🤖 Agent Decisions:\n  • Replies: {{ $json.agentDecisions.replies }}\n  • Forwards: {{ $json.agentDecisions.forwards }}\n  • Calendar Events: {{ $json.agentDecisions.calendarEvents }}\n  • Archives: {{ $json.agentDecisions.archives }}\n  • Labels: {{ $json.agentDecisions.labels }}\n\n🔔 Notifications Sent: {{ $json.notificationsSent }}\n\n⏱️ Response Time:\n  • Avg: {{ Math.round($json.responseTimeStats.average) }} min\n  • Min: {{ Math.round($json.responseTimeStats.min) }} min\n  • Max: {{ Math.round($json.responseTimeStats.max) }} min\n\nProcessed: {{ $json.processedAt }}",
+        "options": {}
+      },
+      "id": "send-agent-summary-001",
+      "name": "Send Agent Summary",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3136,
+        512
+      ],
+      "webhookId": "ea182932-d0a6-472f-a17d-1d8203918a09"
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Email Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Email Data": {
+      "main": [
+        [
+          {
+            "node": "Prepare Agent Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Agent Context": {
+      "main": [
+        [
+          {
+            "node": "Email Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Memory": {
+      "main": [
+        [
+          {
+            "node": "Email AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Process Agent Decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Tool - Search": {
+      "main": [
+        [
+          {
+            "node": "Email AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Tool - Send": {
+      "main": [
+        [
+          {
+            "node": "Email AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Tool - Reply": {
+      "main": [
+        [
+          {
+            "node": "Email AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Tool - Labels": {
+      "main": [
+        [
+          {
+            "node": "Email AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar Tool": {
+      "main": [
+        [
+          {
+            "node": "Email AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Agent Decisions": {
+      "main": [
+        [
+          {
+            "node": "Route by Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Action": {
+      "main": [
+        [
+          {
+            "node": "Execute Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Forward",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Meeting Details",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Email for Archive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Category Label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Meeting Details": {
+      "main": [
+        [
+          {
+            "node": "Create Calendar Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Reply": {
+      "main": [
+        [
+          {
+            "node": "Send Notification?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Forward": {
+      "main": [
+        [
+          {
+            "node": "Send Notification?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Calendar Event": {
+      "main": [
+        [
+          {
+            "node": "Send Notification?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Category Label": {
+      "main": [
+        [
+          {
+            "node": "Send Notification?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Notification?": {
+      "main": [
+        [
+          {
+            "node": "Slack Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agent Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Notification": {
+      "main": [
+        [
+          {
+            "node": "Agent Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Notification": {
+      "main": [
+        [
+          {
+            "node": "Agent Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent Analytics": {
+      "main": [
+        [
+          {
+            "node": "Mark as Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as Read": {
+      "main": [
+        [
+          {
+            "node": "Send Agent Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "0952d143-be5e-49cf-a787-8567c4dc6435",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-18T22:29:18.935Z",
+      "createdAt": "2026-01-18T22:29:18.935Z",
+      "role": "workflow:owner",
+      "workflowId": "0CagmkHWiW7gfZ2B",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
