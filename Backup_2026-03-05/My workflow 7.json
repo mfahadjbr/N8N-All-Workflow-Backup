@@ -1,0 +1,81 @@
+{
+  "updatedAt": "2026-02-19T18:02:01.138Z",
+  "createdAt": "2026-02-19T18:02:01.138Z",
+  "id": "osH401umf436O-UyznNoi",
+  "name": "My workflow 7",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8f3e78d8-477e-4699-af30-3d8812afcf54",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "921206767750809",
+        "recipientPhoneNumber": "923295851873",
+        "textBody": "Hi fahad",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "f813b2d2-0108-4b01-b689-349b724016b8",
+      "name": "Send message",
+      "webhookId": "0d477d4c-12d9-4cd2-9f8a-b3fb3c260b42",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "CbHXVIoUlO2BLj93",
+          "name": "WhatsApp account hannan"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "904ca120-e5b0-4f85-834a-7eb5d0d3177d",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-02-19T18:02:01.138Z",
+      "createdAt": "2026-02-19T18:02:01.138Z",
+      "role": "workflow:owner",
+      "workflowId": "osH401umf436O-UyznNoi",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
