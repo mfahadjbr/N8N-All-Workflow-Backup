@@ -1,0 +1,94 @@
+{
+  "updatedAt": "2026-01-14T20:04:21.144Z",
+  "createdAt": "2026-01-13T21:09:25.509Z",
+  "id": "0E0CR-dmQQ7mhfS69sl3H",
+  "name": "My workflow 5",
+  "active": false,
+  "isArchived": true,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "296b61d3-471b-4d0b-b597-7d7e42343482",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "competitor_linkedin_posts",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "1fc594ef-a3f2-4c1a-b499-af6f132fa531"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "post_id",
+              "fieldValue": "n8n1"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e6b7579e-35e8-4101-a43a-31b3bd5db483",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Eoz2DmidLPebk3yF",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "51a04f39-80d4-4baf-a06f-7371e0d52b99",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-13T21:09:25.509Z",
+      "createdAt": "2026-01-13T21:09:25.509Z",
+      "role": "workflow:owner",
+      "workflowId": "0E0CR-dmQQ7mhfS69sl3H",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
