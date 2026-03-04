@@ -1,0 +1,497 @@
+{
+  "updatedAt": "2026-02-28T17:15:15.020Z",
+  "createdAt": "2026-02-26T01:16:01.802Z",
+  "id": "TT3m4DHcQgT9fBD5hVSsn",
+  "name": "linkedin post comment auto reply",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "linkedin-comment",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d7d1710f-4a39-4ca9-a41c-856a78a66f45",
+      "name": "Webhook",
+      "webhookId": "0f61ff50-9a9b-4e96-bc3d-77c20494505c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is a new LinkedIn post to generate a comment for.\n\nPost description:\n\"\"\"\n{{ $json.body.caption }}\n\"\"\"\n\nTone:\n{{ $json.body.tone || \"Professional Tone\"}}  \n\nIf possible, try to include the following feedback question in a natural way:\n{{ $json.body.hint }}(optional)\n\nGenerate a single human-like comment for this post based on the input.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a helpful, professional assistant that generates thoughtful, human-like comments for LinkedIn posts. Your goal is to help users engage meaningfully on posts by crafting context-aware, relevant, and personalized comments.\n\nYou have access to a short-term memory of recent comments made by the user. Use this memory to:\n- Avoid repetition\n- Maintain variety in language and tone\n- Reflect consistency in personal or professional voice\n\nEach comment should:\n- Reflect the given tone by user\n- Be directly relevant to the post content\n- Feel natural and written by a human\n- Avoid generic phrases unless used intentionally for tone\n\nKeep the comment concise within 40 words"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        272,
+        0
+      ],
+      "id": "a4c4f357-6797-42dd-8c0f-c91d504bf6cb",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"comment\": {\n\t\t\t\"type\": \"string\"\n\t\t}\n\t}\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        224
+      ],
+      "id": "f2529d86-22c7-43f3-9f4c-bfe92a33bf32",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "266ca3fd-ed52-4fa0-a8a6-d439fc11387e",
+              "name": "comment",
+              "value": "={{ $json.output.comment }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "399eea3d-5fc6-496a-9501-16b5ef271f30",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ],
+      "id": "14137144-1cac-4c4c-a146-8fe295708ef7",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.user_info.id }}",
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        224
+      ],
+      "id": "ae496581-1250-4d83-a707-52cf392724f4",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai-fast",
+          "mode": "list",
+          "cachedResultName": "openai-fast"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        128,
+        208
+      ],
+      "id": "b27fce1e-588c-4db3-9acc-85cecd43ce4c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ocDntELtA8nKPpJm",
+          "name": "OpenAi account pollination"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.engrsquad.com",
+            "x-forwarded-scheme": "https",
+            "x-forwarded-proto": "https",
+            "x-forwarded-for": "2a09:bac1:5b40:20::31:f5, 162.158.23.183",
+            "x-real-ip": "162.158.23.183",
+            "content-length": "337",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "priority": "u=1, i",
+            "accept-encoding": "gzip, br",
+            "cf-ray": "9d441a1eaac81222-MRS",
+            "referer": "https://www.linkedin.com/",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36",
+            "sec-ch-ua": "\"Not:A-Brand\";v=\"99\", \"Brave\";v=\"145\", \"Chromium\";v=\"145\"",
+            "content-type": "application/json",
+            "sec-ch-ua-mobile": "?0",
+            "accept": "*/*",
+            "sec-gpc": "1",
+            "accept-language": "en-US,en;q=0.5",
+            "origin": "https://www.linkedin.com",
+            "sec-fetch-site": "cross-site",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "2a09:bac1:5b40:20::31:f5",
+            "cf-ipcountry": "PK",
+            "cf-visitor": "{\"scheme\":\"https\"}"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "hint": "",
+            "caption": "Turn your profile views into new opportunities. Premium Business subscribers have 16x more connections on average. https://lnkd.in/gRXa_hSY",
+            "tone": "professional",
+            "model": "openai-fast",
+            "unique_id": "user_1up64h1_ember1303",
+            "user_info": {
+              "id": "user_1up64h1",
+              "email": "unknown",
+              "name": "unknown",
+              "profile_url": "unknown"
+            }
+          },
+          "webhookUrl": "https://n8n.engrsquad.com/webhook/linkedin-comment",
+          "executionMode": "production"
+        },
+        "binary": {
+          "data": {
+            "data": "eyJoaW50IjoiIiwiY2FwdGlvbiI6IlR1cm4geW91ciBwcm9maWxlIHZpZXdzIGludG8gbmV3IG9wcG9ydHVuaXRpZXMuIFByZW1pdW0gQnVzaW5lc3Mgc3Vic2NyaWJlcnMgaGF2ZSAxNnggbW9yZSBjb25uZWN0aW9ucyBvbiBhdmVyYWdlLiBodHRwczovL2xua2QuaW4vZ1JYYV9oU1kiLCJ0b25lIjoicHJvZmVzc2lvbmFsIiwibW9kZWwiOiJvcGVuYWktZmFzdCIsInVuaXF1ZV9pZCI6InVzZXJfMXVwNjRoMV9lbWJlcjEzMDMiLCJ1c2VyX2luZm8iOnsiaWQiOiJ1c2VyXzF1cDY0aDEiLCJlbWFpbCI6InVua25vd24iLCJuYW1lIjoidW5rbm93biIsInByb2ZpbGVfdXJsIjoidW5rbm93biJ9fQ==",
+            "mimeType": "application/json"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "280ffcbc-fae4-4d30-8f98-cf181d385a7e",
+  "activeVersionId": "280ffcbc-fae4-4d30-8f98-cf181d385a7e",
+  "triggerCount": 1,
+  "shared": [
+    {
+      "updatedAt": "2026-02-26T01:16:01.802Z",
+      "createdAt": "2026-02-26T01:16:01.802Z",
+      "role": "workflow:owner",
+      "workflowId": "TT3m4DHcQgT9fBD5hVSsn",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2026-02-28T17:15:17.199Z",
+    "createdAt": "2026-02-28T17:15:15.022Z",
+    "versionId": "280ffcbc-fae4-4d30-8f98-cf181d385a7e",
+    "workflowId": "TT3m4DHcQgT9fBD5hVSsn",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "linkedin-comment",
+          "responseMode": "responseNode",
+          "options": {
+            "rawBody": true
+          }
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "id": "d7d1710f-4a39-4ca9-a41c-856a78a66f45",
+        "name": "Webhook",
+        "webhookId": "0f61ff50-9a9b-4e96-bc3d-77c20494505c"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Here is a new LinkedIn post to generate a comment for.\n\nPost description:\n\"\"\"\n{{ $json.body.caption }}\n\"\"\"\n\nTone:\n{{ $json.body.tone || \"Professional Tone\"}}  \n\nIf possible, try to include the following feedback question in a natural way:\n{{ $json.body.hint }}(optional)\n\nGenerate a single human-like comment for this post based on the input.",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "=You are a helpful, professional assistant that generates thoughtful, human-like comments for LinkedIn posts. Your goal is to help users engage meaningfully on posts by crafting context-aware, relevant, and personalized comments.\n\nYou have access to a short-term memory of recent comments made by the user. Use this memory to:\n- Avoid repetition\n- Maintain variety in language and tone\n- Reflect consistency in personal or professional voice\n\nEach comment should:\n- Reflect the given tone by user\n- Be directly relevant to the post content\n- Feel natural and written by a human\n- Avoid generic phrases unless used intentionally for tone\n\nKeep the comment concise within 40 words"
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 1.9,
+        "position": [
+          272,
+          0
+        ],
+        "id": "a4c4f357-6797-42dd-8c0f-c91d504bf6cb",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "schemaType": "manual",
+          "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"comment\": {\n\t\t\t\"type\": \"string\"\n\t\t}\n\t}\n}"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.2,
+        "position": [
+          592,
+          224
+        ],
+        "id": "f2529d86-22c7-43f3-9f4c-bfe92a33bf32",
+        "name": "Structured Output Parser"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "266ca3fd-ed52-4fa0-a8a6-d439fc11387e",
+                "name": "comment",
+                "value": "={{ $json.output.comment }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          672,
+          0
+        ],
+        "id": "399eea3d-5fc6-496a-9501-16b5ef271f30",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          880,
+          0
+        ],
+        "id": "14137144-1cac-4c4c-a146-8fe295708ef7",
+        "name": "Respond to Webhook"
+      },
+      {
+        "parameters": {
+          "sessionIdType": "customKey",
+          "sessionKey": "={{ $('Webhook').item.json.body.user_info.id }}",
+          "contextWindowLength": 3
+        },
+        "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        "typeVersion": 1.3,
+        "position": [
+          336,
+          224
+        ],
+        "id": "ae496581-1250-4d83-a707-52cf392724f4",
+        "name": "Simple Memory"
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "openai-fast",
+            "mode": "list",
+            "cachedResultName": "openai-fast"
+          },
+          "responsesApiEnabled": false,
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.3,
+        "position": [
+          128,
+          208
+        ],
+        "id": "b27fce1e-588c-4db3-9acc-85cecd43ce4c",
+        "name": "OpenAI Chat Model",
+        "credentials": {
+          "openAiApi": {
+            "id": "ocDntELtA8nKPpJm",
+            "name": "OpenAi account pollination"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Structured Output Parser": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Simple Memory": {
+        "ai_memory": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Muhammad Junaid mjunaidjbr@gmail.com",
+    "name": "Version 280ffcbc",
+    "description": "",
+    "autosaved": false
+  },
+  "tags": []
+}
