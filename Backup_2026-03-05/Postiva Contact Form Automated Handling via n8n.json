@@ -1,0 +1,240 @@
+{
+  "updatedAt": "2026-01-24T21:18:28.577Z",
+  "createdAt": "2025-11-14T14:48:13.428Z",
+  "id": "ce2m3ZGL9dax9ikD",
+  "name": "Postiva Contact Form Automated Handling via n8n",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "8b719698-6d50-4946-8343-11858460d30d",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -224,
+        0
+      ],
+      "id": "ed92a635-9d82-48a6-b40a-4f8d369b326e",
+      "name": "Webhook",
+      "webhookId": "8b719698-6d50-4946-8343-11858460d30d"
+    },
+    {
+      "parameters": {
+        "sendTo": "technovaaix@gmail.com",
+        "subject": "Postiva Email",
+        "message": "=<h2>New Contact Form Submission</h2>\n\n<p><strong>Name:</strong><br>{{ $json.body.firstName }}{{ $json.body.lastName }}</p>\n\n<p><strong>Email:</strong><br>{{ $json.body.email }}</p>\n\n<p><strong>Message:</strong><br>{{ $json.body.message }}</p>\n\n<hr>\n<p style=\"color:#888;font-size:12px;\">\nThis message was received from your website contact page.\n</p>\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "d101cfed-c2ab-4b9c-9f08-7f703b89118e",
+      "name": "Send a message",
+      "webhookId": "b2516ad5-acf6-473e-b5b8-f8b4de7493bb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qlQMZ1EIvnxZJpwF",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# ✨ Postiva Contact Form Automated Handling via n8n",
+        "height": 304,
+        "width": 912,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -496,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "bc895d02-1a91-4305-ba4f-ca963860db6b",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.engrsquad.com",
+            "x-forwarded-scheme": "https",
+            "x-forwarded-proto": "https",
+            "x-forwarded-for": "2a09:bac6:d9da:2541::3b6:14, 172.70.108.229",
+            "x-real-ip": "172.70.108.229",
+            "content-length": "150",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "priority": "u=1, i",
+            "accept-encoding": "gzip, br",
+            "cf-ray": "9c328de1f80de211-MRS",
+            "referer": "http://localhost:3000/",
+            "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1",
+            "content-type": "application/json",
+            "accept": "*/*",
+            "sec-gpc": "1",
+            "accept-language": "en-US,en;q=0.5",
+            "origin": "http://localhost:3000",
+            "sec-fetch-site": "cross-site",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "2a09:bac6:d9da:2541::3b6:14",
+            "cf-ipcountry": "PK",
+            "cf-visitor": "{\"scheme\":\"https\"}"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "firstName": "Muhammad",
+            "lastName": "Jabbar",
+            "email": "mfahadjbr@gmail.com",
+            "message": "hello",
+            "source": "Contact Form",
+            "date": "2026-01-24T21:16:50.205Z"
+          },
+          "webhookUrl": "https://n8n.engrsquad.com/webhook/8b719698-6d50-4946-8343-11858460d30d",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "302f97cd-924a-4af4-9d01-5ce40dcda09d",
+  "activeVersionId": "302f97cd-924a-4af4-9d01-5ce40dcda09d",
+  "triggerCount": 1,
+  "shared": [
+    {
+      "updatedAt": "2025-11-14T14:48:13.428Z",
+      "createdAt": "2025-11-14T14:48:13.428Z",
+      "role": "workflow:owner",
+      "workflowId": "ce2m3ZGL9dax9ikD",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2026-01-24T21:18:31.534Z",
+    "createdAt": "2026-01-24T21:18:28.580Z",
+    "versionId": "302f97cd-924a-4af4-9d01-5ce40dcda09d",
+    "workflowId": "ce2m3ZGL9dax9ikD",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "8b719698-6d50-4946-8343-11858460d30d",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -224,
+          0
+        ],
+        "id": "ed92a635-9d82-48a6-b40a-4f8d369b326e",
+        "name": "Webhook",
+        "webhookId": "8b719698-6d50-4946-8343-11858460d30d"
+      },
+      {
+        "parameters": {
+          "sendTo": "technovaaix@gmail.com",
+          "subject": "Postiva Email",
+          "message": "=<h2>New Contact Form Submission</h2>\n\n<p><strong>Name:</strong><br>{{ $json.body.firstName }}{{ $json.body.lastName }}</p>\n\n<p><strong>Email:</strong><br>{{ $json.body.email }}</p>\n\n<p><strong>Message:</strong><br>{{ $json.body.message }}</p>\n\n<hr>\n<p style=\"color:#888;font-size:12px;\">\nThis message was received from your website contact page.\n</p>\n",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.1,
+        "position": [
+          -16,
+          0
+        ],
+        "id": "d101cfed-c2ab-4b9c-9f08-7f703b89118e",
+        "name": "Send a message",
+        "webhookId": "b2516ad5-acf6-473e-b5b8-f8b4de7493bb",
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "qlQMZ1EIvnxZJpwF",
+            "name": "Gmail account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "content": "# ✨ Postiva Contact Form Automated Handling via n8n",
+          "height": 304,
+          "width": 912,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -496,
+          -112
+        ],
+        "typeVersion": 1,
+        "id": "bc895d02-1a91-4305-ba4f-ca963860db6b",
+        "name": "Sticky Note"
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Send a message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send a message": {
+        "main": [
+          []
+        ]
+      }
+    },
+    "authors": "Muhammad Junaid mjunaidjbr@gmail.com",
+    "name": "Version 302f97cd",
+    "description": "",
+    "autosaved": false
+  },
+  "tags": []
+}
