@@ -1,0 +1,515 @@
+{
+  "updatedAt": "2026-02-25T20:47:19.239Z",
+  "createdAt": "2026-02-23T21:56:55.871Z",
+  "id": "E2xqjHCroXWudNXeRuGx_",
+  "name": "Google Classroom → AI Solver → PDF → Email",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds"
+            }
+          ]
+        }
+      },
+      "id": "19d4a38a-b2bb-426b-825e-39d090b743f2",
+      "name": "⏰ Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "id": "f6f5a3a2-caad-457b-a204-c28e22231ae8",
+      "name": "📚 List Courses",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1440,
+        128
+      ],
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "z0MaLY8EijvmvxjX",
+          "name": "Google account -2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "6a711fd1-c372-46f5-88e5-fa63adbd296b",
+      "name": "🔄 Loop Over Courses",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1200,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://classroom.googleapis.com/v1/courses/{{ $json.id }}/courseWork",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "id": "b7d21f0f-9425-4ead-86bb-423a630ea28f",
+      "name": "📝 List Coursework",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -960,
+        128
+      ],
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "z0MaLY8EijvmvxjX",
+          "name": "Google account -2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Filter to only new assignments since last run\nconst items = $input.all();\nconst staticData = $getWorkflowStaticData('global');\n\nif (!staticData.processedIds) {\n  staticData.processedIds = [];\n}\n\nconst results = [];\n\nfor (const item of items) {\n  const courseWork = item.json.courseWork || [];\n  const courseName = item.json.courseName || $('🔄 Loop Over Courses').item.json.name || 'Unknown Course';\n  const courseId = $('🔄 Loop Over Courses').item.json.id || '';\n\n  for (const assignment of courseWork) {\n    const assignmentId = assignment.id;\n\n    // Skip already processed assignments\n    if (staticData.processedIds.includes(assignmentId)) {\n      continue;\n    }\n\n    // Mark as processed\n    staticData.processedIds.push(assignmentId);\n\n    // Keep only last 500 IDs to avoid memory issues\n    if (staticData.processedIds.length > 500) {\n      staticData.processedIds = staticData.processedIds.slice(-500);\n    }\n\n    results.push({\n      json: {\n        assignmentId: assignmentId,\n        title: assignment.title || 'Untitled Assignment',\n        description: assignment.description || '',\n        courseName: courseName,\n        courseId: courseId,\n        hasMaterials: !!(assignment.materials && assignment.materials.length > 0),\n        materials: assignment.materials || [],\n        creationTime: assignment.creationTime || '',\n        updateTime: assignment.updateTime || '',\n        dueDate: assignment.dueDate || null,\n        workType: assignment.workType || 'ASSIGNMENT'\n      }\n    });\n  }\n}\n\nif (results.length === 0) {\n  results.push({ json: { noNewAssignments: true } });\n}\n\nreturn results;"
+      },
+      "id": "bb1b2b9d-58ab-4cbc-bcbe-6d9cc7d1a945",
+      "name": "🆕 Filter New Assignments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-no-new",
+              "leftValue": "={{ $json.noNewAssignments }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEqual"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "04c2b8c8-db1f-4d00-860b-cbeba3b1a9fc",
+      "name": "❓ Has New Assignments?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-has-materials",
+              "leftValue": "={{ $json.hasMaterials }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equal"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "95b4533f-944f-412f-86b2-9782b4205a76",
+      "name": "🔀 Has Attachments?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.materials[0].driveFile ? 'https://www.googleapis.com/drive/v3/files/' + $json.materials[0].driveFile.driveFile.id + '/export?mimeType=text/plain' : ($json.materials[0].link ? $json.materials[0].link.url : '') }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "351ea131-8798-43ae-b8ed-64db824d556d",
+      "name": "📎 Download File Content",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "z0MaLY8EijvmvxjX",
+          "name": "Google account -2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract assignment text when there are no file attachments\nconst item = $input.first().json;\n\nconst title = item.title || 'Untitled Assignment';\nconst description = item.description || 'No description provided.';\nconst courseName = item.courseName || 'Unknown Course';\n\nconst combinedText = `Course: ${courseName}\\nAssignment: ${title}\\n\\nDescription:\\n${description}`;\n\nreturn [{\n  json: {\n    ...item,\n    extractedText: combinedText,\n    fileContent: ''\n  }\n}];"
+      },
+      "id": "7c65128a-bf1b-49fd-bb0d-3a625ac90312",
+      "name": "📄 Extract Assignment Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge file content or extracted text into a structured AI prompt\nconst item = $input.first().json;\n\nconst courseName = item.courseName || 'Unknown Course';\nconst title = item.title || 'Untitled Assignment';\nconst description = item.description || '';\nconst fileContent = item.data || item.fileContent || '';\nconst extractedText = item.extractedText || '';\n\nconst materialContent = fileContent || extractedText;\n\nlet prompt = `📚 COURSE: ${courseName}\\n`;\nprompt += `📝 ASSIGNMENT TITLE: ${title}\\n\\n`;\n\nif (description) {\n  prompt += `📋 ASSIGNMENT DESCRIPTION:\\n${description}\\n\\n`;\n}\n\nif (materialContent) {\n  prompt += `📎 ATTACHED CONTENT / FILE TEXT:\\n${materialContent}\\n\\n`;\n}\n\nprompt += `\\n---\\nPlease provide a comprehensive, well-structured solution to this assignment. Format your response in clean HTML with proper headings (<h2>, <h3>), paragraphs (<p>), lists (<ul>, <ol>), and any necessary formatting. Include step-by-step explanations where appropriate.`;\n\nreturn [{\n  json: {\n    prompt: prompt,\n    courseName: courseName,\n    title: title,\n    description: description,\n    assignmentId: item.assignmentId || ''\n  }\n}];"
+      },
+      "id": "412e4431-9e2d-44c3-9f02-715738ca296b",
+      "name": "🔗 Merge & Prepare AI Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "options": {
+          "systemMessage": "You are an expert academic assistant. Given the following assignment, provide a comprehensive, well-structured solution. Format your response in clean HTML with proper headings (<h2>, <h3>), paragraphs (<p>), lists (<ul>, <ol>), and code blocks (<pre><code>) where appropriate. Include step-by-step explanations, formulas if needed, and ensure the solution is thorough and academically rigorous. Do NOT include <html>, <head>, or <body> tags — only the inner content HTML."
+        }
+      },
+      "id": "4cae1d4a-926a-4389-80b8-6532c0805c7f",
+      "name": "🤖 AI Agent – Solve Assignment",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "1bc5deb5-958c-464c-a361-11cd32c55fb2",
+      "name": "💬 Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        480,
+        320
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Cw0l00e1tXWZjnIk",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate a styled HTML document and convert to binary (PDF-ready)\nconst item = $input.first().json;\n\nconst aiSolution = item.output || item.text || item.response || 'No solution generated.';\nconst title = $('🔗 Merge & Prepare AI Prompt').item.json.title || 'Assignment Solution';\nconst courseName = $('🔗 Merge & Prepare AI Prompt').item.json.courseName || 'Course';\nconst dateGenerated = new Date().toLocaleDateString('en-US', {\n  year: 'numeric',\n  month: 'long',\n  day: 'numeric',\n  hour: '2-digit',\n  minute: '2-digit'\n});\n\nconst htmlDocument = `<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Solution – ${title}</title>\n  <style>\n    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');\n    * { margin: 0; padding: 0; box-sizing: border-box; }\n    body {\n      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;\n      line-height: 1.7;\n      color: #1a1a2e;\n      background: #ffffff;\n      padding: 40px;\n      max-width: 800px;\n      margin: 0 auto;\n    }\n    .header {\n      border-bottom: 3px solid #4361ee;\n      padding-bottom: 20px;\n      margin-bottom: 30px;\n    }\n    .header h1 {\n      font-size: 24px;\n      color: #4361ee;\n      margin-bottom: 8px;\n    }\n    .meta {\n      font-size: 13px;\n      color: #6b7280;\n    }\n    .meta span {\n      margin-right: 20px;\n    }\n    .content {\n      font-size: 15px;\n    }\n    .content h2 {\n      font-size: 20px;\n      color: #3a0ca3;\n      margin: 24px 0 12px 0;\n      border-left: 4px solid #4361ee;\n      padding-left: 12px;\n    }\n    .content h3 {\n      font-size: 17px;\n      color: #4a4e69;\n      margin: 18px 0 8px 0;\n    }\n    .content p {\n      margin-bottom: 12px;\n    }\n    .content ul, .content ol {\n      margin: 10px 0 16px 24px;\n    }\n    .content li {\n      margin-bottom: 6px;\n    }\n    .content pre {\n      background: #f1f5f9;\n      border: 1px solid #e2e8f0;\n      border-radius: 6px;\n      padding: 16px;\n      overflow-x: auto;\n      margin: 12px 0;\n    }\n    .content code {\n      font-family: 'JetBrains Mono', monospace;\n      font-size: 13px;\n    }\n    .footer {\n      margin-top: 40px;\n      padding-top: 16px;\n      border-top: 1px solid #e5e7eb;\n      font-size: 12px;\n      color: #9ca3af;\n      text-align: center;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"header\">\n    <h1>📝 ${title}</h1>\n    <div class=\"meta\">\n      <span>📚 ${courseName}</span>\n      <span>📅 ${dateGenerated}</span>\n    </div>\n  </div>\n  <div class=\"content\">\n    ${aiSolution}\n  </div>\n  <div class=\"footer\">\n    Generated automatically by AI Assignment Solver • Powered by n8n\n  </div>\n</body>\n</html>`;\n\n// Create binary data from HTML\nconst binaryData = Buffer.from(htmlDocument, 'utf-8');\nconst fileName = `Solution_${title.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 50)}.html`;\n\nreturn [{\n  json: {\n    title: title,\n    courseName: courseName,\n    dateGenerated: dateGenerated,\n    fileName: fileName\n  },\n  binary: {\n    data: await this.helpers.prepareBinaryData(binaryData, fileName, 'text/html')\n  }\n}];"
+      },
+      "id": "cdb8294b-8965-4de2-a796-3c77ed5477b9",
+      "name": "📄 Generate PDF (HTML)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "fawad.agent@gmail.com",
+        "toEmail": "fawadamin228@gmail.com",
+        "subject": "=✅ Solution: {{ $json.title }} — {{ $json.courseName }}",
+        "html": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;\">\n  <div style=\"background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%); color: white; padding: 24px; border-radius: 12px 12px 0 0;\">\n    <h2 style=\"margin: 0;\">📝 Assignment Solution Ready</h2>\n  </div>\n  <div style=\"background: #f8f9fa; padding: 24px; border: 1px solid #e9ecef; border-radius: 0 0 12px 12px;\">\n    <p><strong>📚 Course:</strong> {{ $json.courseName }}</p>\n    <p><strong>📋 Assignment:</strong> {{ $json.title }}</p>\n    <p><strong>📅 Generated:</strong> {{ $json.dateGenerated }}</p>\n    <hr style=\"border: none; border-top: 1px solid #dee2e6; margin: 16px 0;\">\n    <p>Your AI-generated solution is attached as an HTML file. Open it in any browser for the best formatted view.</p>\n    <p style=\"color: #6c757d; font-size: 13px; margin-top: 20px;\">⚡ Powered by n8n Automation</p>\n  </div>\n</div>",
+        "options": {
+          "attachments": "data"
+        }
+      },
+      "id": "893e46a7-b1c2-4531-9583-d0ad568d624b",
+      "name": "📧 Send Email with Solution",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        128
+      ],
+      "webhookId": "cbaf4d84-0f35-40e3-9c38-de7a6b1ab0cc",
+      "credentials": {
+        "smtp": {
+          "id": "1ttlBQurfS0jdzjw",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "97ea5b15-ac65-43d6-ab9e-7935bd81e018",
+      "name": "🚫 No New Assignments – Stop",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        352
+      ]
+    }
+  ],
+  "connections": {
+    "⏰ Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "📚 List Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📚 List Courses": {
+      "main": [
+        [
+          {
+            "node": "🔄 Loop Over Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Loop Over Courses": {
+      "main": [
+        [
+          {
+            "node": "📝 List Coursework",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "📝 List Coursework": {
+      "main": [
+        [
+          {
+            "node": "🆕 Filter New Assignments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🆕 Filter New Assignments": {
+      "main": [
+        [
+          {
+            "node": "❓ Has New Assignments?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "❓ Has New Assignments?": {
+      "main": [
+        [
+          {
+            "node": "🔀 Has Attachments?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🚫 No New Assignments – Stop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Has Attachments?": {
+      "main": [
+        [
+          {
+            "node": "📎 Download File Content",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📄 Extract Assignment Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📎 Download File Content": {
+      "main": [
+        [
+          {
+            "node": "🔗 Merge & Prepare AI Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📄 Extract Assignment Text": {
+      "main": [
+        [
+          {
+            "node": "🔗 Merge & Prepare AI Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔗 Merge & Prepare AI Prompt": {
+      "main": [
+        [
+          {
+            "node": "🤖 AI Agent – Solve Assignment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 AI Agent – Solve Assignment": {
+      "main": [
+        [
+          {
+            "node": "📄 Generate PDF (HTML)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💬 Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🤖 AI Agent – Solve Assignment",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📄 Generate PDF (HTML)": {
+      "main": [
+        [
+          {
+            "node": "📧 Send Email with Solution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "f5b720e9-cf8d-499a-8464-9480979ac41d",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-02-23T21:56:55.871Z",
+      "createdAt": "2026-02-23T21:56:55.871Z",
+      "role": "workflow:owner",
+      "workflowId": "E2xqjHCroXWudNXeRuGx_",
+      "projectId": "kc5J6zSCV39C5czS"
+    }
+  ],
+  "activeVersion": null,
+  "tags": [
+    {
+      "updatedAt": "2026-02-23T20:48:16.640Z",
+      "createdAt": "2026-02-23T20:48:16.640Z",
+      "id": "XGuy5KJ8SWdNbdGu",
+      "name": "education"
+    },
+    {
+      "updatedAt": "2026-02-23T20:48:16.666Z",
+      "createdAt": "2026-02-23T20:48:16.666Z",
+      "id": "19YaONt2akKkGM4l",
+      "name": "automation"
+    },
+    {
+      "updatedAt": "2026-02-23T20:48:16.654Z",
+      "createdAt": "2026-02-23T20:48:16.654Z",
+      "id": "e7vR2cYGOflKbcGw",
+      "name": "ai"
+    }
+  ]
+}
