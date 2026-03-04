@@ -1,0 +1,32 @@
+{
+  "updatedAt": "2025-12-20T20:50:10.723Z",
+  "createdAt": "2025-12-20T20:44:44.659Z",
+  "id": "0KeJtKV05iKwXrP5",
+  "name": "My workflow 2",
+  "active": false,
+  "isArchived": false,
+  "nodes": [],
+  "connections": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "2f4ffb39-5527-4f15-bff3-768b084d9973",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2025-12-20T20:44:44.659Z",
+      "createdAt": "2025-12-20T20:44:44.659Z",
+      "role": "workflow:owner",
+      "workflowId": "0KeJtKV05iKwXrP5",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
