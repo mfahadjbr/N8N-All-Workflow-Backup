@@ -1,0 +1,275 @@
+{
+  "updatedAt": "2026-01-14T20:14:52.704Z",
+  "createdAt": "2026-01-13T23:05:44.869Z",
+  "id": "LHebpFlFyUBAucXAF5AW3",
+  "name": "Post Publishing Linkedin and Twitter",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "publish-post",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "e7da57b9-7de4-4c60-a34e-f72e8476eee0",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        880
+      ],
+      "webhookId": "72849d4b-a71d-4338-a0db-eddb9ad834ed"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.body.image_url}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "ff314468-265a-445d-af9b-c594db74883b",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1392,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "person": "nJylJlPwiG",
+        "text": "={{$node[\"Webhook\"].json.body.full_post}}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "id": "76433f1f-2053-4e65-accf-7695c323f2bd",
+      "name": "LinkedIn Post",
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1904,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.unipile.com/v1/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "account_id",
+              "value": "={{$env.UNIPILE_ACCOUNT_ID}}"
+            },
+            {
+              "name": "message",
+              "value": "={{$node[\"Webhook\"].json.body.full_post}}"
+            },
+            {
+              "name": "platform",
+              "value": "={{$node[\"Webhook\"].json.body.platform}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2473775e-f8f8-4b52-b1d8-3f04e5ecdc03",
+      "name": "Unipile API (Future)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1760,
+        1280
+      ],
+      "disabled": true,
+      "notes": "Unipile API node - Configure credentials and connect later. Will replace LinkedIn node when ready."
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "generated_posts",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{$node[\"Webhook\"].json.body.post_id}}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "posted"
+            },
+            {
+              "fieldId": "updated_at",
+              "fieldValue": "=={{ $now }}"
+            }
+          ]
+        }
+      },
+      "id": "f802a833-8b03-4ed3-a82b-8d8df4e25b79",
+      "name": "Supabase Update (Future)",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        880
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "Eoz2DmidLPebk3yF",
+          "name": "Supabase account"
+        }
+      },
+      "notes": "Supabase Update node - Configure credentials and connect later. Will replace Data Table node when ready."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "a98e3cd1-c10b-430a-a2ef-bf399eed6190",
+              "leftValue": "={{ $('Webhook').item.json.body.platform }}",
+              "rightValue": "linkedin",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6835f2d5-90a1-4425-a4a0-73227bf663ef",
+      "name": "Check Platform",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1648,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{$node['Webhook'].json.body.full_post}}",
+        "additionalFields": {}
+      },
+      "id": "a6c35048-808c-44b2-9741-85c25677491c",
+      "name": "X Post",
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        1904,
+        992
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Check Platform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Platform": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "X Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "X Post": {
+      "main": [
+        [
+          {
+            "node": "Supabase Update (Future)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn Post": {
+      "main": [
+        [
+          {
+            "node": "Supabase Update (Future)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "7285e86a-1871-4fcd-9d18-e6e5ae6fa5a6",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-13T23:05:44.869Z",
+      "createdAt": "2026-01-13T23:05:44.869Z",
+      "role": "workflow:owner",
+      "workflowId": "LHebpFlFyUBAucXAF5AW3",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
