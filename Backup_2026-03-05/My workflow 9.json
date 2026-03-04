@@ -1,0 +1,213 @@
+{
+  "updatedAt": "2026-03-02T11:56:49.625Z",
+  "createdAt": "2026-02-26T23:02:10.063Z",
+  "id": "cGNQbGCVJgluNWnU0B3IJ",
+  "name": "My workflow 9",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "b9ea3d80-7e9e-4068-b610-e635a7e6d446",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1f3f0449-3398-430c-9774-9b8585c81895",
+      "name": "Webhook",
+      "webhookId": "b9ea3d80-7e9e-4068-b610-e635a7e6d446"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.wasenderapi.com/api/send-message",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=to",
+              "value": "=+{{ $json.body.data.messages.key.cleanedSenderPn }}"
+            },
+            {
+              "name": "text",
+              "value": "hi i am busy right now"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "896dffb8-877e-4750-bb41-8023dd726959",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "LUxdZG2SVT6bySFL",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        144,
+        144
+      ],
+      "id": "1c22c2c6-3dfc-4de2-8a36-54a0d926b565",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        16,
+        352
+      ],
+      "id": "db33dfba-6e48-4d50-9dd9-6fabe3d01ca1",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SCJtGPnc30ikBHCU",
+          "name": "Google Gemini(PaLM) Api account fahad"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.engrsquad.com",
+            "x-forwarded-scheme": "https",
+            "x-forwarded-proto": "https",
+            "x-forwarded-for": "2a02:4780:2d:dbe8::1, 162.158.62.126",
+            "x-real-ip": "162.158.62.126",
+            "content-length": "890",
+            "content-type": "application/json",
+            "x-webhook-signature": "7776b06680d955cabc11f3dbd641491a",
+            "accept-encoding": "gzip, br",
+            "user-agent": "axios/1.13.5",
+            "cf-ray": "9d4314eb581cd8d4-EWR",
+            "x-webhook-secret": "7776b06680d955cabc11f3dbd641491a",
+            "accept": "application/json, text/plain, */*",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "2a02:4780:2d:dbe8::1",
+            "cf-ipcountry": "US",
+            "cf-visitor": "{\"scheme\":\"https\"}"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "messages.received",
+            "sessionId": "aa37287b2404963b94abad65f3778ef625949dca60432c7b68e44e6b99774cd8",
+            "data": {
+              "messages": {
+                "key": {
+                  "id": "2A57506696B96480B0FA",
+                  "fromMe": false,
+                  "remoteJid": "923125297269@s.whatsapp.net",
+                  "senderPn": "923125297269@s.whatsapp.net",
+                  "cleanedSenderPn": "923125297269",
+                  "senderLid": "111879737319534@lid",
+                  "addressingMode": "pn"
+                },
+                "messageTimestamp": 1772147068,
+                "pushName": "Engr Rao Junaid",
+                "broadcast": false,
+                "message": {
+                  "conversation": "Hi",
+                  "messageContextInfo": {
+                    "deviceListMetadata": {
+                      "senderKeyHash": "vLudDUpSktRr6A==",
+                      "senderTimestamp": "1771980656",
+                      "recipientKeyHash": "rnmQD/RIMbBMkA==",
+                      "recipientTimestamp": "1771588398"
+                    },
+                    "deviceListMetadataVersion": 2,
+                    "messageSecret": "Qx+VdNE9l5TZ1WnsK83+bYZllwPoSkC8atFOp2MfVfY="
+                  }
+                },
+                "verifiedBizName": "Engr Rao Junaid",
+                "messageBody": "Hi",
+                "remoteJid": "923125297269@s.whatsapp.net",
+                "id": "2A57506696B96480B0FA"
+              }
+            },
+            "timestamp": 1772147068628
+          },
+          "webhookUrl": "https://n8n.engrsquad.com/webhook/b9ea3d80-7e9e-4068-b610-e635a7e6d446",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "46e8fd56-0508-4b00-a339-e6c9468d6c6f",
+  "activeVersionId": null,
+  "triggerCount": 1,
+  "shared": [
+    {
+      "updatedAt": "2026-02-26T23:02:10.063Z",
+      "createdAt": "2026-02-26T23:02:10.063Z",
+      "role": "workflow:owner",
+      "workflowId": "cGNQbGCVJgluNWnU0B3IJ",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
