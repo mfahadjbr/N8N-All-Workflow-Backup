@@ -1,0 +1,308 @@
+{
+  "updatedAt": "2026-01-14T20:15:46.500Z",
+  "createdAt": "2026-01-14T20:15:26.666Z",
+  "id": "jkWjOJY5ncwI8xZT8LD1Y",
+  "name": "Get/ Update/Delete Generated posts for Linkedin and Twitter",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        464,
+        0
+      ],
+      "id": "9a477c2d-2c45-4033-be05-d8b710dd2ad2",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        224
+      ],
+      "id": "60805a5c-e5ee-4f4c-802e-b3c94ba11cd5",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "path": "e208260e-8d23-482f-a498-66a2c49e78c3",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "835abfcd-25ce-4ecb-9f87-a30537cb0647",
+      "name": "get",
+      "webhookId": "e208260e-8d23-482f-a498-66a2c49e78c3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "PUT",
+        "path": "09ddcf71-81d9-4eed-8a22-600151ff5cde",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        224
+      ],
+      "id": "48c9b647-5c65-4ab2-9590-2ebc6973b250",
+      "name": "update",
+      "webhookId": "09ddcf71-81d9-4eed-8a22-600151ff5cde"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "generated_posts",
+        "limit": 100
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4a166862-1513-4dc5-bd5e-b782045bd90a",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Eoz2DmidLPebk3yF",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "generated_posts",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "post_content",
+              "fieldValue": "={{ $json.body.post_content }}"
+            },
+            {
+              "fieldId": "post_type",
+              "fieldValue": "={{ $json.body.post_type }}"
+            },
+            {
+              "fieldId": "hook",
+              "fieldValue": "={{ $json.body.hook }}"
+            },
+            {
+              "fieldId": "cta",
+              "fieldValue": "={{ $json.body.cta }}"
+            },
+            {
+              "fieldId": "full_post",
+              "fieldValue": "={{ $json.body.full_post }}"
+            },
+            {
+              "fieldId": "image_prompt",
+              "fieldValue": "={{ $json.body.image_prompt }}"
+            },
+            {
+              "fieldId": "image_url",
+              "fieldValue": "={{ $json.body.image_url }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "={{ $json.body.status }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        256,
+        224
+      ],
+      "id": "468066a0-b5e4-4468-a26a-eb8320f7b9d6",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Eoz2DmidLPebk3yF",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "DELETE",
+        "path": "449102f8-5e83-47bd-84ad-ba8d87e7b4c9",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        480
+      ],
+      "id": "48418983-18f9-4ce0-872c-e6e4b66e0bac",
+      "name": "Webhook",
+      "webhookId": "449102f8-5e83-47bd-84ad-ba8d87e7b4c9"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "generated_posts",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        256,
+        480
+      ],
+      "id": "05968611-fbc8-42c4-9f61-57e54aa2da17",
+      "name": "Delete a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "Eoz2DmidLPebk3yF",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        480
+      ],
+      "id": "5dcd54aa-fe8c-44bb-a955-bcde1dc6aae2",
+      "name": "Respond to Webhook2"
+    }
+  ],
+  "connections": {
+    "get": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Delete a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a row": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "3d800aa1-ba99-466b-812e-2348e357d75e",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-14T20:15:26.666Z",
+      "createdAt": "2026-01-14T20:15:26.666Z",
+      "role": "workflow:owner",
+      "workflowId": "jkWjOJY5ncwI8xZT8LD1Y",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
