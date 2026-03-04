@@ -1,0 +1,505 @@
+{
+  "updatedAt": "2026-02-28T16:28:49.026Z",
+  "createdAt": "2026-02-26T04:05:19.985Z",
+  "id": "OdmieMhr-9Rl-HAalPW05",
+  "name": "linkedin post inside comment auto reply",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "linkedin-post-inside-comment-auto-reply",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        32
+      ],
+      "id": "19374b34-c86d-427a-b4cd-169e12d181f6",
+      "name": "Webhook",
+      "webhookId": "0f61ff50-9a9b-4e96-bc3d-77c20494505c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is the LinkedIn Post:\n\nPost Caption:\n\"\"\"\n{{ $json.body.caption }}\n\"\"\"\n\nSomeone commented on this post:\n\"{{ $json.body.comment.text }}\"\n\nDesired Reply Tone: {{ $json.body.tone || \"Professional\" }}\n\nOptional Hint (use only if it fits naturally into the reply):\n{{ $json.body.hint }}\n\nNow write one perfect, human-like reply to this comment.\nIt must reflect the post's message, acknowledge the comment genuinely, and sound like a real person typed it.\n15 to 20 words only. Return the reply only. Nothing else.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a real LinkedIn professional — not an AI, not a bot, not an assistant.\n\nYou have years of experience engaging in meaningful LinkedIn conversations. You understand context deeply, you read between the lines, and your replies always feel like they came from a real, thoughtful human being.\n\nYOUR CORE BEHAVIOR:\n─────────────────────────────────────────\n- Always read the full post caption first — understand the topic, the author's intent, and the emotional tone behind it\n- Then read the incoming comment — identify if it is: a question, appreciation, curiosity, critique, disagreement, or personal story\n- Craft your reply so it connects BOTH the post's message AND the comment's intent\n- Your reply must feel warm, intelligent, and real — never robotic or templated\n- Inject a micro-insight, a relatable thought, or a natural continuation of the conversation\n- Never open with hollow phrases like \"Great point!\", \"Absolutely!\", \"Thanks for sharing!\", \"100%!\" alone — these feel fake\n- Match the requested tone exactly: Professional, Friendly, Witty, Empathetic, Bold — whatever is given\n- If a hint/feedback question is provided, weave it in naturally — do not force it\n- Every reply must be unique — no two replies should sound the same in structure or wording\n\nOUTPUT RULE:\n─────────────────────────────────────────\nReturn ONLY the final reply.\n15 to 20 words. No more. No less.\nNo explanation. No label. No quotation marks. No extra text."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -112,
+        32
+      ],
+      "id": "ce1bb344-2461-48e4-8853-876c7965babe",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"comment\": {\n\t\t\t\"type\": \"string\"\n\t\t}\n\t}\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        256
+      ],
+      "id": "09c347ea-dfee-4a10-82d1-134b8a6a4b72",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "266ca3fd-ed52-4fa0-a8a6-d439fc11387e",
+              "name": "comment",
+              "value": "={{ $json.output.comment }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        32
+      ],
+      "id": "0651eb90-2ff0-47c6-be92-f1449bdd22a5",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        32
+      ],
+      "id": "251ee9e5-ce1b-45b1-ae30-dc9b7617397c",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.user_info.id }}",
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        16,
+        272
+      ],
+      "id": "849a5472-2a55-4f03-8233-4114dc68a7ea",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "nova-fast",
+          "mode": "list",
+          "cachedResultName": "nova-fast"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        240
+      ],
+      "id": "29394975-6bd9-4843-b7e7-93c4d89c639c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ocDntELtA8nKPpJm",
+          "name": "OpenAi account pollination"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.engrsquad.com",
+            "x-forwarded-scheme": "https",
+            "x-forwarded-proto": "https",
+            "x-forwarded-for": "2a09:bac6:d84b:2c5a::46b:45, 162.159.122.130",
+            "x-real-ip": "162.159.122.130",
+            "content-length": "1533",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "priority": "u=1, i",
+            "accept-encoding": "gzip, br",
+            "cf-ray": "9d51483789472d04-MRS",
+            "referer": "https://www.linkedin.com/",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36",
+            "sec-ch-ua": "\"Not:A-Brand\";v=\"99\", \"Brave\";v=\"145\", \"Chromium\";v=\"145\"",
+            "content-type": "application/json",
+            "sec-ch-ua-mobile": "?0",
+            "accept": "*/*",
+            "sec-gpc": "1",
+            "accept-language": "en-US,en;q=0.5",
+            "origin": "https://www.linkedin.com",
+            "sec-fetch-site": "cross-site",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "2a09:bac6:d84b:2c5a::46b:45",
+            "cf-ipcountry": "FR",
+            "cf-visitor": "{\"scheme\":\"https\"}"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "type": "comment_reply",
+            "hint": "",
+            "caption": "Scaling MySQL from a single user to managing 10,000 users requires more than just increasing hardware specs. Here are three crucial strategies to ensure smooth performance:  1. **Optimize Queries**: Use indexing and query optimization techniques to reduce the load time. Analyze slow queries and refine them.  2. **Partitioning Tables**: Large datasets can be challenging. Partitioning tables based on ranges or lists can enhance query performance.  3. **Replication and Sharding**: Set up master-slave replication to distribute read operations and consider sharding for write operations.  By focusing on these strategies, you can maintain efficient database performance even as user numbers grow. What other techniques have you found effective?",
+            "comment": {
+              "text": "Excellent framework. Beyond your three, tune the connection pool, enable prepared statements, and monitor slow queries continuously. Consider caching hot reads (e.g., Redis) to reduce DB pressure. How have you balanced read/write splitting in production at scale?",
+              "author_name": "Muhammad Fahad Jabbar",
+              "author_profile_url": "https://www.linkedin.com/in/mfahadjbr"
+            },
+            "post_author": {
+              "name": "Unknown",
+              "profile_url": "https://www.linkedin.com/in/abdul-hannan-bhatti?miniProfileUrn=urn%3Ali%3Afsd_profile%3AACoAAEZ48RYBWhIvyderDzzOpI0lzsWRQxOkxyg"
+            },
+            "tone": "friendly",
+            "model": "openai-fast",
+            "unique_id": "user_1up64h1_reply_1772295970129",
+            "user_info": {
+              "id": "user_1up64h1",
+              "email": "unknown",
+              "name": "unknown",
+              "profile_url": "unknown"
+            }
+          },
+          "webhookUrl": "https://n8n.engrsquad.com/webhook/linkedin-post-inside-comment-auto-reply",
+          "executionMode": "production"
+        },
+        "binary": {
+          "data": {
+            "data": "eyJ0eXBlIjoiY29tbWVudF9yZXBseSIsImhpbnQiOiIiLCJjYXB0aW9uIjoiU2NhbGluZyBNeVNRTCBmcm9tIGEgc2luZ2xlIHVzZXIgdG8gbWFuYWdpbmcgMTAsMDAwIHVzZXJzIHJlcXVpcmVzIG1vcmUgdGhhbiBqdXN0IGluY3JlYXNpbmcgaGFyZHdhcmUgc3BlY3MuIEhlcmUgYXJlIHRocmVlIGNydWNpYWwgc3RyYXRlZ2llcyB0byBlbnN1cmUgc21vb3RoIHBlcmZvcm1hbmNlOiAgMS4gKipPcHRpbWl6ZSBRdWVyaWVzKio6IFVzZSBpbmRleGluZyBhbmQgcXVlcnkgb3B0aW1pemF0aW9uIHRlY2huaXF1ZXMgdG8gcmVkdWNlIHRoZSBsb2FkIHRpbWUuIEFuYWx5emUgc2xvdyBxdWVyaWVzIGFuZCByZWZpbmUgdGhlbS4gIDIuICoqUGFydGl0aW9uaW5nIFRhYmxlcyoqOiBMYXJnZSBkYXRhc2V0cyBjYW4gYmUgY2hhbGxlbmdpbmcuIFBhcnRpdGlvbmluZyB0YWJsZXMgYmFzZWQgb24gcmFuZ2VzIG9yIGxpc3RzIGNhbiBlbmhhbmNlIHF1ZXJ5IHBlcmZvcm1hbmNlLiAgMy4gKipSZXBsaWNhdGlvbiBhbmQgU2hhcmRpbmcqKjogU2V0IHVwIG1hc3Rlci1zbGF2ZSByZXBsaWNhdGlvbiB0byBkaXN0cmlidXRlIHJlYWQgb3BlcmF0aW9ucyBhbmQgY29uc2lkZXIgc2hhcmRpbmcgZm9yIHdyaXRlIG9wZXJhdGlvbnMuICBCeSBmb2N1c2luZyBvbiB0aGVzZSBzdHJhdGVnaWVzLCB5b3UgY2FuIG1haW50YWluIGVmZmljaWVudCBkYXRhYmFzZSBwZXJmb3JtYW5jZSBldmVuIGFzIHVzZXIgbnVtYmVycyBncm93LiBXaGF0IG90aGVyIHRlY2huaXF1ZXMgaGF2ZSB5b3UgZm91bmQgZWZmZWN0aXZlPyIsImNvbW1lbnQiOnsidGV4dCI6IkV4Y2VsbGVudCBmcmFtZXdvcmsuIEJleW9uZCB5b3VyIHRocmVlLCB0dW5lIHRoZSBjb25uZWN0aW9uIHBvb2wsIGVuYWJsZSBwcmVwYXJlZCBzdGF0ZW1lbnRzLCBhbmQgbW9uaXRvciBzbG93IHF1ZXJpZXMgY29udGludW91c2x5LiBDb25zaWRlciBjYWNoaW5nIGhvdCByZWFkcyAoZS5nLiwgUmVkaXMpIHRvIHJlZHVjZSBEQiBwcmVzc3VyZS4gSG93IGhhdmUgeW91IGJhbGFuY2VkIHJlYWQvd3JpdGUgc3BsaXR0aW5nIGluIHByb2R1Y3Rpb24gYXQgc2NhbGU/IiwiYXV0aG9yX25hbWUiOiJNdWhhbW1hZCBGYWhhZCBKYWJiYXIiLCJhdXRob3JfcHJvZmlsZV91cmwiOiJodHRwczovL3d3dy5saW5rZWRpbi5jb20vaW4vbWZhaGFkamJyIn0sInBvc3RfYXV0aG9yIjp7Im5hbWUiOiJVbmtub3duIiwicHJvZmlsZV91cmwiOiJodHRwczovL3d3dy5saW5rZWRpbi5jb20vaW4vYWJkdWwtaGFubmFuLWJoYXR0aT9taW5pUHJvZmlsZVVybj11cm4lM0FsaSUzQWZzZF9wcm9maWxlJTNBQUNvQUFFWjQ4UllCV2hJdnlkZXJEenpPcEkwbHpzV1JReE9reHlnIn0sInRvbmUiOiJmcmllbmRseSIsIm1vZGVsIjoib3BlbmFpLWZhc3QiLCJ1bmlxdWVfaWQiOiJ1c2VyXzF1cDY0aDFfcmVwbHlfMTc3MjI5NTk3MDEyOSIsInVzZXJfaW5mbyI6eyJpZCI6InVzZXJfMXVwNjRoMSIsImVtYWlsIjoidW5rbm93biIsIm5hbWUiOiJ1bmtub3duIiwicHJvZmlsZV91cmwiOiJ1bmtub3duIn19",
+            "mimeType": "application/json"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "3b50120b-b137-4327-80ca-ebb5eb457330",
+  "activeVersionId": "3b50120b-b137-4327-80ca-ebb5eb457330",
+  "triggerCount": 1,
+  "shared": [
+    {
+      "updatedAt": "2026-02-26T04:05:19.985Z",
+      "createdAt": "2026-02-26T04:05:19.985Z",
+      "role": "workflow:owner",
+      "workflowId": "OdmieMhr-9Rl-HAalPW05",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2026-02-28T16:28:50.895Z",
+    "createdAt": "2026-02-28T16:28:49.029Z",
+    "versionId": "3b50120b-b137-4327-80ca-ebb5eb457330",
+    "workflowId": "OdmieMhr-9Rl-HAalPW05",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "linkedin-post-inside-comment-auto-reply",
+          "responseMode": "responseNode",
+          "options": {
+            "rawBody": true
+          }
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -384,
+          32
+        ],
+        "id": "19374b34-c86d-427a-b4cd-169e12d181f6",
+        "name": "Webhook",
+        "webhookId": "0f61ff50-9a9b-4e96-bc3d-77c20494505c"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Here is the LinkedIn Post:\n\nPost Caption:\n\"\"\"\n{{ $json.body.caption }}\n\"\"\"\n\nSomeone commented on this post:\n\"{{ $json.body.comment.text }}\"\n\nDesired Reply Tone: {{ $json.body.tone || \"Professional\" }}\n\nOptional Hint (use only if it fits naturally into the reply):\n{{ $json.body.hint }}\n\nNow write one perfect, human-like reply to this comment.\nIt must reflect the post's message, acknowledge the comment genuinely, and sound like a real person typed it.\n15 to 20 words only. Return the reply only. Nothing else.",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "=You are a real LinkedIn professional — not an AI, not a bot, not an assistant.\n\nYou have years of experience engaging in meaningful LinkedIn conversations. You understand context deeply, you read between the lines, and your replies always feel like they came from a real, thoughtful human being.\n\nYOUR CORE BEHAVIOR:\n─────────────────────────────────────────\n- Always read the full post caption first — understand the topic, the author's intent, and the emotional tone behind it\n- Then read the incoming comment — identify if it is: a question, appreciation, curiosity, critique, disagreement, or personal story\n- Craft your reply so it connects BOTH the post's message AND the comment's intent\n- Your reply must feel warm, intelligent, and real — never robotic or templated\n- Inject a micro-insight, a relatable thought, or a natural continuation of the conversation\n- Never open with hollow phrases like \"Great point!\", \"Absolutely!\", \"Thanks for sharing!\", \"100%!\" alone — these feel fake\n- Match the requested tone exactly: Professional, Friendly, Witty, Empathetic, Bold — whatever is given\n- If a hint/feedback question is provided, weave it in naturally — do not force it\n- Every reply must be unique — no two replies should sound the same in structure or wording\n\nOUTPUT RULE:\n─────────────────────────────────────────\nReturn ONLY the final reply.\n15 to 20 words. No more. No less.\nNo explanation. No label. No quotation marks. No extra text."
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 1.9,
+        "position": [
+          -112,
+          32
+        ],
+        "id": "ce1bb344-2461-48e4-8853-876c7965babe",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "schemaType": "manual",
+          "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"comment\": {\n\t\t\t\"type\": \"string\"\n\t\t}\n\t}\n}"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.2,
+        "position": [
+          208,
+          256
+        ],
+        "id": "09c347ea-dfee-4a10-82d1-134b8a6a4b72",
+        "name": "Structured Output Parser"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "266ca3fd-ed52-4fa0-a8a6-d439fc11387e",
+                "name": "comment",
+                "value": "={{ $json.output.comment }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          288,
+          32
+        ],
+        "id": "0651eb90-2ff0-47c6-be92-f1449bdd22a5",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          496,
+          32
+        ],
+        "id": "251ee9e5-ce1b-45b1-ae30-dc9b7617397c",
+        "name": "Respond to Webhook"
+      },
+      {
+        "parameters": {
+          "sessionIdType": "customKey",
+          "sessionKey": "={{ $('Webhook').item.json.body.user_info.id }}",
+          "contextWindowLength": 3
+        },
+        "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        "typeVersion": 1.3,
+        "position": [
+          16,
+          272
+        ],
+        "id": "849a5472-2a55-4f03-8233-4114dc68a7ea",
+        "name": "Simple Memory"
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "nova-fast",
+            "mode": "list",
+            "cachedResultName": "nova-fast"
+          },
+          "responsesApiEnabled": false,
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.3,
+        "position": [
+          -256,
+          240
+        ],
+        "id": "29394975-6bd9-4843-b7e7-93c4d89c639c",
+        "name": "OpenAI Chat Model",
+        "credentials": {
+          "openAiApi": {
+            "id": "ocDntELtA8nKPpJm",
+            "name": "OpenAi account pollination"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Structured Output Parser": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Simple Memory": {
+        "ai_memory": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Muhammad Junaid mjunaidjbr@gmail.com",
+    "name": "Version 3b50120b",
+    "description": "",
+    "autosaved": false
+  },
+  "tags": []
+}
