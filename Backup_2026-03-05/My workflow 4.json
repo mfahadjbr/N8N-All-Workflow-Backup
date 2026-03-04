@@ -1,0 +1,33 @@
+{
+  "updatedAt": "2026-01-14T20:04:33.276Z",
+  "createdAt": "2026-01-13T18:42:27.971Z",
+  "id": "x6cDQ_PeGpDalGLIi-PAG",
+  "name": "My workflow 4",
+  "active": false,
+  "isArchived": true,
+  "nodes": [],
+  "connections": {},
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "857d7922-95ba-486c-bb8e-4e511702cff0",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-13T18:42:27.971Z",
+      "createdAt": "2026-01-13T18:42:27.971Z",
+      "role": "workflow:owner",
+      "workflowId": "x6cDQ_PeGpDalGLIi-PAG",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
