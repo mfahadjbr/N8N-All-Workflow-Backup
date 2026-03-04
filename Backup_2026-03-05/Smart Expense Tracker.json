@@ -1,0 +1,3799 @@
+{
+  "updatedAt": "2026-01-11T22:22:31.931Z",
+  "createdAt": "2026-01-11T19:53:52.216Z",
+  "id": "kjn7uG7Vysi8bFem93R8n",
+  "name": "Smart Expense Tracker",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "19d2569e-e0b0-4e1b-9af0-aa03c0c9cb89",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Start message"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.photo[0] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "f2520e2d-0416-4078-9ca2-c500e5930828"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Photo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "af0035a5-5479-48c4-9ca1-1fd60d210ca3",
+                    "leftValue": "={{ $json.message.document }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Document"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "67bb574b-7d9a-4bc6-8b53-29ec85558f65",
+                    "leftValue": "={{ $json.callback_query.data }}",
+                    "rightValue": "record",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Record Receipt"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ceb3c195-4bc9-4d6b-956d-3ae01d8aee4d",
+                    "leftValue": "={{ $json.callback_query.data }}",
+                    "rightValue": "delete",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Delete Receipt"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9a6795c6-22d5-4327-b671-58565a940900",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/today",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Today's expenses"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        432,
+        1632
+      ],
+      "id": "55848a92-4948-44e7-84ea-fb7ecafcc5a7",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "text": "=You are a receipt/document extraction engine.\n\nTASK  \nAnalyze the provided image or document and extract only the fields listed below.\n\nIMPORTANT  \n- Do NOT guess or invent data.\n- If a field is not clearly present in the document, return null.\n- Return ONLY valid JSON. No explanations, no markdown, no extra text.\n\nFIELDS TO EXTRACT  \n1) date — transaction date in ISO format: YYYY-MM-DD  \n2) merchant — merchant / store / business name  \n3) amount — final total amount paid (number, not string)  \n4) category — choose ONE from the allowed list\n\nCATEGORY LIST  \n[\"Groceries\",\"Restaurant\",\"Coffee\",\"Fuel\",\"Transport\",\"Shopping\",\"Health\",\"Education\",\"Home\",\"Entertainment\",\"Travel\",\"Subscription\",\"Utilities\",\"Business\",\"Other\"]\n\nRULES  \n- amount must be the FINAL total paid.  \n- Prefer lines like: TOTAL, GRAND TOTAL, AMOUNT DUE, BALANCE DUE.  \n- Do NOT use subtotal as amount.  \n- If multiple totals exist and it is unclear which is final, return amount = null.  \n- date must be taken only from the document. If unclear or missing, return null.  \n- merchant must be a clean name (remove terminal IDs, card numbers, extra text).  \n- category must be selected only if it is obvious from the merchant or document context.  \n- If category is not clear, use \"Other\".\n\nOUTPUT FORMAT (STRICT)  \n{\n  \"date\": \"YYYY-MM-DD or null\",\n  \"merchant\": \"string or null\",\n  \"amount\": 0.00,\n  \"category\": \"one of the allowed categories\",\n  \"confidence\": 0.0\n}\n\nCONFIDENCE  \nReturn a number from 0 to 1 based on how clearly date, merchant, and amount were identified.\n\nPROCESS THE FILE AND RETURN ONLY JSON.\n",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        3104,
+        1312
+      ],
+      "id": "a8f49d13-81a2-4148-8458-5ecd30e47f2f",
+      "name": "Analyze image"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        1296
+      ],
+      "id": "ccef80f2-fdd7-4f27-8aa5-114e6cbdda01",
+      "name": "Get a file",
+      "webhookId": "d8d795ad-58ec-4d8c-8a4a-92f98ca9ed13",
+      "credentials": {
+        "telegramApi": {
+          "id": "QqupLnD9GR3AqBzg",
+          "name": "Telegram account TetrisfahadBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "sum",
+              "field": "Amount"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        1088,
+        3296
+      ],
+      "id": "b5c4810b-4ed6-4b03-8733-d1516fd20a06",
+      "name": "Summarize",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Upload Photos",
+        "height": 544,
+        "width": 1904,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        1104
+      ],
+      "id": "f5984361-e391-40c4-a201-679d55e06884",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Start message",
+        "height": 272,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        800
+      ],
+      "id": "551e9b29-5e9c-4718-ad6d-067dfae34f24",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Record receipt",
+        "height": 304,
+        "width": 1008,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        2288
+      ],
+      "id": "5431d7e2-4bb9-41f9-893d-c2e2d70de867",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Delete Receipt\n",
+        "height": 448,
+        "width": 912,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        2672
+      ],
+      "id": "90000357-481f-45c1-b224-b282647bee2a",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Today's expenses",
+        "height": 352,
+        "width": 848,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        3168
+      ],
+      "id": "46ea33a2-f8d0-4c55-9ea3-52ad1cf5ce63",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Start",
+        "height": 384,
+        "width": 784,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        1568
+      ],
+      "id": "32e06de8-1b44-43f5-a738-a04d594b08cd",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "=Track your expenses automatically\n\nSend a photo or PDF of a receipt, and I will identify:\n\n- the date\n- the merchant\n- the total amount\n- the category\n\nThen I’ll save everything to your expense database.\n\nJust send a receipt and I’ll handle the rest📄 ",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        880
+      ],
+      "id": "ba103f68-58d1-444e-aaa7-c5fb196b2823",
+      "name": "Start",
+      "webhookId": "536b851a-4962-4829-9773-f0636f1fbd32",
+      "credentials": {
+        "telegramApi": {
+          "id": "PJtqyBhcxPAG75Fq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "=*📋 Please confirm:*\n\n🏪 Merchant: *{{ $json.Merchant }}*\n💰 Amount: *${{ $json.Amount }}*\n📁 Category: *{{ $json.Category }}*\n📅 Date: *{{ $json.Date }}*\n\nIs this correct?",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Correct✅",
+                    "additionalFields": {
+                      "callback_data": "=record_{{ $('Upload photo').item.json.id }}"
+                    }
+                  },
+                  {
+                    "text": "Delete❌",
+                    "additionalFields": {
+                      "callback_data": "=delete_{{ $('Upload photo').item.json.id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2368,
+        1280
+      ],
+      "id": "7be4a0dc-4b70-4da9-9b62-ef0220aec24d",
+      "name": "Send ingredient list",
+      "webhookId": "08f5a346-7d9f-4013-9167-01af0d5d7ed4",
+      "credentials": {
+        "telegramApi": {
+          "id": "PJtqyBhcxPAG75Fq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9e873a45-0a56-4b28-ab23-a415d5bbdcd2",
+              "leftValue": "={{ $json.callback_query.message.chat.id }}",
+              "rightValue": null,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cadd9a19-84d8-47c6-b074-901ebb55cd67",
+              "leftValue": "={{ $json.message.from.id }}",
+              "rightValue": 8104272555,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        1696
+      ],
+      "id": "8b5adad3-9566-4597-b836-03ace5ddc3a1",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get data from the “Telegram Trigger” node\nconst telegramData = $('Telegram Trigger').item.json;\n\n// Get an array of photos\nconst photos = telegramData.message.photo;\n\n// If no photo is found, return an empty result\nif (!photos || photos.length === 0) {\n  return { json: { error: 'No photos found' } };\n}\n\n//Find the photo with the maximum width\nconst highestResPhoto = photos.reduce((max, photo) => {\n  return photo.width > max.width ? photo : max;\n}, photos[0]);\n\n// Return ONLY the selected photo\nreturn {\n  json: highestResPhoto\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        1296
+      ],
+      "id": "54782b3c-b053-44e2-b3e7-fba2ff678281",
+      "name": "Top photo1"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {
+          "chatIds": "8104272555"
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -48,
+        1696
+      ],
+      "id": "48d01c87-f06c-433f-85e9-88bfc24191de",
+      "name": "Telegram Trigger",
+      "webhookId": "7db0a103-a451-4edb-8be9-7e1cb165a8da",
+      "credentials": {
+        "telegramApi": {
+          "id": "QqupLnD9GR3AqBzg",
+          "name": "Telegram account TetrisfahadBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1840,
+        1280
+      ],
+      "id": "a65f2323-2bb5-41c3-8a9b-8df2fd376b7d",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+          "mode": "list",
+          "cachedResultName": "Receipts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1058728008,
+          "mode": "list",
+          "cachedResultName": "Temporary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=1058728008"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ID",
+              "lookupValue": "={{ $json.callback_query.data.replace(/^.*?_/, '') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        2368
+      ],
+      "id": "8a5d8d6b-88d6-4051-ba27-9c1b2bcd3d39",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+          "mode": "list",
+          "cachedResultName": "Receipts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Receipts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $json.ID }}",
+            "Date": "={{ $json.Date }}",
+            "Merchant": "={{ $json.Merchant }}",
+            "Amount": "={{ $json.Amount }}",
+            "Category": "={{ $json.Category }}",
+            "Link": "={{ $json.Link }}",
+            "Chat ID": "={{ $json['Chat ID'] }}"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Merchant",
+              "displayName": "Merchant",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Chat ID",
+              "displayName": "Chat ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1088,
+        2368
+      ],
+      "id": "0f4b7360-dd05-4748-ade0-eb616c74b89f",
+      "name": "Append or update row in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+          "mode": "list",
+          "cachedResultName": "Receipts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1058728008,
+          "mode": "list",
+          "cachedResultName": "Temporary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=1058728008"
+        },
+        "startIndex": "={{ $('Get row(s) in sheet').item.json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1344,
+        2368
+      ],
+      "id": "3c440d4e-77be-4718-b875-b79a8a63a865",
+      "name": "Delete rows or columns from sheet"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.callback_query.from.id }}",
+        "text": "=✅ Receipt for *{{ $('Append or update row in sheet').item.json.Amount }}* from *{{ $('Append or update row in sheet').item.json.Merchant }}* has been recorded",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1600,
+        2368
+      ],
+      "id": "5e368397-e664-4420-93ac-917bba1f5113",
+      "name": "Receipt recorded",
+      "webhookId": "9d7cc8c8-56a5-45f3-90e8-a7908e0da536",
+      "credentials": {
+        "telegramApi": {
+          "id": "PJtqyBhcxPAG75Fq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+          "mode": "list",
+          "cachedResultName": "Receipts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1058728008,
+          "mode": "list",
+          "cachedResultName": "Temporary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=1058728008"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ID",
+              "lookupValue": "={{ $json.callback_query.data.replace(/^.*?_/, '') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        2800
+      ],
+      "id": "585f6fab-1cc1-4f76-ab58-26792d830f60",
+      "name": "Get row(s) in sheet1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7118a6d0-a2d3-420a-bcf4-7caf9802f467",
+              "leftValue": "={{ $json.row_number }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1040,
+        2800
+      ],
+      "id": "35487ba0-2c3b-4a39-9306-dc75ca3ba476",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+          "mode": "list",
+          "cachedResultName": "Receipts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1058728008,
+          "mode": "list",
+          "cachedResultName": "Temporary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=1058728008"
+        },
+        "startIndex": "={{ $('If3').item.json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1488,
+        2736
+      ],
+      "id": "de0d8d30-ce21-40f3-a6d9-eb4ed1290797",
+      "name": "Delete rows or columns from sheet1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.callback_query.from.id }}",
+        "text": "=🟠 Receipt has already been deleted",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1280,
+        2928
+      ],
+      "id": "c4726f4f-3fe5-43a1-aec3-30ee53a65244",
+      "name": "Receipt already deleted",
+      "webhookId": "d59669e2-34c6-437c-86fc-472453e333d1",
+      "credentials": {
+        "telegramApi": {
+          "id": "PJtqyBhcxPAG75Fq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.callback_query.from.id }}",
+        "text": "=❌ Receipt for *{{ $json.Amount }}* from *{{ $json.Merchant }}* has been deleted",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1280,
+        2736
+      ],
+      "id": "f0900b0f-ba85-40e6-b67e-a9e047548aba",
+      "name": "Delete Receipt",
+      "webhookId": "729fb1b6-1ae6-4470-b2f1-4e7c3c309154",
+      "credentials": {
+        "telegramApi": {
+          "id": "PJtqyBhcxPAG75Fq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+          "mode": "list",
+          "cachedResultName": "Receipts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Receipts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Date",
+              "lookupValue": "={{ $now.format('yyyy-MM-dd') }}"
+            },
+            {
+              "lookupColumn": "=Chat ID",
+              "lookupValue": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        864,
+        3296
+      ],
+      "id": "cbf9cba6-259f-4ba0-8f92-c6d3e491290f",
+      "name": "Get row(s) in sheet2"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "=📕 Today you spent ${{ $json.sum_Amount }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1312,
+        3296
+      ],
+      "id": "01f68ece-9fa7-41d5-ad57-11d917d32b25",
+      "name": "Today's expenses",
+      "webhookId": "0810fe93-deca-4d4c-9e16-a644cf3feff4",
+      "credentials": {
+        "telegramApi": {
+          "id": "PJtqyBhcxPAG75Fq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3-flash-preview"
+        },
+        "text": "=You are a receipt/document extraction engine.\n\nTASK  \nAnalyze the provided image or document and extract only the fields listed below.\n\nIMPORTANT  \n- Do NOT guess or invent data.\n- If a field is not clearly present in the document, return null.\n- Return ONLY valid JSON. No explanations, no markdown, no extra text.\n\nFIELDS TO EXTRACT  \n1) date — transaction date in ISO format: YYYY-MM-DD  \n2) merchant — merchant / store / business name  \n3) amount — final total amount paid (number, not string)  \n4) category — choose ONE from the allowed list\n\nCATEGORY LIST  \n[\"Groceries\",\"Restaurant\",\"Coffee\",\"Fuel\",\"Transport\",\"Shopping\",\"Health\",\"Education\",\"Home\",\"Entertainment\",\"Travel\",\"Subscription\",\"Utilities\",\"Business\",\"Other\"]\n\nRULES  \n- amount must be the FINAL total paid.  \n- Prefer lines like: TOTAL, GRAND TOTAL, AMOUNT DUE, BALANCE DUE.  \n- Do NOT use subtotal as amount.  \n- If multiple totals exist and it is unclear which is final, return amount = null.  \n- date must be taken only from the document. If unclear or missing, return null.  \n- merchant must be a clean name (remove terminal IDs, card numbers, extra text).  \n- category must be selected only if it is obvious from the merchant or document context.  \n- If category is not clear, use \"Other\".\n\nOUTPUT FORMAT (STRICT)  \n{\n  \"date\": \"YYYY-MM-DD or null\",\n  \"merchant\": \"string or null\",\n  \"amount\": 0.00,\n  \"category\": \"one of the allowed categories\",\n  \"confidence\": 0.0\n}\n\nCONFIDENCE  \nReturn a number from 0 to 1 based on how clearly date, merchant, and amount were identified.\n\nPROCESS THE FILE AND RETURN ONLY JSON.\n",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        1808
+      ],
+      "id": "cd6b5af8-94fe-4480-a5e4-14ed1154dc3d",
+      "name": "Analyze document",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SCJtGPnc30ikBHCU",
+          "name": "Google Gemini(PaLM) Api account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        1888
+      ],
+      "id": "d3452c26-e9ef-4bcb-812a-aeb9a47c1480",
+      "name": "Get a file1",
+      "webhookId": "d8d795ad-58ec-4d8c-8a4a-92f98ca9ed13",
+      "credentials": {
+        "telegramApi": {
+          "id": "PJtqyBhcxPAG75Fq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "=*📋 Please confirm:*\n\n🏪 Merchant: *{{ $json.Merchant }}*\n💰 Amount: *${{ $json.Amount }}*\n📁 Category: *{{ $json.Category }}*\n📅 Date: *{{ $json.Date }}*\n\nIs this correct?",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Correct✅",
+                    "additionalFields": {
+                      "callback_data": "=record_{{ $('Upload document').item.json.id }}"
+                    }
+                  },
+                  {
+                    "text": "Delete❌",
+                    "additionalFields": {
+                      "callback_data": "=delete_{{ $('Upload document').item.json.id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2208,
+        1872
+      ],
+      "id": "e204d990-a10a-4f40-9b40-08821770efa6",
+      "name": "Send ingredient list1",
+      "webhookId": "08f5a346-7d9f-4013-9167-01af0d5d7ed4",
+      "credentials": {
+        "telegramApi": {
+          "id": "PJtqyBhcxPAG75Fq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+          "mode": "list",
+          "cachedResultName": "Receipts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1058728008,
+          "mode": "list",
+          "cachedResultName": "Temporary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=1058728008"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.parsed.date }}",
+            "Merchant": "={{ $json.parsed.merchant }}",
+            "Amount": "={{ $json.parsed.amount }}",
+            "Category": "={{ $json.parsed.category }}",
+            "Link": "=https://drive.google.com/file/d/{{ $('Upload document').item.json.id }}/view",
+            "ID": "={{ $('Upload document').item.json.id }}",
+            "Chat ID": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Merchant",
+              "displayName": "Merchant",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Chat ID",
+              "displayName": "Chat ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1952,
+        1872
+      ],
+      "id": "c97a8c1b-1c3a-466d-a4d0-83d9c059487a",
+      "name": "Append row in sheet1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1680,
+        1872
+      ],
+      "id": "dc6912f6-1e45-4ec6-abd9-507d77c052aa",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "content": "## Upload Documents",
+        "height": 528,
+        "width": 1600,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        1696
+      ],
+      "id": "d6dbdbbe-c578-4108-94e8-22f709466fa9",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7778a716-5388-4ebe-9069-dcd9e8da9cdf",
+              "name": "=parsed",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1376,
+        1808
+      ],
+      "id": "d8cfca6c-e6fa-4fab-8fe4-9b853d882c8e",
+      "name": "Parse document"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7778a716-5388-4ebe-9069-dcd9e8da9cdf",
+              "name": "=parsed",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1552,
+        1216
+      ],
+      "id": "91d1f996-2e55-4815-bd97-c7ea5174ee44",
+      "name": "Parse photo"
+    },
+    {
+      "parameters": {
+        "name": "=Receipt {{ $now }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1xzkjTGcQMJ94biazGPg-aUj-F21Z3oPP",
+          "mode": "list",
+          "cachedResultName": "Receipts",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1xzkjTGcQMJ94biazGPg-aUj-F21Z3oPP"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        2032
+      ],
+      "id": "f5239db3-eaeb-45ef-b920-9c5cc7bca3a4",
+      "name": "Upload document",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9aNcf8IUAb7n5gH2",
+          "name": "Google Drive account3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1360,
+        2032
+      ],
+      "id": "9068a95d-4d28-4e85-b2f6-554b254971ec",
+      "name": "Share document",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9aNcf8IUAb7n5gH2",
+          "name": "Google Drive account3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=Receipt {{ $now }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "root",
+          "mode": "list",
+          "cachedResultName": "/ (Root folder)",
+          "cachedResultUrl": "https://drive.google.com/drive"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1296,
+        1408
+      ],
+      "id": "96c83ca2-c5ce-4653-91af-e71488ac84c4",
+      "name": "Upload photo",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9aNcf8IUAb7n5gH2",
+          "name": "Google Drive account3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1552,
+        1408
+      ],
+      "id": "8e4c8fd6-db96-45fb-bbd6-37133859851f",
+      "name": "Share photo",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9aNcf8IUAb7n5gH2",
+          "name": "Google Drive account3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Alternative",
+        "height": 320,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        1216
+      ],
+      "id": "afc9c656-6a8f-408a-bab0-ad7655bd7fb6",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3-flash-preview"
+        },
+        "text": "=You are a receipt/document extraction engine.\n\nTASK  \nAnalyze the provided image or document and extract only the fields listed below.\n\nIMPORTANT  \n- Do NOT guess or invent data.\n- If a field is not clearly present in the document, return null.\n- Return ONLY valid JSON. No explanations, no markdown, no extra text.\n\nFIELDS TO EXTRACT  \n1) date — transaction date in ISO format: YYYY-MM-DD  \n2) merchant — merchant / store / business name  \n3) amount — final total amount paid (number, not string)  \n4) category — choose ONE from the allowed list\n\nCATEGORY LIST  \n[\"Groceries\",\"Restaurant\",\"Coffee\",\"Fuel\",\"Transport\",\"Shopping\",\"Health\",\"Education\",\"Home\",\"Entertainment\",\"Travel\",\"Subscription\",\"Utilities\",\"Business\",\"Other\"]\n\nRULES  \n- amount must be the FINAL total paid.  \n- Prefer lines like: TOTAL, GRAND TOTAL, AMOUNT DUE, BALANCE DUE.  \n- Do NOT use subtotal as amount.  \n- If multiple totals exist and it is unclear which is final, return amount = null.  \n- date must be taken only from the document. If unclear or missing, return null.  \n- merchant must be a clean name (remove terminal IDs, card numbers, extra text).  \n- category must be selected only if it is obvious from the merchant or document context.  \n- If category is not clear, use \"Other\".\n\nOUTPUT FORMAT (STRICT)  \nReturn ONLY raw JSON. Do NOT wrap it in triple backticks. No markdown.\n\n{\n  \"date\": \"YYYY-MM-DD or null\",\n  \"merchant\": \"string or null\",\n  \"amount\": 0.00,\n  \"category\": \"one of the allowed categories\",\n  \"confidence\": 0.0\n}\n\nCONFIDENCE  \nReturn a number from 0 to 1 based on how clearly date, merchant, and amount were identified.\n\nPROCESS THE FILE AND RETURN ONLY JSON.\n",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        1216
+      ],
+      "id": "4047a4e9-4853-418b-966e-412674c69838",
+      "name": "Analyze an image1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SCJtGPnc30ikBHCU",
+          "name": "Google Gemini(PaLM) Api account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7778a716-5388-4ebe-9069-dcd9e8da9cdf",
+              "name": "=parsed",
+              "value": "={{ $json.content }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3280,
+        1312
+      ],
+      "id": "95bfdc8c-3824-4567-a733-974b5cf24d4e",
+      "name": "Parse photo1"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+          "mode": "list",
+          "cachedResultName": "fahad",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1493351072,
+          "mode": "list",
+          "cachedResultName": "receipt",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1493351072"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.parsed.date }}",
+            "Merchant": "={{ $json.parsed.merchant }}",
+            "Amount": "={{ $json.parsed.amount }}",
+            "Category": "={{ $json.parsed.category }}",
+            "Link": "=https://drive.google.com/file/d/{{ $('Upload photo').item.json.id }}/view",
+            "ID": "={{ $('Upload photo').item.json.id }}",
+            "Chat ID": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Merchant",
+              "displayName": "Merchant",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Chat ID",
+              "displayName": "Chat ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2128,
+        1280
+      ],
+      "id": "34cdce0b-5332-4700-a9c6-28ec651bf003",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "PCxpSC9DINBUnDQT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Start",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Top photo1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Parse photo1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Upload photo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Analyze an image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Today's expenses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Top photo1": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Delete rows or columns from sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows or columns from sheet": {
+      "main": [
+        [
+          {
+            "node": "Receipt recorded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Delete Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Receipt already deleted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Receipt": {
+      "main": [
+        [
+          {
+            "node": "Delete rows or columns from sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file1": {
+      "main": [
+        [
+          {
+            "node": "Analyze document",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Send ingredient list1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze document": {
+      "main": [
+        [
+          {
+            "node": "Parse document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse document": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse photo": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload document": {
+      "main": [
+        [
+          {
+            "node": "Share document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share document": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Upload photo": {
+      "main": [
+        [
+          {
+            "node": "Share photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share photo": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Analyze an image1": {
+      "main": [
+        [
+          {
+            "node": "Parse photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send ingredient list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 644724888,
+          "message": {
+            "message_id": 5,
+            "from": {
+              "id": 8104272555,
+              "is_bot": false,
+              "first_name": "Fahad",
+              "last_name": "Jabbar",
+              "language_code": "en"
+            },
+            "chat": {
+              "id": 8104272555,
+              "first_name": "Fahad",
+              "last_name": "Jabbar",
+              "type": "private"
+            },
+            "date": 1768169377,
+            "photo": [
+              {
+                "file_id": "AgACAgQAAxkBAAMFaWQfoWoY54SZb5logipxywupPWcAAhYLaxvm3SFTAV062kWvkYQBAAMCAANzAAM4BA",
+                "file_unique_id": "AQADFgtrG-bdIVN4",
+                "file_size": 1072,
+                "width": 67,
+                "height": 90
+              },
+              {
+                "file_id": "AgACAgQAAxkBAAMFaWQfoWoY54SZb5logipxywupPWcAAhYLaxvm3SFTAV062kWvkYQBAAMCAANtAAM4BA",
+                "file_unique_id": "AQADFgtrG-bdIVNy",
+                "file_size": 15561,
+                "width": 240,
+                "height": 320
+              },
+              {
+                "file_id": "AgACAgQAAxkBAAMFaWQfoWoY54SZb5logipxywupPWcAAhYLaxvm3SFTAV062kWvkYQBAAMCAAN4AAM4BA",
+                "file_unique_id": "AQADFgtrG-bdIVN9",
+                "file_size": 68643,
+                "width": 600,
+                "height": 800
+              },
+              {
+                "file_id": "AgACAgQAAxkBAAMFaWQfoWoY54SZb5logipxywupPWcAAhYLaxvm3SFTAV062kWvkYQBAAMCAAN5AAM4BA",
+                "file_unique_id": "AQADFgtrG-bdIVN-",
+                "file_size": 93832,
+                "width": 960,
+                "height": 1280
+              }
+            ]
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "7795a7aa-12f6-4606-b86c-9c958f0c409b",
+  "activeVersionId": "7795a7aa-12f6-4606-b86c-9c958f0c409b",
+  "triggerCount": 1,
+  "shared": [
+    {
+      "updatedAt": "2026-01-11T19:53:52.216Z",
+      "createdAt": "2026-01-11T19:53:52.216Z",
+      "role": "workflow:owner",
+      "workflowId": "kjn7uG7Vysi8bFem93R8n",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2026-01-11T22:22:38.908Z",
+    "createdAt": "2026-01-11T22:21:32.080Z",
+    "versionId": "7795a7aa-12f6-4606-b86c-9c958f0c409b",
+    "workflowId": "kjn7uG7Vysi8bFem93R8n",
+    "nodes": [
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "19d2569e-e0b0-4e1b-9af0-aa03c0c9cb89",
+                      "leftValue": "={{ $json.message.text }}",
+                      "rightValue": "/start",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Start message"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.message.photo[0] }}",
+                      "rightValue": "",
+                      "operator": {
+                        "type": "object",
+                        "operation": "exists",
+                        "singleValue": true
+                      },
+                      "id": "f2520e2d-0416-4078-9ca2-c500e5930828"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Photo"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "af0035a5-5479-48c4-9ca1-1fd60d210ca3",
+                      "leftValue": "={{ $json.message.document }}",
+                      "rightValue": "",
+                      "operator": {
+                        "type": "object",
+                        "operation": "exists",
+                        "singleValue": true
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Document"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "67bb574b-7d9a-4bc6-8b53-29ec85558f65",
+                      "leftValue": "={{ $json.callback_query.data }}",
+                      "rightValue": "record",
+                      "operator": {
+                        "type": "string",
+                        "operation": "startsWith"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Record Receipt"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "ceb3c195-4bc9-4d6b-956d-3ae01d8aee4d",
+                      "leftValue": "={{ $json.callback_query.data }}",
+                      "rightValue": "delete",
+                      "operator": {
+                        "type": "string",
+                        "operation": "startsWith"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Delete Receipt"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "9a6795c6-22d5-4327-b671-58565a940900",
+                      "leftValue": "={{ $json.message.text }}",
+                      "rightValue": "/today",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Today's expenses"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.2,
+        "position": [
+          432,
+          1632
+        ],
+        "id": "55848a92-4948-44e7-84ea-fb7ecafcc5a7",
+        "name": "Switch"
+      },
+      {
+        "parameters": {
+          "resource": "image",
+          "operation": "analyze",
+          "modelId": {
+            "__rl": true,
+            "value": "chatgpt-4o-latest",
+            "mode": "list",
+            "cachedResultName": "CHATGPT-4O-LATEST"
+          },
+          "text": "=You are a receipt/document extraction engine.\n\nTASK  \nAnalyze the provided image or document and extract only the fields listed below.\n\nIMPORTANT  \n- Do NOT guess or invent data.\n- If a field is not clearly present in the document, return null.\n- Return ONLY valid JSON. No explanations, no markdown, no extra text.\n\nFIELDS TO EXTRACT  \n1) date — transaction date in ISO format: YYYY-MM-DD  \n2) merchant — merchant / store / business name  \n3) amount — final total amount paid (number, not string)  \n4) category — choose ONE from the allowed list\n\nCATEGORY LIST  \n[\"Groceries\",\"Restaurant\",\"Coffee\",\"Fuel\",\"Transport\",\"Shopping\",\"Health\",\"Education\",\"Home\",\"Entertainment\",\"Travel\",\"Subscription\",\"Utilities\",\"Business\",\"Other\"]\n\nRULES  \n- amount must be the FINAL total paid.  \n- Prefer lines like: TOTAL, GRAND TOTAL, AMOUNT DUE, BALANCE DUE.  \n- Do NOT use subtotal as amount.  \n- If multiple totals exist and it is unclear which is final, return amount = null.  \n- date must be taken only from the document. If unclear or missing, return null.  \n- merchant must be a clean name (remove terminal IDs, card numbers, extra text).  \n- category must be selected only if it is obvious from the merchant or document context.  \n- If category is not clear, use \"Other\".\n\nOUTPUT FORMAT (STRICT)  \n{\n  \"date\": \"YYYY-MM-DD or null\",\n  \"merchant\": \"string or null\",\n  \"amount\": 0.00,\n  \"category\": \"one of the allowed categories\",\n  \"confidence\": 0.0\n}\n\nCONFIDENCE  \nReturn a number from 0 to 1 based on how clearly date, merchant, and amount were identified.\n\nPROCESS THE FILE AND RETURN ONLY JSON.\n",
+          "inputType": "base64",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.openAi",
+        "typeVersion": 1.8,
+        "position": [
+          3104,
+          1312
+        ],
+        "id": "a8f49d13-81a2-4148-8458-5ecd30e47f2f",
+        "name": "Analyze image"
+      },
+      {
+        "parameters": {
+          "resource": "file",
+          "fileId": "={{ $json.file_id }}",
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1024,
+          1296
+        ],
+        "id": "ccef80f2-fdd7-4f27-8aa5-114e6cbdda01",
+        "name": "Get a file",
+        "webhookId": "d8d795ad-58ec-4d8c-8a4a-92f98ca9ed13",
+        "credentials": {
+          "telegramApi": {
+            "id": "QqupLnD9GR3AqBzg",
+            "name": "Telegram account TetrisfahadBot"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "fieldsToSummarize": {
+            "values": [
+              {
+                "aggregation": "sum",
+                "field": "Amount"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.summarize",
+        "typeVersion": 1.1,
+        "position": [
+          1088,
+          3296
+        ],
+        "id": "b5c4810b-4ed6-4b03-8733-d1516fd20a06",
+        "name": "Summarize",
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "content": "## Upload Photos",
+          "height": 544,
+          "width": 1904,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          768,
+          1104
+        ],
+        "id": "f5984361-e391-40c4-a201-679d55e06884",
+        "name": "Sticky Note1"
+      },
+      {
+        "parameters": {
+          "content": "## Start message",
+          "height": 272,
+          "width": 320
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          784,
+          800
+        ],
+        "id": "551e9b29-5e9c-4718-ad6d-067dfae34f24",
+        "name": "Sticky Note2"
+      },
+      {
+        "parameters": {
+          "content": "## Record receipt",
+          "height": 304,
+          "width": 1008,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          784,
+          2288
+        ],
+        "id": "5431d7e2-4bb9-41f9-893d-c2e2d70de867",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {
+          "content": "## Delete Receipt\n",
+          "height": 448,
+          "width": 912,
+          "color": 3
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          784,
+          2672
+        ],
+        "id": "90000357-481f-45c1-b224-b282647bee2a",
+        "name": "Sticky Note4"
+      },
+      {
+        "parameters": {
+          "content": "## Today's expenses",
+          "height": 352,
+          "width": 848,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          784,
+          3168
+        ],
+        "id": "46ea33a2-f8d0-4c55-9ea3-52ad1cf5ce63",
+        "name": "Sticky Note5"
+      },
+      {
+        "parameters": {
+          "content": "## Start",
+          "height": 384,
+          "width": 784,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -112,
+          1568
+        ],
+        "id": "32e06de8-1b44-43f5-a738-a04d594b08cd",
+        "name": "Sticky Note6"
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+          "text": "=Track your expenses automatically\n\nSend a photo or PDF of a receipt, and I will identify:\n\n- the date\n- the merchant\n- the total amount\n- the category\n\nThen I’ll save everything to your expense database.\n\nJust send a receipt and I’ll handle the rest📄 ",
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          880,
+          880
+        ],
+        "id": "ba103f68-58d1-444e-aaa7-c5fb196b2823",
+        "name": "Start",
+        "webhookId": "536b851a-4962-4829-9773-f0636f1fbd32",
+        "credentials": {
+          "telegramApi": {
+            "id": "PJtqyBhcxPAG75Fq",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+          "text": "=*📋 Please confirm:*\n\n🏪 Merchant: *{{ $json.Merchant }}*\n💰 Amount: *${{ $json.Amount }}*\n📁 Category: *{{ $json.Category }}*\n📅 Date: *{{ $json.Date }}*\n\nIs this correct?",
+          "replyMarkup": "inlineKeyboard",
+          "inlineKeyboard": {
+            "rows": [
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "Correct✅",
+                      "additionalFields": {
+                        "callback_data": "=record_{{ $('Upload photo').item.json.id }}"
+                      }
+                    },
+                    {
+                      "text": "Delete❌",
+                      "additionalFields": {
+                        "callback_data": "=delete_{{ $('Upload photo').item.json.id }}"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          2368,
+          1280
+        ],
+        "id": "7be4a0dc-4b70-4da9-9b62-ef0220aec24d",
+        "name": "Send ingredient list",
+        "webhookId": "08f5a346-7d9f-4013-9167-01af0d5d7ed4",
+        "credentials": {
+          "telegramApi": {
+            "id": "PJtqyBhcxPAG75Fq",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "9e873a45-0a56-4b28-ab23-a415d5bbdcd2",
+                "leftValue": "={{ $json.callback_query.message.chat.id }}",
+                "rightValue": null,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              },
+              {
+                "id": "cadd9a19-84d8-47c6-b074-901ebb55cd67",
+                "leftValue": "={{ $json.message.from.id }}",
+                "rightValue": 8104272555,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "or"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          160,
+          1696
+        ],
+        "id": "8b5adad3-9566-4597-b836-03ace5ddc3a1",
+        "name": "If2"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Get data from the “Telegram Trigger” node\nconst telegramData = $('Telegram Trigger').item.json;\n\n// Get an array of photos\nconst photos = telegramData.message.photo;\n\n// If no photo is found, return an empty result\nif (!photos || photos.length === 0) {\n  return { json: { error: 'No photos found' } };\n}\n\n//Find the photo with the maximum width\nconst highestResPhoto = photos.reduce((max, photo) => {\n  return photo.width > max.width ? photo : max;\n}, photos[0]);\n\n// Return ONLY the selected photo\nreturn {\n  json: highestResPhoto\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          800,
+          1296
+        ],
+        "id": "54782b3c-b053-44e2-b3e7-fba2ff678281",
+        "name": "Top photo1"
+      },
+      {
+        "parameters": {
+          "updates": [
+            "message",
+            "callback_query"
+          ],
+          "additionalFields": {
+            "chatIds": "8104272555"
+          }
+        },
+        "type": "n8n-nodes-base.telegramTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          -48,
+          1696
+        ],
+        "id": "48d01c87-f06c-433f-85e9-88bfc24191de",
+        "name": "Telegram Trigger",
+        "webhookId": "7db0a103-a451-4edb-8be9-7e1cb165a8da",
+        "credentials": {
+          "telegramApi": {
+            "id": "QqupLnD9GR3AqBzg",
+            "name": "Telegram account TetrisfahadBot"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineAll",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          1840,
+          1280
+        ],
+        "id": "a65f2323-2bb5-41c3-8a9b-8df2fd376b7d",
+        "name": "Merge"
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+            "mode": "list",
+            "cachedResultName": "Receipts",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1058728008,
+            "mode": "list",
+            "cachedResultName": "Temporary",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=1058728008"
+          },
+          "filtersUI": {
+            "values": [
+              {
+                "lookupColumn": "ID",
+                "lookupValue": "={{ $json.callback_query.data.replace(/^.*?_/, '') }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          848,
+          2368
+        ],
+        "id": "8a5d8d6b-88d6-4051-ba27-9c1b2bcd3d39",
+        "name": "Get row(s) in sheet"
+      },
+      {
+        "parameters": {
+          "operation": "appendOrUpdate",
+          "documentId": {
+            "__rl": true,
+            "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+            "mode": "list",
+            "cachedResultName": "Receipts",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "gid=0",
+            "mode": "list",
+            "cachedResultName": "Receipts",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=0"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "ID": "={{ $json.ID }}",
+              "Date": "={{ $json.Date }}",
+              "Merchant": "={{ $json.Merchant }}",
+              "Amount": "={{ $json.Amount }}",
+              "Category": "={{ $json.Category }}",
+              "Link": "={{ $json.Link }}",
+              "Chat ID": "={{ $json['Chat ID'] }}"
+            },
+            "matchingColumns": [
+              "ID"
+            ],
+            "schema": [
+              {
+                "id": "Date",
+                "displayName": "Date",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Merchant",
+                "displayName": "Merchant",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Amount",
+                "displayName": "Amount",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Category",
+                "displayName": "Category",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Link",
+                "displayName": "Link",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "ID",
+                "displayName": "ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Chat ID",
+                "displayName": "Chat ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1088,
+          2368
+        ],
+        "id": "0f4b7360-dd05-4748-ade0-eb616c74b89f",
+        "name": "Append or update row in sheet"
+      },
+      {
+        "parameters": {
+          "operation": "delete",
+          "documentId": {
+            "__rl": true,
+            "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+            "mode": "list",
+            "cachedResultName": "Receipts",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1058728008,
+            "mode": "list",
+            "cachedResultName": "Temporary",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=1058728008"
+          },
+          "startIndex": "={{ $('Get row(s) in sheet').item.json.row_number }}"
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1344,
+          2368
+        ],
+        "id": "3c440d4e-77be-4718-b875-b79a8a63a865",
+        "name": "Delete rows or columns from sheet"
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('Telegram Trigger').item.json.callback_query.from.id }}",
+          "text": "=✅ Receipt for *{{ $('Append or update row in sheet').item.json.Amount }}* from *{{ $('Append or update row in sheet').item.json.Merchant }}* has been recorded",
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1600,
+          2368
+        ],
+        "id": "5e368397-e664-4420-93ac-917bba1f5113",
+        "name": "Receipt recorded",
+        "webhookId": "9d7cc8c8-56a5-45f3-90e8-a7908e0da536",
+        "credentials": {
+          "telegramApi": {
+            "id": "PJtqyBhcxPAG75Fq",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+            "mode": "list",
+            "cachedResultName": "Receipts",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1058728008,
+            "mode": "list",
+            "cachedResultName": "Temporary",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=1058728008"
+          },
+          "filtersUI": {
+            "values": [
+              {
+                "lookupColumn": "ID",
+                "lookupValue": "={{ $json.callback_query.data.replace(/^.*?_/, '') }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          848,
+          2800
+        ],
+        "id": "585f6fab-1cc1-4f76-ab58-26792d830f60",
+        "name": "Get row(s) in sheet1",
+        "alwaysOutputData": true
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "7118a6d0-a2d3-420a-bcf4-7caf9802f467",
+                "leftValue": "={{ $json.row_number }}",
+                "rightValue": 0,
+                "operator": {
+                  "type": "number",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          1040,
+          2800
+        ],
+        "id": "35487ba0-2c3b-4a39-9306-dc75ca3ba476",
+        "name": "If3"
+      },
+      {
+        "parameters": {
+          "operation": "delete",
+          "documentId": {
+            "__rl": true,
+            "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+            "mode": "list",
+            "cachedResultName": "Receipts",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1058728008,
+            "mode": "list",
+            "cachedResultName": "Temporary",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=1058728008"
+          },
+          "startIndex": "={{ $('If3').item.json.row_number }}"
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1488,
+          2736
+        ],
+        "id": "de0d8d30-ce21-40f3-a6d9-eb4ed1290797",
+        "name": "Delete rows or columns from sheet1"
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('Telegram Trigger').item.json.callback_query.from.id }}",
+          "text": "=🟠 Receipt has already been deleted",
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1280,
+          2928
+        ],
+        "id": "c4726f4f-3fe5-43a1-aec3-30ee53a65244",
+        "name": "Receipt already deleted",
+        "webhookId": "d59669e2-34c6-437c-86fc-472453e333d1",
+        "credentials": {
+          "telegramApi": {
+            "id": "PJtqyBhcxPAG75Fq",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('Telegram Trigger').item.json.callback_query.from.id }}",
+          "text": "=❌ Receipt for *{{ $json.Amount }}* from *{{ $json.Merchant }}* has been deleted",
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1280,
+          2736
+        ],
+        "id": "f0900b0f-ba85-40e6-b67e-a9e047548aba",
+        "name": "Delete Receipt",
+        "webhookId": "729fb1b6-1ae6-4470-b2f1-4e7c3c309154",
+        "credentials": {
+          "telegramApi": {
+            "id": "PJtqyBhcxPAG75Fq",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+            "mode": "list",
+            "cachedResultName": "Receipts",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "gid=0",
+            "mode": "list",
+            "cachedResultName": "Receipts",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=0"
+          },
+          "filtersUI": {
+            "values": [
+              {
+                "lookupColumn": "Date",
+                "lookupValue": "={{ $now.format('yyyy-MM-dd') }}"
+              },
+              {
+                "lookupColumn": "=Chat ID",
+                "lookupValue": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          864,
+          3296
+        ],
+        "id": "cbf9cba6-259f-4ba0-8f92-c6d3e491290f",
+        "name": "Get row(s) in sheet2"
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+          "text": "=📕 Today you spent ${{ $json.sum_Amount }}",
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1312,
+          3296
+        ],
+        "id": "01f68ece-9fa7-41d5-ad57-11d917d32b25",
+        "name": "Today's expenses",
+        "webhookId": "0810fe93-deca-4d4c-9e16-a644cf3feff4",
+        "credentials": {
+          "telegramApi": {
+            "id": "PJtqyBhcxPAG75Fq",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "resource": "document",
+          "modelId": {
+            "__rl": true,
+            "value": "models/gemini-3-flash-preview",
+            "mode": "list",
+            "cachedResultName": "models/gemini-3-flash-preview"
+          },
+          "text": "=You are a receipt/document extraction engine.\n\nTASK  \nAnalyze the provided image or document and extract only the fields listed below.\n\nIMPORTANT  \n- Do NOT guess or invent data.\n- If a field is not clearly present in the document, return null.\n- Return ONLY valid JSON. No explanations, no markdown, no extra text.\n\nFIELDS TO EXTRACT  \n1) date — transaction date in ISO format: YYYY-MM-DD  \n2) merchant — merchant / store / business name  \n3) amount — final total amount paid (number, not string)  \n4) category — choose ONE from the allowed list\n\nCATEGORY LIST  \n[\"Groceries\",\"Restaurant\",\"Coffee\",\"Fuel\",\"Transport\",\"Shopping\",\"Health\",\"Education\",\"Home\",\"Entertainment\",\"Travel\",\"Subscription\",\"Utilities\",\"Business\",\"Other\"]\n\nRULES  \n- amount must be the FINAL total paid.  \n- Prefer lines like: TOTAL, GRAND TOTAL, AMOUNT DUE, BALANCE DUE.  \n- Do NOT use subtotal as amount.  \n- If multiple totals exist and it is unclear which is final, return amount = null.  \n- date must be taken only from the document. If unclear or missing, return null.  \n- merchant must be a clean name (remove terminal IDs, card numbers, extra text).  \n- category must be selected only if it is obvious from the merchant or document context.  \n- If category is not clear, use \"Other\".\n\nOUTPUT FORMAT (STRICT)  \n{\n  \"date\": \"YYYY-MM-DD or null\",\n  \"merchant\": \"string or null\",\n  \"amount\": 0.00,\n  \"category\": \"one of the allowed categories\",\n  \"confidence\": 0.0\n}\n\nCONFIDENCE  \nReturn a number from 0 to 1 based on how clearly date, merchant, and amount were identified.\n\nPROCESS THE FILE AND RETURN ONLY JSON.\n",
+          "inputType": "binary",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.googleGemini",
+        "typeVersion": 1,
+        "position": [
+          1104,
+          1808
+        ],
+        "id": "cd6b5af8-94fe-4480-a5e4-14ed1154dc3d",
+        "name": "Analyze document",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "SCJtGPnc30ikBHCU",
+            "name": "Google Gemini(PaLM) Api account fahad"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "resource": "file",
+          "fileId": "={{ $json.message.document.file_id }}",
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          816,
+          1888
+        ],
+        "id": "d3452c26-e9ef-4bcb-812a-aeb9a47c1480",
+        "name": "Get a file1",
+        "webhookId": "d8d795ad-58ec-4d8c-8a4a-92f98ca9ed13",
+        "credentials": {
+          "telegramApi": {
+            "id": "PJtqyBhcxPAG75Fq",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+          "text": "=*📋 Please confirm:*\n\n🏪 Merchant: *{{ $json.Merchant }}*\n💰 Amount: *${{ $json.Amount }}*\n📁 Category: *{{ $json.Category }}*\n📅 Date: *{{ $json.Date }}*\n\nIs this correct?",
+          "replyMarkup": "inlineKeyboard",
+          "inlineKeyboard": {
+            "rows": [
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "Correct✅",
+                      "additionalFields": {
+                        "callback_data": "=record_{{ $('Upload document').item.json.id }}"
+                      }
+                    },
+                    {
+                      "text": "Delete❌",
+                      "additionalFields": {
+                        "callback_data": "=delete_{{ $('Upload document').item.json.id }}"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          2208,
+          1872
+        ],
+        "id": "e204d990-a10a-4f40-9b40-08821770efa6",
+        "name": "Send ingredient list1",
+        "webhookId": "08f5a346-7d9f-4013-9167-01af0d5d7ed4",
+        "credentials": {
+          "telegramApi": {
+            "id": "PJtqyBhcxPAG75Fq",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg",
+            "mode": "list",
+            "cachedResultName": "Receipts",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1058728008,
+            "mode": "list",
+            "cachedResultName": "Temporary",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uSXkyI_-I2cEFdZ_l0rGUdygDDcVtj2OHSlovywIuXg/edit#gid=1058728008"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Date": "={{ $json.parsed.date }}",
+              "Merchant": "={{ $json.parsed.merchant }}",
+              "Amount": "={{ $json.parsed.amount }}",
+              "Category": "={{ $json.parsed.category }}",
+              "Link": "=https://drive.google.com/file/d/{{ $('Upload document').item.json.id }}/view",
+              "ID": "={{ $('Upload document').item.json.id }}",
+              "Chat ID": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Date",
+                "displayName": "Date",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Merchant",
+                "displayName": "Merchant",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Amount",
+                "displayName": "Amount",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Category",
+                "displayName": "Category",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Link",
+                "displayName": "Link",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "ID",
+                "displayName": "ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Chat ID",
+                "displayName": "Chat ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1952,
+          1872
+        ],
+        "id": "c97a8c1b-1c3a-466d-a4d0-83d9c059487a",
+        "name": "Append row in sheet1"
+      },
+      {
+        "parameters": {
+          "mode": "combine",
+          "combineBy": "combineAll",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          1680,
+          1872
+        ],
+        "id": "dc6912f6-1e45-4ec6-abd9-507d77c052aa",
+        "name": "Merge1"
+      },
+      {
+        "parameters": {
+          "content": "## Upload Documents",
+          "height": 528,
+          "width": 1600,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          784,
+          1696
+        ],
+        "id": "d6dbdbbe-c578-4108-94e8-22f709466fa9",
+        "name": "Sticky Note3"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "7778a716-5388-4ebe-9069-dcd9e8da9cdf",
+                "name": "=parsed",
+                "value": "={{ $json.content.parts[0].text }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          1376,
+          1808
+        ],
+        "id": "d8cfca6c-e6fa-4fab-8fe4-9b853d882c8e",
+        "name": "Parse document"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "7778a716-5388-4ebe-9069-dcd9e8da9cdf",
+                "name": "=parsed",
+                "value": "={{ $json.content.parts[0].text }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          1552,
+          1216
+        ],
+        "id": "91d1f996-2e55-4815-bd97-c7ea5174ee44",
+        "name": "Parse photo"
+      },
+      {
+        "parameters": {
+          "name": "=Receipt {{ $now }}",
+          "driveId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "My Drive"
+          },
+          "folderId": {
+            "__rl": true,
+            "value": "1xzkjTGcQMJ94biazGPg-aUj-F21Z3oPP",
+            "mode": "list",
+            "cachedResultName": "Receipts",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1xzkjTGcQMJ94biazGPg-aUj-F21Z3oPP"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleDrive",
+        "typeVersion": 3,
+        "position": [
+          1104,
+          2032
+        ],
+        "id": "f5239db3-eaeb-45ef-b920-9c5cc7bca3a4",
+        "name": "Upload document",
+        "credentials": {
+          "googleDriveOAuth2Api": {
+            "id": "9aNcf8IUAb7n5gH2",
+            "name": "Google Drive account3"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "share",
+          "fileId": {
+            "__rl": true,
+            "value": "={{ $json.id }}",
+            "mode": "id"
+          },
+          "permissionsUi": {
+            "permissionsValues": {
+              "role": "reader",
+              "type": "anyone"
+            }
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleDrive",
+        "typeVersion": 3,
+        "position": [
+          1360,
+          2032
+        ],
+        "id": "9068a95d-4d28-4e85-b2f6-554b254971ec",
+        "name": "Share document",
+        "credentials": {
+          "googleDriveOAuth2Api": {
+            "id": "9aNcf8IUAb7n5gH2",
+            "name": "Google Drive account3"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "name": "=Receipt {{ $now }}",
+          "driveId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "My Drive"
+          },
+          "folderId": {
+            "__rl": true,
+            "value": "root",
+            "mode": "list",
+            "cachedResultName": "/ (Root folder)",
+            "cachedResultUrl": "https://drive.google.com/drive"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleDrive",
+        "typeVersion": 3,
+        "position": [
+          1296,
+          1408
+        ],
+        "id": "96c83ca2-c5ce-4653-91af-e71488ac84c4",
+        "name": "Upload photo",
+        "credentials": {
+          "googleDriveOAuth2Api": {
+            "id": "9aNcf8IUAb7n5gH2",
+            "name": "Google Drive account3"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "share",
+          "fileId": {
+            "__rl": true,
+            "value": "={{ $json.id }}",
+            "mode": "id"
+          },
+          "permissionsUi": {
+            "permissionsValues": {
+              "role": "reader",
+              "type": "anyone"
+            }
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleDrive",
+        "typeVersion": 3,
+        "position": [
+          1552,
+          1408
+        ],
+        "id": "8e4c8fd6-db96-45fb-bbd6-37133859851f",
+        "name": "Share photo",
+        "credentials": {
+          "googleDriveOAuth2Api": {
+            "id": "9aNcf8IUAb7n5gH2",
+            "name": "Google Drive account3"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "content": "## Alternative",
+          "height": 320,
+          "width": 400
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          3040,
+          1216
+        ],
+        "id": "afc9c656-6a8f-408a-bab0-ad7655bd7fb6",
+        "name": "Sticky Note7"
+      },
+      {
+        "parameters": {
+          "resource": "image",
+          "operation": "analyze",
+          "modelId": {
+            "__rl": true,
+            "value": "models/gemini-3-flash-preview",
+            "mode": "list",
+            "cachedResultName": "models/gemini-3-flash-preview"
+          },
+          "text": "=You are a receipt/document extraction engine.\n\nTASK  \nAnalyze the provided image or document and extract only the fields listed below.\n\nIMPORTANT  \n- Do NOT guess or invent data.\n- If a field is not clearly present in the document, return null.\n- Return ONLY valid JSON. No explanations, no markdown, no extra text.\n\nFIELDS TO EXTRACT  \n1) date — transaction date in ISO format: YYYY-MM-DD  \n2) merchant — merchant / store / business name  \n3) amount — final total amount paid (number, not string)  \n4) category — choose ONE from the allowed list\n\nCATEGORY LIST  \n[\"Groceries\",\"Restaurant\",\"Coffee\",\"Fuel\",\"Transport\",\"Shopping\",\"Health\",\"Education\",\"Home\",\"Entertainment\",\"Travel\",\"Subscription\",\"Utilities\",\"Business\",\"Other\"]\n\nRULES  \n- amount must be the FINAL total paid.  \n- Prefer lines like: TOTAL, GRAND TOTAL, AMOUNT DUE, BALANCE DUE.  \n- Do NOT use subtotal as amount.  \n- If multiple totals exist and it is unclear which is final, return amount = null.  \n- date must be taken only from the document. If unclear or missing, return null.  \n- merchant must be a clean name (remove terminal IDs, card numbers, extra text).  \n- category must be selected only if it is obvious from the merchant or document context.  \n- If category is not clear, use \"Other\".\n\nOUTPUT FORMAT (STRICT)  \nReturn ONLY raw JSON. Do NOT wrap it in triple backticks. No markdown.\n\n{\n  \"date\": \"YYYY-MM-DD or null\",\n  \"merchant\": \"string or null\",\n  \"amount\": 0.00,\n  \"category\": \"one of the allowed categories\",\n  \"confidence\": 0.0\n}\n\nCONFIDENCE  \nReturn a number from 0 to 1 based on how clearly date, merchant, and amount were identified.\n\nPROCESS THE FILE AND RETURN ONLY JSON.\n",
+          "inputType": "binary",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.googleGemini",
+        "typeVersion": 1,
+        "position": [
+          1296,
+          1216
+        ],
+        "id": "4047a4e9-4853-418b-966e-412674c69838",
+        "name": "Analyze an image1",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "SCJtGPnc30ikBHCU",
+            "name": "Google Gemini(PaLM) Api account fahad"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "7778a716-5388-4ebe-9069-dcd9e8da9cdf",
+                "name": "=parsed",
+                "value": "={{ $json.content }}",
+                "type": "object"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3280,
+          1312
+        ],
+        "id": "95bfdc8c-3824-4567-a733-974b5cf24d4e",
+        "name": "Parse photo1"
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc",
+            "mode": "list",
+            "cachedResultName": "fahad",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1493351072,
+            "mode": "list",
+            "cachedResultName": "receipt",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hyyvmAZmflAGwHj7uJNvM0jZmw-o9HrFyXRmOYaKlzc/edit#gid=1493351072"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Date": "={{ $json.parsed.date }}",
+              "Merchant": "={{ $json.parsed.merchant }}",
+              "Amount": "={{ $json.parsed.amount }}",
+              "Category": "={{ $json.parsed.category }}",
+              "Link": "=https://drive.google.com/file/d/{{ $('Upload photo').item.json.id }}/view",
+              "ID": "={{ $('Upload photo').item.json.id }}",
+              "Chat ID": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Date",
+                "displayName": "Date",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Merchant",
+                "displayName": "Merchant",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Amount",
+                "displayName": "Amount",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Category",
+                "displayName": "Category",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Link",
+                "displayName": "Link",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "ID",
+                "displayName": "ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Chat ID",
+                "displayName": "Chat ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          2128,
+          1280
+        ],
+        "id": "34cdce0b-5332-4700-a9c6-28ec651bf003",
+        "name": "Append row in sheet",
+        "credentials": {
+          "googleApi": {
+            "id": "PCxpSC9DINBUnDQT",
+            "name": "Google Sheets account 2"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Switch": {
+        "main": [
+          [
+            {
+              "node": "Start",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Top photo1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Get a file1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Get row(s) in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Get row(s) in sheet1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Get row(s) in sheet2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Analyze image": {
+        "main": [
+          [
+            {
+              "node": "Parse photo1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get a file": {
+        "main": [
+          [
+            {
+              "node": "Upload photo",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Analyze an image1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Summarize": {
+        "main": [
+          [
+            {
+              "node": "Today's expenses",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If2": {
+        "main": [
+          [
+            {
+              "node": "Switch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Telegram Trigger": {
+        "main": [
+          [
+            {
+              "node": "If2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Top photo1": {
+        "main": [
+          [
+            {
+              "node": "Get a file",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge": {
+        "main": [
+          [
+            {
+              "node": "Append row in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet": {
+        "main": [
+          [
+            {
+              "node": "Append or update row in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Append or update row in sheet": {
+        "main": [
+          [
+            {
+              "node": "Delete rows or columns from sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Delete rows or columns from sheet": {
+        "main": [
+          [
+            {
+              "node": "Receipt recorded",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet1": {
+        "main": [
+          [
+            {
+              "node": "If3",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If3": {
+        "main": [
+          [
+            {
+              "node": "Delete Receipt",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Receipt already deleted",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Delete Receipt": {
+        "main": [
+          [
+            {
+              "node": "Delete rows or columns from sheet1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet2": {
+        "main": [
+          [
+            {
+              "node": "Summarize",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get a file1": {
+        "main": [
+          [
+            {
+              "node": "Analyze document",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Upload document",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Append row in sheet1": {
+        "main": [
+          [
+            {
+              "node": "Send ingredient list1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge1": {
+        "main": [
+          [
+            {
+              "node": "Append row in sheet1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Analyze document": {
+        "main": [
+          [
+            {
+              "node": "Parse document",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse document": {
+        "main": [
+          [
+            {
+              "node": "Merge1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse photo": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Upload document": {
+        "main": [
+          [
+            {
+              "node": "Share document",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Share document": {
+        "main": [
+          [
+            {
+              "node": "Merge1",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Upload photo": {
+        "main": [
+          [
+            {
+              "node": "Share photo",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Share photo": {
+        "main": [
+          [
+            {
+              "node": "Merge",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Analyze an image1": {
+        "main": [
+          [
+            {
+              "node": "Parse photo",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Append row in sheet": {
+        "main": [
+          [
+            {
+              "node": "Send ingredient list",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Muhammad Junaid mjunaidjbr@gmail.com",
+    "name": "Version 7795a7aa",
+    "description": "",
+    "autosaved": false
+  },
+  "tags": [
+    {
+      "updatedAt": "2025-12-18T22:45:36.348Z",
+      "createdAt": "2025-12-18T22:45:36.348Z",
+      "id": "68BQDAw1rVThUvvf",
+      "name": "AI Media Club"
+    }
+  ]
+}
