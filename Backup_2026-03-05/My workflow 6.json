@@ -1,0 +1,144 @@
+{
+  "updatedAt": "2026-02-07T03:18:35.600Z",
+  "createdAt": "2026-01-31T23:26:19.082Z",
+  "id": "Zhp0FyyIGddyv18YN7XW5",
+  "name": "My workflow 6",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "get video",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "file",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -16,
+        -32
+      ],
+      "id": "40b42204-e60f-4d6a-9ddd-2cf33a60707d",
+      "name": "On form submission",
+      "webhookId": "1f6c73c3-ab97-421e-b99a-0d98c6f3b2c2"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "=file",
+        "name": "={{ $json.file[0].filename }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1gPL_CPBQe4GuLEoV9iBaHZWEdRTv-RAN",
+          "mode": "list",
+          "cachedResultName": "recordings",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1gPL_CPBQe4GuLEoV9iBaHZWEdRTv-RAN"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        192,
+        -32
+      ],
+      "id": "9cdd6dfc-137e-4174-978c-d39292c122cb",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "MPuPYMmHL97x24bB",
+          "name": "engrsquad_app"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        400,
+        -32
+      ],
+      "id": "fc6cffd8-9a37-4cfc-afc4-d6fdf7c49842",
+      "name": "Share file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "MPuPYMmHL97x24bB",
+          "name": "engrsquad_app"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Share file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "1fd4d158-7913-4b11-91c5-cc0954f50741",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-31T23:26:19.082Z",
+      "createdAt": "2026-01-31T23:26:19.082Z",
+      "role": "workflow:owner",
+      "workflowId": "Zhp0FyyIGddyv18YN7XW5",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
