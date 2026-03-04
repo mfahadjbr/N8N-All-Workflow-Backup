@@ -1,0 +1,212 @@
+{
+  "updatedAt": "2026-02-25T21:07:53.964Z",
+  "createdAt": "2026-02-25T21:07:53.964Z",
+  "id": "EF_eKAskkiK3fmSJ9GJZu",
+  "name": "Google Classroom AI Solver - TOTAL FIX",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds"
+            }
+          ]
+        }
+      },
+      "id": "57ce5757-64d6-4caf-9023-030ae21f79a3",
+      "name": "⏰ Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -800,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "options": {}
+      },
+      "id": "82b68a32-f517-4fb8-860d-71ce20e51a5b",
+      "name": "📚 List Courses",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -608,
+        48
+      ],
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "z0MaLY8EijvmvxjX",
+          "name": "Google account -2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract the array so each course is a separate item\nreturn $input.first().json.courses.map(course => ({ json: course }));"
+      },
+      "id": "234a788f-3def-4449-a6eb-4d6b42f01ae3",
+      "name": "🧹 Format Courses",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a60c375b-ae0b-49d0-b40e-3848ced80060",
+      "name": "🔄 Loop Over Courses",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -208,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://classroom.googleapis.com/v1/courses/{{ $json.id }}/courseWork",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "options": {}
+      },
+      "id": "0ade072d-e05a-4fb3-bf03-7f8dcf630ff4",
+      "name": "📝 List Coursework",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "z0MaLY8EijvmvxjX",
+          "name": "Google account -2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "fawad.agent@gmail.com",
+        "toEmail": "fawadamin228@gmail.com",
+        "subject": "=✅ Solution: {{ $('🔄 Loop Over Courses').item.json.name }}",
+        "html": "Solution attached.",
+        "options": {}
+      },
+      "id": "3979c1e9-b913-4476-8f36-21358d93158e",
+      "name": "📧 Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        608,
+        0
+      ],
+      "webhookId": "14386476-e361-47e2-9bcd-cc421d99c244",
+      "credentials": {
+        "smtp": {
+          "id": "1ttlBQurfS0jdzjw",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "⏰ Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "📚 List Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📚 List Courses": {
+      "main": [
+        [
+          {
+            "node": "🧹 Format Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧹 Format Courses": {
+      "main": [
+        [
+          {
+            "node": "🔄 Loop Over Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Loop Over Courses": {
+      "main": [
+        [
+          {
+            "node": "📝 List Coursework",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 List Coursework": {
+      "main": [
+        [
+          {
+            "node": "📧 Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 Send Email": {
+      "main": [
+        [
+          {
+            "node": "🔄 Loop Over Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "8c423124-a0fb-4959-8e30-d164cb50a73f",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-02-25T21:07:53.964Z",
+      "createdAt": "2026-02-25T21:07:53.964Z",
+      "role": "workflow:owner",
+      "workflowId": "EF_eKAskkiK3fmSJ9GJZu",
+      "projectId": "kc5J6zSCV39C5czS"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
