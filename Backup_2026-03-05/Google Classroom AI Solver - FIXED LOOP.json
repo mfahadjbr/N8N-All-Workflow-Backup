@@ -1,0 +1,504 @@
+{
+  "updatedAt": "2026-02-25T20:48:13.736Z",
+  "createdAt": "2026-02-25T20:48:13.736Z",
+  "id": "nA63p1edp6pVIYwiE89GA",
+  "name": "Google Classroom AI Solver - FIXED LOOP",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds"
+            }
+          ]
+        }
+      },
+      "id": "efe4f557-115b-4bf0-928e-f6381b0431e5",
+      "name": "⏰ Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "id": "0acccd6d-54eb-41ab-afae-a6748dc3a444",
+      "name": "📚 List Courses",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1440,
+        128
+      ],
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "z0MaLY8EijvmvxjX",
+          "name": "Google account -2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "c405ce00-00d2-471d-bc58-7f0e689bc44f",
+      "name": "🔄 Loop Over Courses",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1200,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://classroom.googleapis.com/v1/courses/{{ $json.id }}/courseWork",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "id": "510d37e7-9036-4425-85d7-4b187fab1a97",
+      "name": "📝 List Coursework",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -960,
+        128
+      ],
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "z0MaLY8EijvmvxjX",
+          "name": "Google account -2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Filter to only new assignments since last run\nconst items = $input.all();\nconst staticData = $getWorkflowStaticData('global');\n\nif (!staticData.processedIds) {\n  staticData.processedIds = [];\n}\n\nconst results = [];\n\nfor (const item of items) {\n  const courseWork = item.json.courseWork || [];\n  const courseName = $('🔄 Loop Over Courses').item.json.name || 'Unknown Course';\n  const courseId = $('🔄 Loop Over Courses').item.json.id || '';\n\n  for (const assignment of courseWork) {\n    const assignmentId = assignment.id;\n\n    if (staticData.processedIds.includes(assignmentId)) {\n      continue;\n    }\n\n    staticData.processedIds.push(assignmentId);\n\n    if (staticData.processedIds.length > 500) {\n      staticData.processedIds = staticData.processedIds.slice(-500);\n    }\n\n    results.push({\n      json: {\n        assignmentId: assignmentId,\n        title: assignment.title || 'Untitled Assignment',\n        description: assignment.description || '',\n        courseName: courseName,\n        courseId: courseId,\n        hasMaterials: !!(assignment.materials && assignment.materials.length > 0),\n        materials: assignment.materials || [],\n        creationTime: assignment.creationTime || '',\n        updateTime: assignment.updateTime || '',\n        dueDate: assignment.dueDate || null,\n        workType: assignment.workType || 'ASSIGNMENT'\n      }\n    });\n  }\n}\n\nif (results.length === 0) {\n  results.push({ json: { noNewAssignments: true } });\n}\n\nreturn results;"
+      },
+      "id": "702b0abe-f59a-47ea-9db4-8c7fecefddb1",
+      "name": "🆕 Filter New Assignments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-no-new",
+              "leftValue": "={{ $json.noNewAssignments }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEqual"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1f7d874c-3383-4a57-83ac-63995d330cab",
+      "name": "❓ Has New Assignments?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-has-materials",
+              "leftValue": "={{ $json.hasMaterials }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equal"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "40604e7c-8b9a-479b-a989-2fab75690961",
+      "name": "🔀 Has Attachments?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.materials[0].driveFile ? 'https://www.googleapis.com/drive/v3/files/' + $json.materials[0].driveFile.driveFile.id + '/export?mimeType=text/plain' : ($json.materials[0].link ? $json.materials[0].link.url : '') }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "4f0efb5e-ec95-46e4-8911-b745fd24538c",
+      "name": "📎 Download File Content",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "z0MaLY8EijvmvxjX",
+          "name": "Google account -2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract assignment text when there are no file attachments\nconst item = $input.first().json;\n\nconst title = item.title || 'Untitled Assignment';\nconst description = item.description || 'No description provided.';\nconst courseName = item.courseName || 'Unknown Course';\n\nconst combinedText = `Course: ${courseName}\\nAssignment: ${title}\\n\\nDescription:\\n${description}`;\n\nreturn [{\n  json: {\n    ...item,\n    extractedText: combinedText,\n    fileContent: ''\n  }\n}];"
+      },
+      "id": "131b16a1-1590-4291-920f-845e441bb084",
+      "name": "📄 Extract Assignment Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst materialContent = item.data || item.fileContent || item.extractedText || '';\n\nlet prompt = `📚 COURSE: ${item.courseName}\\n📝 TITLE: ${item.title}\\n📋 DESCRIPTION: ${item.description}\\n📎 CONTENT: ${materialContent}`;\n\nreturn [{ json: { prompt, title: item.title, courseName: item.courseName } }];"
+      },
+      "id": "da542e85-65ec-4836-8d59-1b047f86cc4d",
+      "name": "🔗 Merge & Prepare AI Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "options": {
+          "systemMessage": "You are an expert academic assistant. Provide HTML response only."
+        }
+      },
+      "id": "e233d29e-2246-4b74-929c-e61ac2c3502b",
+      "name": "🤖 AI Agent – Solve Assignment",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "38b773ab-1bbf-4b87-80a2-0bb8f09b486d",
+      "name": "💬 Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        480,
+        320
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Cw0l00e1tXWZjnIk",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst aiSolution = item.output || 'No solution.';\nconst htmlDocument = `<html><body>${aiSolution}</body></html>`;\nconst binaryData = Buffer.from(htmlDocument, 'utf-8');\n\nreturn [{\n  json: { title: item.title || 'Solution' },\n  binary: { data: await this.helpers.prepareBinaryData(binaryData, 'solution.html', 'text/html') }\n}];"
+      },
+      "id": "2cdc44aa-e70d-4a84-99c4-b19ae7939968",
+      "name": "📄 Generate PDF (HTML)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "fawad.agent@gmail.com",
+        "toEmail": "fawadamin228@gmail.com",
+        "subject": "=✅ Solution: {{ $json.title }}",
+        "html": "Your assignment solution is attached.",
+        "options": {
+          "attachments": "data"
+        }
+      },
+      "id": "5ab15dbf-581f-4fe5-9637-8005ce93620c",
+      "name": "📧 Send Email with Solution",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        128
+      ],
+      "webhookId": "79cc2af1-534b-4206-9678-b9fe611b573a",
+      "credentials": {
+        "smtp": {
+          "id": "1ttlBQurfS0jdzjw",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "708b54c3-e889-44ee-80f3-b44edd26ea89",
+      "name": "🚫 Next Course / Finish",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        416
+      ]
+    }
+  ],
+  "connections": {
+    "⏰ Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "📚 List Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📚 List Courses": {
+      "main": [
+        [
+          {
+            "node": "🔄 Loop Over Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Loop Over Courses": {
+      "main": [
+        [
+          {
+            "node": "📝 List Coursework",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 List Coursework": {
+      "main": [
+        [
+          {
+            "node": "🆕 Filter New Assignments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🆕 Filter New Assignments": {
+      "main": [
+        [
+          {
+            "node": "❓ Has New Assignments?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "❓ Has New Assignments?": {
+      "main": [
+        [
+          {
+            "node": "🔀 Has Attachments?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🔄 Loop Over Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Has Attachments?": {
+      "main": [
+        [
+          {
+            "node": "📎 Download File Content",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📄 Extract Assignment Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📎 Download File Content": {
+      "main": [
+        [
+          {
+            "node": "🔗 Merge & Prepare AI Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📄 Extract Assignment Text": {
+      "main": [
+        [
+          {
+            "node": "🔗 Merge & Prepare AI Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔗 Merge & Prepare AI Prompt": {
+      "main": [
+        [
+          {
+            "node": "🤖 AI Agent – Solve Assignment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 AI Agent – Solve Assignment": {
+      "main": [
+        [
+          {
+            "node": "📄 Generate PDF (HTML)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💬 Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🤖 AI Agent – Solve Assignment",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📄 Generate PDF (HTML)": {
+      "main": [
+        [
+          {
+            "node": "📧 Send Email with Solution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 Send Email with Solution": {
+      "main": [
+        [
+          {
+            "node": "🔄 Loop Over Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "f6f02bc2-2e40-415a-b27e-1e258291bd8b",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-02-25T20:48:13.736Z",
+      "createdAt": "2026-02-25T20:48:13.736Z",
+      "role": "workflow:owner",
+      "workflowId": "nA63p1edp6pVIYwiE89GA",
+      "projectId": "kc5J6zSCV39C5czS"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
