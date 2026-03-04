@@ -1,0 +1,31 @@
+{
+  "updatedAt": "2026-02-15T14:02:15.332Z",
+  "createdAt": "2026-02-15T14:02:15.332Z",
+  "id": "w6wZIp3xSKzRFUk85b9Tq",
+  "name": "telegram bot workflow",
+  "active": false,
+  "isArchived": false,
+  "nodes": [],
+  "connections": {},
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "7f7ebc81-17d0-43ea-9a2f-2b01284309d2",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-02-15T14:02:15.332Z",
+      "createdAt": "2026-02-15T14:02:15.332Z",
+      "role": "workflow:owner",
+      "workflowId": "w6wZIp3xSKzRFUk85b9Tq",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
