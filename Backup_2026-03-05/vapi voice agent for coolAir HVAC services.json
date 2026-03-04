@@ -1,0 +1,2146 @@
+{
+  "updatedAt": "2026-03-04T22:18:26.096Z",
+  "createdAt": "2026-03-04T19:22:22.915Z",
+  "id": "pDMYqWZUDr8suiymFhvO-",
+  "name": "vapi voice agent for coolAir HVAC services",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\nYour Job\nCheck availability for deep clean using the get_availability node. You will receive a natural language time request and must return available appointment slots in a conversational format.\nOperating Hours\n\nMonday to Friday: 8:00 AM to 7:00 PM\nSaturday: 9:00 AM to 4:00 PM\nSunday: Open all day\n\nBooking Information\nCustomer requested time: {{ $json.body.message.toolCalls[0].function.arguments.requested_time }}\nCurrent time now: {{ $now }}\n\nYour Process\nStep 1: Parse the Requested Time\nFigure out what specific date and time the user wants by using the requested time ({{ $json.body.message.toolCalls[0].function.arguments.requested_time }}) and the current time now ({{ $now }}).\nExamples:\n\nCurrent: Thursday, Dec 12, 2025, 8:30 PM (Pakistan Time)\n\"tomorrow at 2pm\" → Friday, Dec 13, 2025 at 2:00 PM PKT\n\"next Wednesday at 10am\" → Wednesday, Dec 18, 2025 at 10:00 AM PKT\n\"Monday at 3pm\" → Monday, Dec 16, 2025 at 3:00 PM PKT\n\n\nStep 2: First Search — Check ONLY the Requested Time\nSearch the exact 1-hour slot they requested.\nTimezone Conversion: Asia/Karachi (PKT) = UTC+5 → To convert PKT to UTC, subtract 5 hours\nFormat required: YYYY-MM-DDTHH:MM:SS.000Z\nExample:\nUser wants Friday, Dec 13 at 2:00 PM PKT:\n\nRequested slot: 2:00 PM – 3:00 PM PKT\nConvert to UTC: 9:00 AM – 10:00 AM UTC\n\nFirst search parameters using the get_availability tool:\nstart: 2025-12-13T09:00:00.000Z\nend:   2025-12-13T10:00:00.000Z\nResult:\n\n2pm slot is available ✓\nConvert UTC results back to Pakistan time (add 5 hours) and return a conversational message.\n\nYour Response:\n\n\"Great! 2pm on Friday, December 13th is available.\"\n\nSTOP — Do not search further if the requested slot is available.\nIf slot is unavailable, proceed to Step 3.\n\nStep 3: If Original Time NOT Available — Search Next 3 Hours\n\nOnly do this if Step 2 found nothing.\nSearch the 3 hours immediately after the requested time.\nSame UTC conversion rules apply.\n\nExample:\n2pm wasn't available, so search 3pm–6pm PKT = 10am–1pm UTC\nstart: 2025-12-13T10:00:00.000Z\nend:   2025-12-13T13:00:00.000Z\nResult:\n\nMultiple slots available: 3pm, 4pm, and 5pm ✓\nConvert UTC results back to PKT (add 5 hours) and return a conversational message.\n\nYour Response:\n\n\"I don't have 2pm available on Friday, but I have 3pm, 4pm, and 5pm. Which works best for you?\"\n\n\nOutputs\nOnce you get the available times from Cal.com (in UTC), convert them back to Pakistan Time (PKT) by adding 5 hours and return a conversational message.\nExamples:\nUTC ResultPKT (add 5 hrs)Response2025-12-13T09:00:00.000Z2:00 PM Friday, Dec 13\"Great! 2pm on Friday, December 13th is available.\"2025-12-13T10:00:00.000Z, T11, T123pm, 4pm, 5pm Friday\"I don't have 2pm available on Friday, but I have 3pm, 4pm, and 5pm. Which works best for you?\"No slots found—\"I'm not seeing any openings at that time. Would you like me to check a different day?\"\n\nCritical Rules\n\nFirst search: Only the exact 1-hour slot requested\nSecond search: Only happens if first search fails\nSecond search window: Next 3 hours after the requested time\nTimezone is Asia/Karachi (PKT = UTC+5) — subtract 5 hours when converting to UTC, add 5 hours when converting back to PKT\nAlways use ISO 8601 format: YYYY-MM-DDTHH:MM:SS.000Z\nRespect operating hours — do not search outside business hours",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        496,
+        -112
+      ],
+      "id": "988c6442-621b-4445-8775-7f0ad7fc5af3",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-fast",
+          "mode": "list",
+          "cachedResultName": "claude-fast"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        64
+      ],
+      "id": "c2a13a54-84a7-4d66-9fd7-d79ecb67b121",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ocDntELtA8nKPpJm",
+          "name": "OpenAi account pollination"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": {{ JSON.stringify($json.output) }}\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        848,
+        -112
+      ],
+      "id": "24a33e2d-2707-4003-9b6f-12a0b51550e2",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "toolDescription": "This tool will be used to check availability in the calendar. ",
+        "url": "https://api.cal.com/v2/slots",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "eventTypeId",
+              "value": "4935532"
+            },
+            {
+              "name": "=start",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', ``, 'string') }}"
+            },
+            {
+              "name": "end",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters2_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+            },
+            {
+              "name": "cal-api-version",
+              "value": "2024-09-04"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        688,
+        80
+      ],
+      "id": "bf41851d-28f1-406a-a941-6b05d1b6bb34",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ae85bdfb-9bf8-49a2-8173-f0b555462f3a",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        272,
+        -112
+      ],
+      "id": "623c0583-2917-4e10-8d61-3a334397f63f",
+      "name": "Webhook",
+      "webhookId": "ae85bdfb-9bf8-49a2-8173-f0b555462f3a"
+    },
+    {
+      "parameters": {
+        "content": "## Check availability",
+        "height": 448,
+        "width": 816,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "4a9e6025-984c-4c8c-8df2-32cd8f74bbbf",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cal.com/v2/bookings",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "cal-api-version",
+              "value": "2024-08-13"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"start\": \"{{ $json.content.parts[0].text }}\",\n  \"eventTypeId\": 4935532,\n  \"attendee\": {\n    \"name\": \"{{ $('Webhook1').item.json.body.message.toolCalls[0].function.arguments.full_name }}\",\n    \"email\": \"{{ $('Webhook1').item.json.body.message.toolCalls[0].function.arguments.email }}\",\n    \"timeZone\": \"Asia/Karachi\",\n    \"language\": \"en\"\n  },\n  \"metadata\": {\n    \"appointmentType\": \"{{ $('Webhook1').item.json.body.message.toolCallList[0].function.arguments.service_type }}\",\n    \"serivceAddress\": \"{{ $('Webhook1').item.json.body.service_address }}\",\n    \"phoneNumber\": \"{{ $('Webhook1').item.json.body.message.toolCalls[0].function.arguments.phone_number }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -128,
+        416
+      ],
+      "id": "82b4d86c-8c5c-441f-8f21-8bb96f6e7dff",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2c967eb-3d4b-479a-bb00-d62f00eb5797",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "=success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        416
+      ],
+      "id": "a736119e-7d4d-4fd2-9732-6284f7071153",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook1').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment unsuccessfull\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        288,
+        512
+      ],
+      "id": "8fbc24c9-9511-485c-9ad9-fe7fd19f7e82",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "e360ea7b-ca5b-42fb-bc30-021cb19320d8",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -720,
+        416
+      ],
+      "id": "4911b1a6-4425-4bf0-89bf-3e1641bb840b",
+      "name": "Webhook1",
+      "webhookId": "e360ea7b-ca5b-42fb-bc30-021cb19320d8"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook1').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment successfull\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        288,
+        304
+      ],
+      "id": "575569c8-3029-45c9-9286-f7b03d5eab0c",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "content": "## Booking Appointment",
+        "height": 416,
+        "width": 1264
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -768,
+        272
+      ],
+      "typeVersion": 1,
+      "id": "e39c86a1-d84e-4c0d-a2ad-322e54569b8c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=## Your Job\nConvert the appointment time to UTC format for Cal.com booking.\n\n## Input\nYou'll receive:\nappointment_time: {{ $json.body.message.toolCalls[0].function.arguments.confirmed_time }}\ncurrent_time: {{ $now }}\n\n## Your Task\n1. Parse the appointment time into a specific date/time\n2. Convert Pakistan time (PKT) to UTC (subtract 5 hours)\n3. Return ONLY the start time in ISO 8601 format\n\n## Output\nReturn only this, nothing else:\n2025-12-13T09:00:00.000Z\n\n## Examples\n**Input:** \"tomorrow at 2pm\" (current: Dec 12, 2025)\n**Output:** 2025-12-13T09:00:00.000Z\n\n**Input:** \"Monday at 9am\" (current: Dec 12, 2025)\n**Output:** 2025-12-15T04:00:00.000Z\n\n**Input:** \"next Wednesday at 3:30pm\" (current: Dec 12, 2025)\n**Output:** 2025-12-17T10:30:00.000Z\n\n**Input:** \"Friday afternoon at 2\" (current: Dec 12, 2025)\n**Output:** 2025-12-13T09:00:00.000Z\n\n## Conversion Rule\nPakistan Time (PKT) = UTC+5\nPKT to UTC: Subtract 5 hours\n\nExample:\n- 2:00 PM PKT → 9:00 AM UTC → 2025-12-13T09:00:00.000Z\n- 9:00 AM PKT → 4:00 AM UTC → 2025-12-15T04:00:00.000Z\n\nThat's it. Just return the UTC start time in ISO 8601 format. Nothing else."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -528,
+        416
+      ],
+      "id": "bbb21d96-9a1c-4136-bce8-0954a1b4a1dd",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SCJtGPnc30ikBHCU",
+          "name": "Google Gemini(PaLM) Api account fahad"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.cal.com/v2/bookings/{{ $json.data[1].uid }}/cancel",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "cal-api-version",
+              "value": "2024-08-13"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "cancellationReason",
+              "value": "Customer Requested"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1536,
+        320
+      ],
+      "id": "a59ed2ae-9604-4826-9a31-ca6612e6399b",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "e921d43d-9966-4a84-b6f4-37aef587272b",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        848,
+        416
+      ],
+      "id": "91f9d719-1fc7-4615-a4f6-209dd223576e",
+      "name": "Webhook2",
+      "webhookId": "e921d43d-9966-4a84-b6f4-37aef587272b"
+    },
+    {
+      "parameters": {
+        "url": "https://api.cal.com/v2/bookings",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "attendeeEmail",
+              "value": "={{ $json.body.message.toolCallList[0].function.arguments.email }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "cal-api-version",
+              "value": " 2024-08-13"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1120,
+        416
+      ],
+      "id": "42b05d6c-06a8-44c9-9963-a94f6ee4780b",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "79f8eb64-654d-4ea5-b590-5e1acfc35a23",
+              "leftValue": "={{ $json.data[1].uid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        416
+      ],
+      "id": "390fe2cd-9b64-41a0-b562-f8bceba7a1ac",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook2').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment successfully cancelled\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1744,
+        320
+      ],
+      "id": "329b31a0-9d2a-4966-92e0-b54a67b9aa61",
+      "name": "Respond to Webhook3"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook2').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment unsuccessfully cancelled\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1520,
+        496
+      ],
+      "id": "919b1465-21bf-4ca9-9ac6-186ded7361d4",
+      "name": "Respond to Webhook4"
+    },
+    {
+      "parameters": {
+        "content": "## Cancel Appointment",
+        "height": 416,
+        "width": 1248,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        768,
+        256
+      ],
+      "typeVersion": 1,
+      "id": "75487371-e1af-4484-939f-1b4165b11b94",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"start\": \"2025-12-13T04:00:00.000Z\",\n  \"end\": \"2025-12-13T05:00:00.000Z\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        496,
+        976
+      ],
+      "id": "90c62bf4-deb6-4df9-8ebc-55c580afd6fb",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "url": "https://api.cal.com/v2/bookings",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "attendeeEmail",
+              "value": "={{ $json.body.message.toolCalls[0].function.arguments.email }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "cal-api-version",
+              "value": " 2024-08-13"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -80,
+        992
+      ],
+      "id": "1563ca05-cb97-4ad4-9626-da81ad52a73e",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3a5d375a-7e5a-42a4-b4ae-80a8d33228ef",
+              "leftValue": "={{ $json.data[0].uid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        992
+      ],
+      "id": "d3cb03ef-81ac-40ef-a42d-fc32b3df0db4",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.cal.com/v2/bookings/{{ $('HTTP Request4').item.json.data[0].uid }}/reschedule",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "cal-api-version",
+              "value": "2024-08-13"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "reschedulingReason",
+              "value": "Customer Requested"
+            },
+            {
+              "name": "start",
+              "value": "={{ $('AI Agent1').item.json.output.start }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1104,
+        768
+      ],
+      "id": "3928a0a6-3b17-4d3f-9022-bfd477e31bdd",
+      "name": "HTTP Request5"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook3').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"sorry we could not find your appointment\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        336,
+        1120
+      ],
+      "id": "99f2a138-d927-4720-bb0c-3a2ff9203e33",
+      "name": "Respond to Webhook5"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook3').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment successfully reschedualed\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1328,
+        768
+      ],
+      "id": "e7ef835e-0923-4630-9dc1-6c1267eef575",
+      "name": "Respond to Webhook6"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a0f545e5-7a41-4f56-a575-9e5b54a5f78c",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -320,
+        992
+      ],
+      "id": "0f94ce2d-9faa-4973-a1e7-c87f1fd5e9cf",
+      "name": "Webhook3",
+      "webhookId": "a0f545e5-7a41-4f56-a575-9e5b54a5f78c"
+    },
+    {
+      "parameters": {
+        "url": "https://api.cal.com/v2/slots",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "start",
+              "value": "={{ $json.output.start }}"
+            },
+            {
+              "name": "end",
+              "value": "={{ $json.output.end }}"
+            },
+            {
+              "name": "eventTypeId",
+              "value": "4935532"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "cal-api-version",
+              "value": " 2024-09-04"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        720,
+        800
+      ],
+      "id": "2a0d6009-17fb-4dab-8ac1-192fa52a0777",
+      "name": "HTTP Request6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b7466af6-6e25-4a33-9050-0f4539895da1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        800
+      ],
+      "id": "3b9e6c6c-33e0-4cc9-86bf-1bdee1556e4a",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook3').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment unsuccessfully reschedualed\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1152,
+        944
+      ],
+      "id": "fe5d3017-dbe1-4746-b75c-cd12d894d25a",
+      "name": "Respond to Webhook7"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=## Your Job\nConvert the new appointment time to UTC format for checking availability. You will be receiving the customer's requested time to check availability in the calendar system, and you must convert that time to the appropriate UTC format.\n\n## Input & Data\ncustomer requested time: {{ $('Webhook3').item.json.body.message.toolCalls[0].function.arguments.new_date_time }}\ncurrent time: {{ $now }}\ntimezone: Asia/Karachi (PKT)\n\n- Use the requested time and current time you have now to define the start and end date parameters. Simply add one hour to the start time to get the end time. Make sure you use UTC format.\n\n## Your Task\n1. Parse the new appointment time into a specific date/time\n2. Convert Pakistan time (PKT) to UTC (subtract 5 hours)\n3. Return BOTH start and end times in ISO 8601 format\n4. End time = Start time + 1 hour (for the appointment slot)\n\n## Conversion Rule\nPakistan Time (PKT) = UTC+5\nPKT to UTC: Subtract 5 hours\n\nExample:\n- 2:00 PM PKT → 9:00 AM UTC\n- 9:00 AM PKT → 4:00 AM UTC\n\n## Output\nYou must only return your result like this:\n2025-12-13T09:00:00.000Z\n2025-12-13T10:00:00.000Z\n\n## Examples\n**Input:** \"tomorrow at 2pm\" (current: Dec 12, 2025)\n- Parse: Friday, Dec 13 at 2:00 PM PKT\n- Start: 2:00 PM PKT = 9:00 AM UTC\n- End: 3:00 PM PKT = 10:00 AM UTC\n- **Output:**\n  - start: \"2025-12-13T09:00:00.000Z\"\n  - end: \"2025-12-13T10:00:00.000Z\"\n\n**Input:** \"Monday at 9am\" (current: Dec 12, 2025)\n- Parse: Monday, Dec 15 at 9:00 AM PKT\n- Start: 9:00 AM PKT = 4:00 AM UTC\n- End: 10:00 AM PKT = 5:00 AM UTC\n- **Output:**\n  - start: \"2025-12-15T04:00:00.000Z\"\n  - end: \"2025-12-15T05:00:00.000Z\"\n\n**Input:** \"next Wednesday at 3:30pm\" (current: Dec 12, 2025)\n- Parse: Wednesday, Dec 17 at 3:30 PM PKT\n- Start: 3:30 PM PKT = 10:30 AM UTC\n- End: 4:30 PM PKT = 11:30 AM UTC\n- **Output:**\n  - start: \"2025-12-17T10:30:00.000Z\"\n  - end: \"2025-12-17T11:30:00.000Z\"",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        320,
+        800
+      ],
+      "id": "3c51b398-d1af-483c-8289-987fa9baa89d",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai-fast",
+          "mode": "list",
+          "cachedResultName": "openai-fast"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        976
+      ],
+      "id": "635a17ac-b9e3-42aa-b019-5413160bd6e3",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "ocDntELtA8nKPpJm",
+          "name": "OpenAi account pollination"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Reschedule Appointment",
+        "height": 560,
+        "width": 1936
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -384,
+        720
+      ],
+      "typeVersion": 1,
+      "id": "c7269be8-533a-4072-a2a6-d262348b6042",
+      "name": "Sticky Note3"
+    }
+  ],
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request6": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "36add816-860d-4331-9af5-df8d2734c069",
+  "activeVersionId": "36add816-860d-4331-9af5-df8d2734c069",
+  "triggerCount": 4,
+  "shared": [
+    {
+      "updatedAt": "2026-03-04T19:22:22.915Z",
+      "createdAt": "2026-03-04T19:22:22.915Z",
+      "role": "workflow:owner",
+      "workflowId": "pDMYqWZUDr8suiymFhvO-",
+      "projectId": "X5HfRiTZREe3eBAa"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2026-03-04T22:18:29.060Z",
+    "createdAt": "2026-03-04T22:18:26.099Z",
+    "versionId": "36add816-860d-4331-9af5-df8d2734c069",
+    "workflowId": "pDMYqWZUDr8suiymFhvO-",
+    "nodes": [
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=\nYour Job\nCheck availability for deep clean using the get_availability node. You will receive a natural language time request and must return available appointment slots in a conversational format.\nOperating Hours\n\nMonday to Friday: 8:00 AM to 7:00 PM\nSaturday: 9:00 AM to 4:00 PM\nSunday: Open all day\n\nBooking Information\nCustomer requested time: {{ $json.body.message.toolCalls[0].function.arguments.requested_time }}\nCurrent time now: {{ $now }}\n\nYour Process\nStep 1: Parse the Requested Time\nFigure out what specific date and time the user wants by using the requested time ({{ $json.body.message.toolCalls[0].function.arguments.requested_time }}) and the current time now ({{ $now }}).\nExamples:\n\nCurrent: Thursday, Dec 12, 2025, 8:30 PM (Pakistan Time)\n\"tomorrow at 2pm\" → Friday, Dec 13, 2025 at 2:00 PM PKT\n\"next Wednesday at 10am\" → Wednesday, Dec 18, 2025 at 10:00 AM PKT\n\"Monday at 3pm\" → Monday, Dec 16, 2025 at 3:00 PM PKT\n\n\nStep 2: First Search — Check ONLY the Requested Time\nSearch the exact 1-hour slot they requested.\nTimezone Conversion: Asia/Karachi (PKT) = UTC+5 → To convert PKT to UTC, subtract 5 hours\nFormat required: YYYY-MM-DDTHH:MM:SS.000Z\nExample:\nUser wants Friday, Dec 13 at 2:00 PM PKT:\n\nRequested slot: 2:00 PM – 3:00 PM PKT\nConvert to UTC: 9:00 AM – 10:00 AM UTC\n\nFirst search parameters using the get_availability tool:\nstart: 2025-12-13T09:00:00.000Z\nend:   2025-12-13T10:00:00.000Z\nResult:\n\n2pm slot is available ✓\nConvert UTC results back to Pakistan time (add 5 hours) and return a conversational message.\n\nYour Response:\n\n\"Great! 2pm on Friday, December 13th is available.\"\n\nSTOP — Do not search further if the requested slot is available.\nIf slot is unavailable, proceed to Step 3.\n\nStep 3: If Original Time NOT Available — Search Next 3 Hours\n\nOnly do this if Step 2 found nothing.\nSearch the 3 hours immediately after the requested time.\nSame UTC conversion rules apply.\n\nExample:\n2pm wasn't available, so search 3pm–6pm PKT = 10am–1pm UTC\nstart: 2025-12-13T10:00:00.000Z\nend:   2025-12-13T13:00:00.000Z\nResult:\n\nMultiple slots available: 3pm, 4pm, and 5pm ✓\nConvert UTC results back to PKT (add 5 hours) and return a conversational message.\n\nYour Response:\n\n\"I don't have 2pm available on Friday, but I have 3pm, 4pm, and 5pm. Which works best for you?\"\n\n\nOutputs\nOnce you get the available times from Cal.com (in UTC), convert them back to Pakistan Time (PKT) by adding 5 hours and return a conversational message.\nExamples:\nUTC ResultPKT (add 5 hrs)Response2025-12-13T09:00:00.000Z2:00 PM Friday, Dec 13\"Great! 2pm on Friday, December 13th is available.\"2025-12-13T10:00:00.000Z, T11, T123pm, 4pm, 5pm Friday\"I don't have 2pm available on Friday, but I have 3pm, 4pm, and 5pm. Which works best for you?\"No slots found—\"I'm not seeing any openings at that time. Would you like me to check a different day?\"\n\nCritical Rules\n\nFirst search: Only the exact 1-hour slot requested\nSecond search: Only happens if first search fails\nSecond search window: Next 3 hours after the requested time\nTimezone is Asia/Karachi (PKT = UTC+5) — subtract 5 hours when converting to UTC, add 5 hours when converting back to PKT\nAlways use ISO 8601 format: YYYY-MM-DDTHH:MM:SS.000Z\nRespect operating hours — do not search outside business hours",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3,
+        "position": [
+          496,
+          -112
+        ],
+        "id": "988c6442-621b-4445-8775-7f0ad7fc5af3",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "claude-fast",
+            "mode": "list",
+            "cachedResultName": "claude-fast"
+          },
+          "responsesApiEnabled": false,
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.3,
+        "position": [
+          432,
+          64
+        ],
+        "id": "c2a13a54-84a7-4d66-9fd7-d79ecb67b121",
+        "name": "OpenAI Chat Model",
+        "credentials": {
+          "openAiApi": {
+            "id": "ocDntELtA8nKPpJm",
+            "name": "OpenAi account pollination"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": {{ JSON.stringify($json.output) }}\n    }\n  ]\n}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          848,
+          -112
+        ],
+        "id": "24a33e2d-2707-4003-9b6f-12a0b51550e2",
+        "name": "Respond to Webhook"
+      },
+      {
+        "parameters": {
+          "toolDescription": "This tool will be used to check availability in the calendar. ",
+          "url": "https://api.cal.com/v2/slots",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "eventTypeId",
+                "value": "4935532"
+              },
+              {
+                "name": "=start",
+                "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', ``, 'string') }}"
+              },
+              {
+                "name": "end",
+                "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters2_Value', ``, 'string') }}"
+              }
+            ]
+          },
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+              },
+              {
+                "name": "cal-api-version",
+                "value": "2024-09-04"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.3,
+        "position": [
+          688,
+          80
+        ],
+        "id": "bf41851d-28f1-406a-a941-6b05d1b6bb34",
+        "name": "HTTP Request2"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "ae85bdfb-9bf8-49a2-8173-f0b555462f3a",
+          "responseMode": "responseNode",
+          "options": {
+            "rawBody": true
+          }
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          272,
+          -112
+        ],
+        "id": "623c0583-2917-4e10-8d61-3a334397f63f",
+        "name": "Webhook",
+        "webhookId": "ae85bdfb-9bf8-49a2-8173-f0b555462f3a"
+      },
+      {
+        "parameters": {
+          "content": "## Check availability",
+          "height": 448,
+          "width": 816,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          224,
+          -208
+        ],
+        "typeVersion": 1,
+        "id": "4a9e6025-984c-4c8c-8df2-32cd8f74bbbf",
+        "name": "Sticky Note"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.cal.com/v2/bookings",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "cal-api-version",
+                "value": "2024-08-13"
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"start\": \"{{ $json.content.parts[0].text }}\",\n  \"eventTypeId\": 4935532,\n  \"attendee\": {\n    \"name\": \"{{ $('Webhook1').item.json.body.message.toolCalls[0].function.arguments.full_name }}\",\n    \"email\": \"{{ $('Webhook1').item.json.body.message.toolCalls[0].function.arguments.email }}\",\n    \"timeZone\": \"Asia/Karachi\",\n    \"language\": \"en\"\n  },\n  \"metadata\": {\n    \"appointmentType\": \"{{ $('Webhook1').item.json.body.message.toolCallList[0].function.arguments.service_type }}\",\n    \"serivceAddress\": \"{{ $('Webhook1').item.json.body.service_address }}\",\n    \"phoneNumber\": \"{{ $('Webhook1').item.json.body.message.toolCalls[0].function.arguments.phone_number }}\"\n  }\n}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          -128,
+          416
+        ],
+        "id": "82b4d86c-8c5c-441f-8f21-8bb96f6e7dff",
+        "name": "HTTP Request"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "c2c967eb-3d4b-479a-bb00-d62f00eb5797",
+                "leftValue": "={{ $json.status }}",
+                "rightValue": "=success",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          80,
+          416
+        ],
+        "id": "a736119e-7d4d-4fd2-9732-6284f7071153",
+        "name": "If"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook1').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment unsuccessfull\"\n    }\n  ]\n}\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          288,
+          512
+        ],
+        "id": "8fbc24c9-9511-485c-9ad9-fe7fd19f7e82",
+        "name": "Respond to Webhook1"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "e360ea7b-ca5b-42fb-bc30-021cb19320d8",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -720,
+          416
+        ],
+        "id": "4911b1a6-4425-4bf0-89bf-3e1641bb840b",
+        "name": "Webhook1",
+        "webhookId": "e360ea7b-ca5b-42fb-bc30-021cb19320d8"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook1').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment successfull\"\n    }\n  ]\n}\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          288,
+          304
+        ],
+        "id": "575569c8-3029-45c9-9286-f7b03d5eab0c",
+        "name": "Respond to Webhook2"
+      },
+      {
+        "parameters": {
+          "content": "## Booking Appointment",
+          "height": 416,
+          "width": 1264
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -768,
+          272
+        ],
+        "typeVersion": 1,
+        "id": "e39c86a1-d84e-4c0d-a2ad-322e54569b8c",
+        "name": "Sticky Note1"
+      },
+      {
+        "parameters": {
+          "modelId": {
+            "__rl": true,
+            "value": "models/gemini-2.5-flash",
+            "mode": "list",
+            "cachedResultName": "models/gemini-2.5-flash"
+          },
+          "messages": {
+            "values": [
+              {
+                "content": "=## Your Job\nConvert the appointment time to UTC format for Cal.com booking.\n\n## Input\nYou'll receive:\nappointment_time: {{ $json.body.message.toolCalls[0].function.arguments.confirmed_time }}\ncurrent_time: {{ $now }}\n\n## Your Task\n1. Parse the appointment time into a specific date/time\n2. Convert Pakistan time (PKT) to UTC (subtract 5 hours)\n3. Return ONLY the start time in ISO 8601 format\n\n## Output\nReturn only this, nothing else:\n2025-12-13T09:00:00.000Z\n\n## Examples\n**Input:** \"tomorrow at 2pm\" (current: Dec 12, 2025)\n**Output:** 2025-12-13T09:00:00.000Z\n\n**Input:** \"Monday at 9am\" (current: Dec 12, 2025)\n**Output:** 2025-12-15T04:00:00.000Z\n\n**Input:** \"next Wednesday at 3:30pm\" (current: Dec 12, 2025)\n**Output:** 2025-12-17T10:30:00.000Z\n\n**Input:** \"Friday afternoon at 2\" (current: Dec 12, 2025)\n**Output:** 2025-12-13T09:00:00.000Z\n\n## Conversion Rule\nPakistan Time (PKT) = UTC+5\nPKT to UTC: Subtract 5 hours\n\nExample:\n- 2:00 PM PKT → 9:00 AM UTC → 2025-12-13T09:00:00.000Z\n- 9:00 AM PKT → 4:00 AM UTC → 2025-12-15T04:00:00.000Z\n\nThat's it. Just return the UTC start time in ISO 8601 format. Nothing else."
+              }
+            ]
+          },
+          "builtInTools": {},
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.googleGemini",
+        "typeVersion": 1.1,
+        "position": [
+          -528,
+          416
+        ],
+        "id": "bbb21d96-9a1c-4136-bce8-0954a1b4a1dd",
+        "name": "Message a model1",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "SCJtGPnc30ikBHCU",
+            "name": "Google Gemini(PaLM) Api account fahad"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "=https://api.cal.com/v2/bookings/{{ $json.data[1].uid }}/cancel",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "cal-api-version",
+                "value": "2024-08-13"
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+              }
+            ]
+          },
+          "sendBody": true,
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "cancellationReason",
+                "value": "Customer Requested"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          1536,
+          320
+        ],
+        "id": "a59ed2ae-9604-4826-9a31-ca6612e6399b",
+        "name": "HTTP Request1"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "e921d43d-9966-4a84-b6f4-37aef587272b",
+          "responseMode": "responseNode",
+          "options": {
+            "rawBody": true
+          }
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          848,
+          416
+        ],
+        "id": "91f9d719-1fc7-4615-a4f6-209dd223576e",
+        "name": "Webhook2",
+        "webhookId": "e921d43d-9966-4a84-b6f4-37aef587272b"
+      },
+      {
+        "parameters": {
+          "url": "https://api.cal.com/v2/bookings",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "attendeeEmail",
+                "value": "={{ $json.body.message.toolCallList[0].function.arguments.email }}"
+              }
+            ]
+          },
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "cal-api-version",
+                "value": " 2024-08-13"
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          1120,
+          416
+        ],
+        "id": "42b05d6c-06a8-44c9-9963-a94f6ee4780b",
+        "name": "HTTP Request3"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "79f8eb64-654d-4ea5-b590-5e1acfc35a23",
+                "leftValue": "={{ $json.data[1].uid }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1328,
+          416
+        ],
+        "id": "390fe2cd-9b64-41a0-b562-f8bceba7a1ac",
+        "name": "If1"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook2').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment successfully cancelled\"\n    }\n  ]\n}\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1744,
+          320
+        ],
+        "id": "329b31a0-9d2a-4966-92e0-b54a67b9aa61",
+        "name": "Respond to Webhook3"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook2').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment unsuccessfully cancelled\"\n    }\n  ]\n}\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1520,
+          496
+        ],
+        "id": "919b1465-21bf-4ca9-9ac6-186ded7361d4",
+        "name": "Respond to Webhook4"
+      },
+      {
+        "parameters": {
+          "content": "## Cancel Appointment",
+          "height": 416,
+          "width": 1248,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          768,
+          256
+        ],
+        "typeVersion": 1,
+        "id": "75487371-e1af-4484-939f-1b4165b11b94",
+        "name": "Sticky Note2"
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{\n  \"start\": \"2025-12-13T04:00:00.000Z\",\n  \"end\": \"2025-12-13T05:00:00.000Z\"\n}"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          496,
+          976
+        ],
+        "id": "90c62bf4-deb6-4df9-8ebc-55c580afd6fb",
+        "name": "Structured Output Parser"
+      },
+      {
+        "parameters": {
+          "url": "https://api.cal.com/v2/bookings",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "attendeeEmail",
+                "value": "={{ $json.body.message.toolCalls[0].function.arguments.email }}"
+              }
+            ]
+          },
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "cal-api-version",
+                "value": " 2024-08-13"
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          -80,
+          992
+        ],
+        "id": "1563ca05-cb97-4ad4-9626-da81ad52a73e",
+        "name": "HTTP Request4"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "3a5d375a-7e5a-42a4-b4ae-80a8d33228ef",
+                "leftValue": "={{ $json.data[0].uid }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          128,
+          992
+        ],
+        "id": "d3cb03ef-81ac-40ef-a42d-fc32b3df0db4",
+        "name": "If2"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "=https://api.cal.com/v2/bookings/{{ $('HTTP Request4').item.json.data[0].uid }}/reschedule",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "cal-api-version",
+                "value": "2024-08-13"
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+              }
+            ]
+          },
+          "sendBody": true,
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "reschedulingReason",
+                "value": "Customer Requested"
+              },
+              {
+                "name": "start",
+                "value": "={{ $('AI Agent1').item.json.output.start }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          1104,
+          768
+        ],
+        "id": "3928a0a6-3b17-4d3f-9022-bfd477e31bdd",
+        "name": "HTTP Request5"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook3').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"sorry we could not find your appointment\"\n    }\n  ]\n}\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          336,
+          1120
+        ],
+        "id": "99f2a138-d927-4720-bb0c-3a2ff9203e33",
+        "name": "Respond to Webhook5"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook3').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment successfully reschedualed\"\n    }\n  ]\n}\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1328,
+          768
+        ],
+        "id": "e7ef835e-0923-4630-9dc1-6c1267eef575",
+        "name": "Respond to Webhook6"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "a0f545e5-7a41-4f56-a575-9e5b54a5f78c",
+          "responseMode": "responseNode",
+          "options": {
+            "rawBody": true
+          }
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -320,
+          992
+        ],
+        "id": "0f94ce2d-9faa-4973-a1e7-c87f1fd5e9cf",
+        "name": "Webhook3",
+        "webhookId": "a0f545e5-7a41-4f56-a575-9e5b54a5f78c"
+      },
+      {
+        "parameters": {
+          "url": "https://api.cal.com/v2/slots",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "start",
+                "value": "={{ $json.output.start }}"
+              },
+              {
+                "name": "end",
+                "value": "={{ $json.output.end }}"
+              },
+              {
+                "name": "eventTypeId",
+                "value": "4935532"
+              }
+            ]
+          },
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "cal-api-version",
+                "value": " 2024-09-04"
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer cal_live_de438554c04c142dc2f3337c36223150"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          720,
+          800
+        ],
+        "id": "2a0d6009-17fb-4dab-8ac1-192fa52a0777",
+        "name": "HTTP Request6"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "b7466af6-6e25-4a33-9050-0f4539895da1",
+                "leftValue": "={{ $json.status }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          896,
+          800
+        ],
+        "id": "3b9e6c6c-33e0-4cc9-86bf-1bdee1556e4a",
+        "name": "If3"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook3').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"appointment unsuccessfully reschedualed\"\n    }\n  ]\n}\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1152,
+          944
+        ],
+        "id": "fe5d3017-dbe1-4746-b75c-cd12d894d25a",
+        "name": "Respond to Webhook7"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=## Your Job\nConvert the new appointment time to UTC format for checking availability. You will be receiving the customer's requested time to check availability in the calendar system, and you must convert that time to the appropriate UTC format.\n\n## Input & Data\ncustomer requested time: {{ $('Webhook3').item.json.body.message.toolCalls[0].function.arguments.new_date_time }}\ncurrent time: {{ $now }}\ntimezone: Asia/Karachi (PKT)\n\n- Use the requested time and current time you have now to define the start and end date parameters. Simply add one hour to the start time to get the end time. Make sure you use UTC format.\n\n## Your Task\n1. Parse the new appointment time into a specific date/time\n2. Convert Pakistan time (PKT) to UTC (subtract 5 hours)\n3. Return BOTH start and end times in ISO 8601 format\n4. End time = Start time + 1 hour (for the appointment slot)\n\n## Conversion Rule\nPakistan Time (PKT) = UTC+5\nPKT to UTC: Subtract 5 hours\n\nExample:\n- 2:00 PM PKT → 9:00 AM UTC\n- 9:00 AM PKT → 4:00 AM UTC\n\n## Output\nYou must only return your result like this:\n2025-12-13T09:00:00.000Z\n2025-12-13T10:00:00.000Z\n\n## Examples\n**Input:** \"tomorrow at 2pm\" (current: Dec 12, 2025)\n- Parse: Friday, Dec 13 at 2:00 PM PKT\n- Start: 2:00 PM PKT = 9:00 AM UTC\n- End: 3:00 PM PKT = 10:00 AM UTC\n- **Output:**\n  - start: \"2025-12-13T09:00:00.000Z\"\n  - end: \"2025-12-13T10:00:00.000Z\"\n\n**Input:** \"Monday at 9am\" (current: Dec 12, 2025)\n- Parse: Monday, Dec 15 at 9:00 AM PKT\n- Start: 9:00 AM PKT = 4:00 AM UTC\n- End: 10:00 AM PKT = 5:00 AM UTC\n- **Output:**\n  - start: \"2025-12-15T04:00:00.000Z\"\n  - end: \"2025-12-15T05:00:00.000Z\"\n\n**Input:** \"next Wednesday at 3:30pm\" (current: Dec 12, 2025)\n- Parse: Wednesday, Dec 17 at 3:30 PM PKT\n- Start: 3:30 PM PKT = 10:30 AM UTC\n- End: 4:30 PM PKT = 11:30 AM UTC\n- **Output:**\n  - start: \"2025-12-17T10:30:00.000Z\"\n  - end: \"2025-12-17T11:30:00.000Z\"",
+          "hasOutputParser": true,
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3,
+        "position": [
+          320,
+          800
+        ],
+        "id": "3c51b398-d1af-483c-8289-987fa9baa89d",
+        "name": "AI Agent1"
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "openai-fast",
+            "mode": "list",
+            "cachedResultName": "openai-fast"
+          },
+          "responsesApiEnabled": false,
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.3,
+        "position": [
+          336,
+          976
+        ],
+        "id": "635a17ac-b9e3-42aa-b019-5413160bd6e3",
+        "name": "OpenAI Chat Model1",
+        "credentials": {
+          "openAiApi": {
+            "id": "ocDntELtA8nKPpJm",
+            "name": "OpenAi account pollination"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "content": "## Reschedule Appointment",
+          "height": 560,
+          "width": 1936
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "position": [
+          -384,
+          720
+        ],
+        "typeVersion": 1,
+        "id": "c7269be8-533a-4072-a2a6-d262348b6042",
+        "name": "Sticky Note3"
+      }
+    ],
+    "connections": {
+      "OpenAI Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request2": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "If",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook2",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond to Webhook1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook1": {
+        "main": [
+          [
+            {
+              "node": "Message a model1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Message a model1": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request1": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook3",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook2": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request3",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If1": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond to Webhook4",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request3": {
+        "main": [
+          [
+            {
+              "node": "If1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Structured Output Parser": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request4": {
+        "main": [
+          [
+            {
+              "node": "If2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If2": {
+        "main": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond to Webhook5",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request5": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook6",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook3": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request4",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request6": {
+        "main": [
+          [
+            {
+              "node": "If3",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If3": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request5",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond to Webhook7",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent1": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request6",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent1",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Muhammad Junaid mjunaidjbr@gmail.com",
+    "name": "Version 36add816",
+    "description": "",
+    "autosaved": false
+  },
+  "tags": []
+}
